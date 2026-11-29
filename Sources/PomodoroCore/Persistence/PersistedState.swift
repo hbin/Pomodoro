@@ -1,5 +1,13 @@
 import Foundation
 
+private struct LossyDecodable<Value: Decodable>: Decodable {
+    let value: Value?
+
+    init(from decoder: Decoder) throws {
+        value = try? Value(from: decoder)
+    }
+}
+
 public struct PersistedState: Codable, Sendable, Equatable {
     public var timer: TimerState
     public var durations: IntervalDurations
@@ -10,6 +18,9 @@ public struct PersistedState: Codable, Sendable, Equatable {
     public var autoStartFocus: Bool
     public var themePreference: ThemePreference
     public var firstRunTipDismissed: Bool
+    public var currentTask: TaskIdentity?
+    public var activeFocusSession: ActiveFocusSession?
+    public var pendingFocusRecords: [FocusSessionRecord]
 
     public init(
         timer: TimerState = .initial,
@@ -20,7 +31,10 @@ public struct PersistedState: Codable, Sendable, Equatable {
         autoStartBreak: Bool = false,
         autoStartFocus: Bool = false,
         themePreference: ThemePreference = .system,
-        firstRunTipDismissed: Bool = false
+        firstRunTipDismissed: Bool = false,
+        currentTask: TaskIdentity? = nil,
+        activeFocusSession: ActiveFocusSession? = nil,
+        pendingFocusRecords: [FocusSessionRecord] = []
     ) {
         self.timer = timer
         self.durations = durations
@@ -31,6 +45,9 @@ public struct PersistedState: Codable, Sendable, Equatable {
         self.autoStartFocus = autoStartFocus
         self.themePreference = themePreference
         self.firstRunTipDismissed = firstRunTipDismissed
+        self.currentTask = currentTask
+        self.activeFocusSession = activeFocusSession
+        self.pendingFocusRecords = pendingFocusRecords
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -43,6 +60,9 @@ public struct PersistedState: Codable, Sendable, Equatable {
         case autoStartFocus
         case themePreference
         case firstRunTipDismissed
+        case currentTask
+        case activeFocusSession
+        case pendingFocusRecords
     }
 
     public init(from decoder: Decoder) throws {
@@ -57,6 +77,17 @@ public struct PersistedState: Codable, Sendable, Equatable {
         autoStartFocus = try container.decodeIfPresent(Bool.self, forKey: .autoStartFocus) ?? defaults.autoStartFocus
         themePreference = try container.decodeIfPresent(ThemePreference.self, forKey: .themePreference) ?? defaults.themePreference
         firstRunTipDismissed = try container.decodeIfPresent(Bool.self, forKey: .firstRunTipDismissed) ?? defaults.firstRunTipDismissed
+        currentTask = (try? container.decodeIfPresent(TaskIdentity.self, forKey: .currentTask)) ?? nil
+        activeFocusSession = (
+            try? container.decodeIfPresent(ActiveFocusSession.self, forKey: .activeFocusSession)
+        ) ?? nil
+        let decodedPendingRecords = (
+            try? container.decodeIfPresent(
+                [LossyDecodable<FocusSessionRecord>].self,
+                forKey: .pendingFocusRecords
+            )
+        ) ?? nil
+        pendingFocusRecords = decodedPendingRecords?.compactMap(\.value) ?? []
     }
 }
 
