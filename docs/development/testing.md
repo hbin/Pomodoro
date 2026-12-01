@@ -23,8 +23,10 @@ automated tests.
   PR #12 at `6be8eec`): an editable task row in the timer popover with
   commit-on-close, Return-to-save, Esc-to-cancel, a 60-grapheme clamp, and all
   six locales. P4 accessibility is **not** included and remains on hold.
-  Localization copy, existing persisted-state compatibility, Sparkle updates,
-  sound, and the 340×510 timer card geometry are unchanged.
+  Existing localization copy, persisted-state compatibility, Sparkle behavior,
+  sound, and the 340×510 timer card size are unchanged; the Current Task UI
+  adds 36 localized values (876→912 in Localizable, 886→922 including
+  InfoPlist).
 - Localization review: team internal cross-review, no external native-speaker
   certification.
 - Automated gate: `swift test` passed 132/132 (63 `PomodoroTests` +
@@ -34,7 +36,8 @@ automated tests.
   `codesign --verify --deep --strict` passed, and the ZIP/DMG checksums,
   `unzip -t`, and `hdiutil verify` all passed.
 - UI gate: VJ recorded a behavior/geometry PASS at `6be8eec` (63 app + 69 core
-  tests, real-field Esc, commit-on-close, keyboard access); Jaylen Brown
+  tests, real-field Esc, keyboard access; one scoped UNKNOWN: popover close
+  with an uncommitted draft); Jaylen Brown
   recorded VISUAL PASS at `6be8eec` (55 captures, six locales, Light and Black,
   measured 340×510 card and dial top 141). LeBron James closed VJ's single
   scoped UNKNOWN (popover close with an uncommitted draft) by manual
