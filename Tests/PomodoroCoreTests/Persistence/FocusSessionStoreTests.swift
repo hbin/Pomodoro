@@ -96,12 +96,20 @@ final class FocusSessionStoreTests: XCTestCase {
         try store.append(record)
 
         let combinedData = try Data(contentsOf: store.ledgerURL)
-        let expectedData = fragment
-            + Data([0x0A])
-            + Data(try encodedJSON(record).utf8)
-            + Data([0x0A])
-        XCTAssertEqual(combinedData, expectedData)
-        XCTAssertTrue(combinedData.starts(with: fragment))
+        let separator = Data([0x0A])
+        XCTAssertTrue(combinedData.starts(with: fragment + separator))
+
+        let appendedLine = combinedData.dropFirst(fragment.count + separator.count)
+        XCTAssertEqual(try XCTUnwrap(appendedLine.last), 0x0A)
+        XCTAssertFalse(appendedLine.dropLast().contains(0x0A))
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let decodedRecord = try decoder.decode(
+            FocusSessionRecord.self,
+            from: Data(appendedLine.dropLast())
+        )
+        XCTAssertEqual(decodedRecord, record)
         XCTAssertEqual(try store.load(), [record])
     }
 
