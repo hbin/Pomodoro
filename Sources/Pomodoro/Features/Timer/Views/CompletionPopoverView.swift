@@ -37,7 +37,21 @@ struct CompletionPopoverView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.68)
                 .frame(height: Typo.lineHeight(34), alignment: .center)
-                .padding(.top, 26)
+                .padding(.top, 18)
+
+            CurrentTaskLine(
+                mode: .readOnly,
+                taskTitle: model.currentTask?.title,
+                isEditing: false,
+                draft: "",
+                accent: accent,
+                onBeginEdit: {},
+                onDraftChange: { _ in },
+                onCommit: {},
+                onCancel: {},
+                onClear: {}
+            )
+            .padding(.top, 6)
 
             DialView(
                 timeText: offer.timeText,
@@ -49,7 +63,7 @@ struct CompletionPopoverView: View {
                 accessibilityValue: L10n.format("timer.a11y.ready_value", offer.minutes),
                 ambient: ambient
             )
-            .padding(.top, 20)
+            .padding(.top, 6)
 
             Spacer(minLength: 8)
 

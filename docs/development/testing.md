@@ -332,6 +332,30 @@ automated tests.
 - [ ] Reduced Transparency is checked and does not make content unreadable.
 - [ ] VoiceOver labels and announcements are meaningful for the main timer actions.
 
+### Current task
+
+- [ ] The timer and completion screens keep the 340×510 card and the
+      `18 + 6 + 16 + 6` title/task/dial stack; the dial, mode row, controls, and
+      footer do not move in any state or language.
+- [ ] Focus idle shows the localized placeholder or the centered task text plus
+      pencil. Focus running, paused, focus completion, and break completion show
+      read-only text with no pencil or placeholder. Break idle and break running
+      hide the row while reserving its 16-point slot.
+- [ ] The idle row has a full-width, 28-point-tall pointer target. Editing uses
+      a centered native field, brass underline, accent caret, and a clear control
+      with at least a 28×28 target that does not cover the field.
+- [ ] Clicking the row edits at the end; Return saves; Esc cancels without
+      closing the popover; clicking elsewhere or closing/quit saves; clear keeps
+      the editor focused without committing; an empty commit stores no task.
+- [ ] The task stays on one line with a tail ellipsis, exposes the full value in
+      the tooltip and accessibility, collapses newlines, and limits input to 60
+      grapheme clusters.
+- [ ] The six new task keys are complete in all six languages, and the
+      placeholder and editing hint fit without moving the dial or controls.
+- [ ] Light, Black, Reduced Transparency, VoiceOver labels, and the keyboard
+      order (row → editor → clear) are checked. Light placeholder contrast uses
+      the accepted V1 `mutedInk` value without changing the shared token.
+
 ### Localization
 
 - [ ] English, Simplified Chinese, Traditional Chinese, Japanese, Vietnamese,
