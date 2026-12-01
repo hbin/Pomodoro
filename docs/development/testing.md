@@ -11,32 +11,38 @@ automated tests.
 
 ## Release record
 
-- Version: 0.4.3
-- Build: 17
-- Channel: stable
-- Tester: Lebron James (Tech Lead); independent reviewers Jaylen Brown, VJ, and Tyrese Maxey
-- Date: 2026-11-25
+- Version: 0.5.0-beta.1
+- Build: 19
+- Channel: beta
+- Tester: Tacko Fall (Ops/CI), release preparation; independent QA pending VJ
+- Date: 2026-12-01
 - macOS version: 27.2.1 (26B131)
-- Scope: equal-duration Focus, Short Break, and Long Break mode switching still
-  animates the timer readout. Localization, persistence, updates, sound, and UI
-  geometry are unchanged.
+- Scope: timer reliability (ticker lifetime scoped to running intervals;
+  notification scheduling seam and reconciler) and the current-task core model
+  with the focus-session JSONL ledger. This is core data/behavior only; the
+  Current Task UI is not included in this beta. CI/release gates were also
+  hardened: localization and main `app-bundle` checks, fail-closed release
+  publish, a published `build-info.txt`, a live-tag recheck, and repo context
+  for `gh release` commands. Localization copy, existing persisted state
+  compatibility, Sparkle updates, sound, and UI geometry are unchanged.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: `swift test` passed 58/58; the localization validator passed
-  886 values across 6 locales; the debug build, catalog installation, signing,
-  and entitlement checks passed.
-- UI gate: equal-duration mode switches between Focus, Short Break, and Long
-  Break were inspected in Light and Black, in English and Simplified Chinese,
-  with Reduce Motion on and off, using the arrow controls and the dot controls.
-  The 5/5/5 and 5/5/15 duration combinations and rapid consecutive switches
-  each animate the readout without a skipped or doubled transition. Settings
-  remains 340 points wide with the footer visible and no scrollbar.
-- Exceptions: the complete historical manual matrix was not repeated for
-  unchanged localization, persistence, Sparkle, sound, notification, and
-  VoiceOver paths; the prior 0.4.2 stable acceptance and unchanged core tests
-  cover regression.
-- Screenshots: `docs/assets/readme` was not refreshed because the captured idle
-  timer UI's visual structure and copy are unchanged.
+- Automated gate: `swift test` passed 109/109 (40 `PomodoroTests` +
+  69 `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
+  installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
+  ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
+  `codesign --verify --deep --strict` passed, and the ZIP/DMG checksums,
+  `unzip -t`, and `hdiutil verify` all passed.
+- UI gate: not executed for this beta. The release contains no new or changed
+  UI, and the Current Task UI is not part of this build, so no manual
+  theme/language/motion inspection was performed.
+- Exceptions: the manual UI, motion, and VoiceOver matrix was not repeated for
+  unchanged surfaces; localization has no external certification. Local
+  artifacts are ad-hoc signed for packaging validation only and are not
+  notarized; Developer ID signing and notarization are applied only by the
+  tag-driven release workflow when those secrets are present. No sign or
+  notarize claim is made for this beta.
+- Screenshots: `docs/assets/readme` was not refreshed for this beta.
 
 ## Before tagging
 
