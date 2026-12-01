@@ -11,37 +11,48 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.1
-- Build: 19
+- Version: 0.5.0-beta.2
+- Build: 20
 - Channel: beta
-- Tester: Tacko Fall (Ops/CI), release preparation; independent QA pending VJ
-- Date: 2026-12-01
+- Tester: Tacko Fall (Ops/CI), release preparation; behavior VJ, visual Jaylen Brown, close-check LeBron James
+- Date: 2026-12-02
 - macOS version: 27.2.1 (26B131)
-- Scope: timer reliability (ticker lifetime scoped to running intervals;
-  notification scheduling seam and reconciler) and the current-task core model
-  with the focus-session JSONL ledger. This is core data/behavior only; the
-  Current Task UI is not included in this beta. CI/release gates were also
-  hardened: localization and main `app-bundle` checks, fail-closed release
-  publish, a published `build-info.txt`, a live-tag recheck, and repo context
-  for `gh release` commands. Localization copy, existing persisted state
-  compatibility, Sparkle updates, sound, and UI geometry are unchanged.
+- Scope: builds on beta.1's timer reliability (ticker lifetime scoped to running
+  intervals; notification scheduling seam and reconciler) and current-task core
+  model with the focus-session JSONL ledger. Adds the Current Task UI (I3,
+  PR #12 at `6be8eec`): an editable task row in the timer popover with
+  commit-on-close, Return-to-save, Esc-to-cancel, a 60-grapheme clamp, and all
+  six locales. P4 accessibility is **not** included and remains on hold.
+  Localization copy, existing persisted-state compatibility, Sparkle updates,
+  sound, and the 340×510 timer card geometry are unchanged.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: `swift test` passed 109/109 (40 `PomodoroTests` +
+- Automated gate: `swift test` passed 132/132 (63 `PomodoroTests` +
   69 `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
   installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
   ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
   `codesign --verify --deep --strict` passed, and the ZIP/DMG checksums,
   `unzip -t`, and `hdiutil verify` all passed.
-- UI gate: not executed for this beta. The release contains no new or changed
-  UI, and the Current Task UI is not part of this build, so no manual
-  theme/language/motion inspection was performed.
-- Exceptions: the manual UI, motion, and VoiceOver matrix was not repeated for
-  unchanged surfaces; localization has no external certification. Local
-  artifacts are ad-hoc signed for packaging validation only and are not
-  notarized; Developer ID signing and notarization are applied only by the
-  tag-driven release workflow when those secrets are present. No sign or
-  notarize claim is made for this beta.
+- UI gate: VJ recorded a behavior/geometry PASS at `6be8eec` (63 app + 69 core
+  tests, real-field Esc, commit-on-close, keyboard access); Jaylen Brown
+  recorded VISUAL PASS at `6be8eec` (55 captures, six locales, Light and Black,
+  measured 340×510 card and dial top 141). LeBron James closed VJ's single
+  scoped UNKNOWN (popover close with an uncommitted draft) by manual
+  status-item click at the same HEAD, confirming the draft commits on close.
+- Non-blocking visual items (Jaylen §8, none changes layout): (1) empty-editor
+  prompt renders lighter than mutedInk due to native focused-field opacity;
+  (2) empty-editor caret sits at field center rather than line start;
+  (3) empty-editor underline is 177 px rather than 120 px; (4) the completion
+  primary is the pre-existing 300×49 control while the timer card stays
+  190×49.
+- Exceptions: the full historical manual matrix was not repeated for unchanged
+  localization, persistence, Sparkle, sound, notification, and VoiceOver paths;
+  localization has no external native-speaker certification. Local artifacts
+  are ad-hoc signed for packaging validation only and are not notarized;
+  Developer ID signing and notarization are applied only by the tag-driven
+  release workflow when those secrets are present. No sign or notarize claim is
+  made for this beta.
+- Screenshots: `docs/assets/readme` was not refreshed for this beta.
 - Screenshots: `docs/assets/readme` was not refreshed for this beta.
 
 ## Before tagging
