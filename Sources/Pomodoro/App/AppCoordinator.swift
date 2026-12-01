@@ -67,6 +67,7 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
     }
 
     func shutdown() {
+        model.commitTaskEditIfNeeded()
         model.saveNow()
     }
 

@@ -72,7 +72,11 @@ final class PopoverController: NSObject {
         panel.hidesOnDeactivate = false
         panel.isExcludedFromWindowsMenu = true
         panel.onCancel = { [weak self] in
-            self?.close()
+            guard let self else { return }
+            if self.model.cancelTaskEditIfNeeded() {
+                return
+            }
+            self.close()
         }
         setAppearance(
             LaunchAppearance.override
@@ -219,6 +223,7 @@ final class PopoverController: NSObject {
 
     func close() {
         guard panel.isVisible else { return }
+        model.commitTaskEditIfNeeded()
         lastCloseDate = Date()
         panel.orderOut(nil)
         onDidClose?()

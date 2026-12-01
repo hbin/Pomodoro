@@ -53,6 +53,12 @@ struct CompletionOffer: Equatable {
     }
 }
 
+enum CurrentTaskRowMode: Equatable {
+    case editable
+    case readOnly
+    case hidden
+}
+
 private enum TimerModelError: Equatable {
     case recovery(StateRecoveryIssue)
     case saveFailed
@@ -98,6 +104,9 @@ final class TimerModel: ObservableObject {
     /// Set when the completion screen starts its offered interval. The next
     /// timer presentation consumes it to sweep the ring from empty.
     @Published private(set) var completionStartSweepPending = false
+    @Published private(set) var currentTask: TaskIdentity?
+    @Published private(set) var isEditingTask = false
+    @Published private(set) var taskDraft = ""
 
     @Published private var error: TimerModelError?
 
@@ -106,6 +115,7 @@ final class TimerModel: ObservableObject {
     var onLanguageChange: (() -> Void)?
 
     private let store: StateStore
+    private let focusSessionStore: any FocusSessionStoring
     private let notifications: any NotificationScheduling
     private let notificationReconciler: NotificationReconciler
     private let sounds: SoundPlayer
@@ -119,9 +129,13 @@ final class TimerModel: ObservableObject {
     private var lastTickDate: Date?
     private var lastWakeRecovery: Date?
     private var needsInitialSave = false
+    private var activeFocusSession: ActiveFocusSession?
+    private var pendingFocusRecords: [FocusSessionRecord]
+    private var restoredCompletion: (event: TimerEvent, scheduledEnd: Date?)?
 
     init(
         store: StateStore = StateStore(directory: StateStore.defaultDirectory()),
+        focusSessionStore: (any FocusSessionStoring)? = nil,
         notifications: any NotificationScheduling = NotificationService(),
         sounds: SoundPlayer = SoundPlayer(),
         ticker: any TickerScheduling = RunLoopTicker(),
@@ -132,6 +146,8 @@ final class TimerModel: ObservableObject {
 
         let notificationReconciler = NotificationReconciler(scheduler: notifications)
         self.store = store
+        self.focusSessionStore = focusSessionStore
+            ?? FocusSessionStore(directory: store.directory)
         self.notifications = notifications
         self.notificationReconciler = notificationReconciler
         self.sounds = sounds
@@ -139,6 +155,7 @@ final class TimerModel: ObservableObject {
         self.dateProvider = now
 
         let loaded = store.load()
+        let restoredEndDate = loaded.state.timer.endDate
         var engine = TimerEngine(
             state: loaded.state.timer,
             durations: loaded.state.durations,
@@ -160,12 +177,21 @@ final class TimerModel: ObservableObject {
         self.firstRunTipDismissed = loaded.state.firstRunTipDismissed
         self.isFirstRun = loaded.isFirstRun
         self.idlePhase = LaunchIdleMode.override?.phase ?? .focus
+        self.currentTask = loaded.state.currentTask
+        self.isEditingTask = false
+        self.taskDraft = loaded.state.currentTask?.title ?? ""
+        self.activeFocusSession = loaded.state.activeFocusSession
+        self.pendingFocusRecords = loaded.state.pendingFocusRecords
+        self.restoredCompletion = nil
         self.error = switch loaded.recoveryIssue {
         case .unreadableStateBackedUp: .recovery(.unreadableStateBackedUp)
         case .unreadableStateReset: .recovery(.unreadableStateReset)
         case nil: nil
         }
         self.needsInitialSave = restoredEvent != nil
+        if let restoredEvent {
+            self.restoredCompletion = (restoredEvent, restoredEndDate)
+        }
         notificationReconciler.onAuthorizationResolved = { [weak self] _ in
             self?.refreshNotificationStatus()
         }
@@ -179,6 +205,16 @@ final class TimerModel: ObservableObject {
     // MARK: - Lifecycle
 
     func activate() {
+        let pendingBeforeFlush = pendingFocusRecords
+        flushPendingFocusRecords()
+        if pendingFocusRecords != pendingBeforeFlush {
+            needsInitialSave = true
+        }
+        if let restoredCompletion {
+            self.restoredCompletion = nil
+            needsInitialSave = true
+            finalizeRestoredCompletion(restoredCompletion)
+        }
         startObservingPowerEvents()
         tick()
         syncTicker()
@@ -265,8 +301,9 @@ final class TimerModel: ObservableObject {
         if engine.state.runState == .running {
             now = dateProvider()
         }
+        let scheduledEnd = engine.state.endDate
         if let event = engine.refresh() {
-            handle(event: event)
+            handle(event: event, scheduledEnd: scheduledEnd)
             return
         }
         if engine.state != snapshot {
@@ -293,6 +330,16 @@ final class TimerModel: ObservableObject {
     var completedFocusCount: Int { snapshot.completedFocusCount }
     var activeLanguage: AppLanguage { languagePreference.effectiveLanguage }
     var errorMessage: String? { error?.message }
+    var currentTaskRowMode: CurrentTaskRowMode {
+        switch snapshot.runState {
+        case .idle:
+            return idlePhase == .focus ? .editable : .hidden
+        case .running, .paused:
+            return snapshot.phase.isBreak ? .hidden : .readOnly
+        case .completed:
+            return .readOnly
+        }
+    }
 
     /// The next interval shown by the completion screen. While a completed
     /// interval is on screen, `phase` still names the interval that just
@@ -377,6 +424,7 @@ final class TimerModel: ObservableObject {
     // MARK: - Actions
 
     func selectIdlePhase(_ phase: Phase) {
+        commitTaskEditIfNeeded()
         guard isIdle, phase != idlePhase else { return }
         idlePhase = phase
         updateMenuBar(force: true)
@@ -392,7 +440,9 @@ final class TimerModel: ObservableObject {
     }
 
     func startFocus() {
+        commitTaskEditIfNeeded()
         guard let endDate = engine.startFocus() else { return }
+        beginFocusSession()
         snapshot = engine.state
         now = dateProvider()
         lastTickSecond = nil
@@ -438,6 +488,7 @@ final class TimerModel: ObservableObject {
     }
 
     func startBreak(_ phase: Phase) {
+        commitTaskEditIfNeeded()
         guard let endDate = engine.startBreak(phase) else { return }
         snapshot = engine.state
         now = dateProvider()
@@ -465,6 +516,7 @@ final class TimerModel: ObservableObject {
         sweepsOnPresentation: Bool = false
     ) {
         guard let endDate = engine.startAnother(after: delay) else { return }
+        beginFocusSession()
         if sweepsOnPresentation {
             completionStartSweepPending = true
         }
@@ -490,8 +542,9 @@ final class TimerModel: ObservableObject {
 
     func togglePause() {
         if engine.state.runState == .running {
+            let scheduledEnd = engine.state.endDate
             if let event = engine.pause() {
-                handle(event: event)
+                handle(event: event, scheduledEnd: scheduledEnd)
                 return
             }
             snapshot = engine.state
@@ -523,9 +576,29 @@ final class TimerModel: ObservableObject {
     func endInterval() {
         guard engine.state.runState == .running else { return }
         let endedPhase = engine.state.phase
+        let endedAt = dateProvider()
+        let plannedSeconds = Int(engine.state.totalSeconds)
+        let remainingSeconds = engine.remaining(at: endedAt)
         let autoStart = endedPhase.isBreak ? autoStartFocus : autoStartBreak
         guard let transition = engine.endInterval(autoStart: autoStart) else { return }
 
+        if endedPhase == .focus {
+            let focusedSeconds = min(
+                max(Int((Double(plannedSeconds) - remainingSeconds).rounded()), 0),
+                plannedSeconds
+            )
+            finalizeFocusSession(
+                completion: "endedEarly",
+                endedAt: endedAt,
+                focusedSeconds: focusedSeconds,
+                fallbackPlannedSeconds: plannedSeconds
+            )
+        }
+        if endedPhase.isBreak,
+           transition.runState == .running,
+           transition.nextPhase == .focus {
+            beginFocusSession()
+        }
         if transition.runState == .idle {
             idlePhase = transition.nextPhase
         }
@@ -581,11 +654,65 @@ final class TimerModel: ObservableObject {
     }
 
     func openSettings() {
+        commitTaskEditIfNeeded()
         isShowingSettings = true
     }
 
     func closeSettings() {
         isShowingSettings = false
+    }
+
+    func beginTaskEdit() {
+        guard currentTaskRowMode == .editable,
+              !isShowingSettings,
+              !isEditingTask else {
+            return
+        }
+        taskDraft = currentTask?.title ?? ""
+        isEditingTask = true
+    }
+
+    func updateTaskDraft(_ draft: String) {
+        guard isEditingTask else { return }
+        taskDraft = draft
+    }
+
+    func clearTaskDraft() {
+        guard isEditingTask else { return }
+        taskDraft = ""
+    }
+
+    func commitTaskEditIfNeeded() {
+        guard isEditingTask else { return }
+        commitTaskEdit()
+    }
+
+    func commitTaskEdit() {
+        guard isEditingTask else { return }
+        if let normalizedTitle = TaskIdentity.normalizedTitle(taskDraft) {
+            currentTask = TaskIdentity(
+                id: currentTask?.id ?? UUID(),
+                title: normalizedTitle
+            )
+        } else {
+            currentTask = nil
+        }
+        isEditingTask = false
+        taskDraft = currentTask?.title ?? ""
+        save()
+    }
+
+    func cancelTaskEdit() {
+        guard isEditingTask else { return }
+        taskDraft = currentTask?.title ?? ""
+        isEditingTask = false
+    }
+
+    @discardableResult
+    func cancelTaskEditIfNeeded() -> Bool {
+        guard isEditingTask else { return false }
+        cancelTaskEdit()
+        return true
     }
 
     func setChimeEnabled(_ enabled: Bool) {
@@ -682,7 +809,17 @@ final class TimerModel: ObservableObject {
 
     // MARK: - Private
 
-    private func handle(event: TimerEvent) {
+    private func handle(event: TimerEvent, scheduledEnd: Date?) {
+        if event == .completed(.focus) {
+            let plannedSeconds = activeFocusSession?.plannedSeconds
+                ?? Int(engine.state.totalSeconds)
+            finalizeFocusSession(
+                completion: "natural",
+                endedAt: scheduledEnd ?? dateProvider(),
+                focusedSeconds: plannedSeconds,
+                fallbackPlannedSeconds: plannedSeconds
+            )
+        }
         snapshot = engine.state
         now = dateProvider()
         lastTickSecond = nil
@@ -724,6 +861,86 @@ final class TimerModel: ObservableObject {
             }
         }
         syncTicker()
+    }
+
+    private func beginFocusSession() {
+        activeFocusSession = ActiveFocusSession(
+            sessionId: UUID(),
+            taskId: currentTask?.id,
+            taskTitleSnapshot: currentTask?.title,
+            startedAt: dateProvider(),
+            plannedSeconds: Int(engine.state.totalSeconds)
+        )
+    }
+
+    private func finalizeRestoredCompletion(
+        _ completion: (event: TimerEvent, scheduledEnd: Date?)
+    ) {
+        guard completion.event == .completed(.focus) else { return }
+        let plannedSeconds = activeFocusSession?.plannedSeconds
+            ?? Int(engine.state.totalSeconds)
+        finalizeFocusSession(
+            completion: "natural",
+            endedAt: completion.scheduledEnd ?? dateProvider(),
+            focusedSeconds: plannedSeconds,
+            fallbackPlannedSeconds: plannedSeconds
+        )
+    }
+
+    private func finalizeFocusSession(
+        completion: String,
+        endedAt: Date,
+        focusedSeconds: Int,
+        fallbackPlannedSeconds: Int
+    ) {
+        let existing = activeFocusSession
+        let taskId: UUID?
+        let taskTitleSnapshot: String?
+        if let existing {
+            taskId = existing.taskId
+            taskTitleSnapshot = existing.taskTitleSnapshot
+        } else {
+            taskId = currentTask?.id
+            taskTitleSnapshot = currentTask?.title
+        }
+
+        let record = FocusSessionRecord(
+            sessionId: existing?.sessionId ?? UUID(),
+            phase: "focus",
+            taskId: taskId,
+            taskTitleSnapshot: taskTitleSnapshot,
+            startedAt: existing?.startedAt
+                ?? endedAt.addingTimeInterval(-TimeInterval(focusedSeconds)),
+            endedAt: endedAt,
+            focusedSeconds: focusedSeconds,
+            plannedSeconds: existing?.plannedSeconds ?? fallbackPlannedSeconds,
+            completion: completion,
+            focusCyclePosition: engine.state.focusCyclePosition
+        )
+
+        let isPending = pendingFocusRecords.contains { $0.sessionId == record.sessionId }
+        let isPersisted = ((try? focusSessionStore.load()) ?? [])
+            .contains { $0.sessionId == record.sessionId }
+        if !isPending, !isPersisted {
+            pendingFocusRecords.append(record)
+        }
+        flushPendingFocusRecords()
+        activeFocusSession = nil
+    }
+
+    private func flushPendingFocusRecords() {
+        guard !pendingFocusRecords.isEmpty else { return }
+        let persistedSessionIds = Set(
+            ((try? focusSessionStore.load()) ?? []).map(\.sessionId)
+        )
+        let filtered = pendingFocusRecords.filter {
+            !persistedSessionIds.contains($0.sessionId)
+        }
+        guard !filtered.isEmpty else {
+            pendingFocusRecords = []
+            return
+        }
+        pendingFocusRecords = focusSessionStore.flush(filtered)
     }
 
     private func updateTickSound() {
@@ -793,6 +1010,7 @@ final class TimerModel: ObservableObject {
     }
 
     private func save() {
+        flushPendingFocusRecords()
         syncTimerActivity()
         let persisted = PersistedState(
             timer: engine.state,
@@ -803,7 +1021,10 @@ final class TimerModel: ObservableObject {
             autoStartBreak: autoStartBreak,
             autoStartFocus: autoStartFocus,
             themePreference: themePreference,
-            firstRunTipDismissed: firstRunTipDismissed
+            firstRunTipDismissed: firstRunTipDismissed,
+            currentTask: currentTask,
+            activeFocusSession: activeFocusSession,
+            pendingFocusRecords: pendingFocusRecords
         )
         do {
             try store.save(persisted)
