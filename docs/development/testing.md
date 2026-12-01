@@ -53,7 +53,6 @@ automated tests.
   release workflow when those secrets are present. No sign or notarize claim is
   made for this beta.
 - Screenshots: `docs/assets/readme` was not refreshed for this beta.
-- Screenshots: `docs/assets/readme` was not refreshed for this beta.
 
 ## Before tagging
 
