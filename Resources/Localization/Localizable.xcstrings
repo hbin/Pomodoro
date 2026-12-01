@@ -1272,6 +1272,72 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지 · %@ 남음" } }
       }
     },
+    "timer.task.a11y.add" : {
+      "comment" : "Accessibility label for the empty current-task row. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add a task" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "添加任务" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新增任務" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクを追加" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Thêm tác vụ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 추가" } }
+      }
+    },
+    "timer.task.a11y.clear" : {
+      "comment" : "Accessibility label for the current-task clear button. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear task" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清除任务" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "清除任務" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクを消去" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Xóa tác vụ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 지우기" } }
+      }
+    },
+    "timer.task.a11y.current" : {
+      "comment" : "Accessibility label for the read-only current task; %@ is the task title. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Current task: %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前任务：%@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "目前任務：%@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "現在のタスク：%@" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tác vụ hiện tại: %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "현재 작업: %@" } }
+      }
+    },
+    "timer.task.a11y.edit" : {
+      "comment" : "Accessibility label for the editable current task; %@ is the task title. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit task: %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑任务：%@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "編輯任務：%@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクを編集：%@" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Sửa tác vụ: %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 편집: %@" } }
+      }
+    },
+    "timer.task.hint.editing" : {
+      "comment" : "Footer hint shown while editing the current task. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to save · Esc to cancel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Return 保存 · Esc 取消" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Return 儲存 · Esc 取消" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Return で保存 · Esc でキャンセル" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Return để lưu · Esc để hủy" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Return 저장 · Esc 취소" } }
+      }
+    },
+    "timer.task.placeholder" : {
+      "comment" : "Placeholder shown on the editable, empty current-task row. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "＋ What are you working on?" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "＋ 你在专注什么？" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "＋ 你在專注什麼？" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "＋ 何に取り組みますか？" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "＋ Bạn đang làm gì?" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "＋ 무엇에 집중하시나요?" } }
+      }
+    },
     "timer.tip.keeps_running" : {
       "comment" : "Footer tip shown while an interval is active. Native review pending.",
       "localizations" : {

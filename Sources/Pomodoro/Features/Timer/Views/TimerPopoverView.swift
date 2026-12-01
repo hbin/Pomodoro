@@ -51,6 +51,9 @@ struct TimerPopoverView: View {
     var body: some View {
         VStack(spacing: 0) {
             PopoverHeader(accent: accent, onSettings: model.openSettings)
+                .onTapGesture {
+                    model.commitTaskEditIfNeeded()
+                }
 
             Text(title)
                 .font(Typo.serif(34))
@@ -58,10 +61,30 @@ struct TimerPopoverView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.68)
                 .frame(height: Typo.lineHeight(34), alignment: .center)
-                .padding(.top, 26)
+                .padding(.top, 18)
+                .onTapGesture {
+                    model.commitTaskEditIfNeeded()
+                }
+
+            CurrentTaskLine(
+                mode: model.currentTaskRowMode,
+                taskTitle: model.currentTask?.title,
+                isEditing: model.isEditingTask,
+                draft: model.taskDraft,
+                accent: accent,
+                onBeginEdit: model.beginTaskEdit,
+                onDraftChange: model.updateTaskDraft,
+                onCommit: model.commitTaskEdit,
+                onCancel: model.cancelTaskEdit,
+                onClear: model.clearTaskDraft
+            )
+            .padding(.top, 6)
 
             dialRow
-                .padding(.top, 20)
+                .padding(.top, 6)
+                .onTapGesture {
+                    model.commitTaskEditIfNeeded()
+                }
 
             Group {
                 if model.isIdle {
@@ -72,9 +95,15 @@ struct TimerPopoverView: View {
             }
             .frame(height: 28, alignment: .bottom)
             .padding(.top, 8)
+            .onTapGesture {
+                model.commitTaskEditIfNeeded()
+            }
 
             controls
                 .padding(.top, 20)
+                .onTapGesture {
+                    model.commitTaskEditIfNeeded()
+                }
                 .onChange(of: model.runState) { _, runState in
                     guard runState != .running else { return }
                     isEndControlFocused = false
@@ -87,21 +116,31 @@ struct TimerPopoverView: View {
 
             Spacer(minLength: 8)
 
-            if !model.isIdle {
-                Text(L10n.string(model.isPaused ? "timer.tip.paused" : "timer.tip.keeps_running"))
-                    .font(Typo.sans(9.7))
-                    .foregroundStyle(palette.mutedInk)
-                    .padding(.top, 10)
-            } else {
-                Text(L10n.string("timer.tip.rhythm"))
-                    .font(Typo.sans(9.7))
-                    .foregroundStyle(palette.mutedInk)
-                    .padding(.top, 10)
-            }
+            Text(footerTip)
+                .font(Typo.sans(9.7))
+                .foregroundStyle(palette.mutedInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.9)
+                .padding(.top, 10)
+                .onTapGesture {
+                    model.commitTaskEditIfNeeded()
+                }
         }
         .onAppear {
             model.consumeCompletionStartSweep()
         }
+    }
+
+    private var footerTip: String {
+        if model.isEditingTask {
+            return L10n.string("timer.task.hint.editing")
+        }
+        if !model.isIdle {
+            return L10n.string(
+                model.isPaused ? "timer.tip.paused" : "timer.tip.keeps_running"
+            )
+        }
+        return L10n.string("timer.tip.rhythm")
     }
 
     private var dialRow: some View {
