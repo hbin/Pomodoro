@@ -64,6 +64,7 @@ struct CurrentTaskLine: View {
     @FocusState private var isTaskButtonFocused: Bool
     @State private var measuredTextWidth: CGFloat = 0
     @State private var suppressBlurCommit = false
+    @State private var pendingTaskButtonFocus = false
 
     private var palette: Palette { Palette.forScheme(scheme) }
     private var placeholder: String { L10n.string("timer.task.placeholder") }
@@ -90,6 +91,11 @@ struct CurrentTaskLine: View {
         .frame(height: 16)
         .background {
             pointerRegionReader
+        }
+        .onChange(of: mode) { _, newMode in
+            if newMode != .editable {
+                pendingTaskButtonFocus = false
+            }
         }
     }
 
@@ -131,7 +137,7 @@ struct CurrentTaskLine: View {
     }
 
     private var taskButton: some View {
-        Button(action: onBeginEdit) {
+        Button(action: beginEditing) {
             HStack(spacing: 4) {
                 Text(taskTitle ?? placeholder)
                     .font(Typo.sans(12.5))
@@ -154,6 +160,7 @@ struct CurrentTaskLine: View {
         .frame(maxWidth: .infinity)
         .frame(height: 28)
         .focused($isTaskButtonFocused)
+        .onAppear(perform: focusTaskButtonAfterCommit)
         .accessibilityLabel(Text(taskButtonLabel))
         .help(taskTitle ?? placeholder)
     }
@@ -202,9 +209,15 @@ struct CurrentTaskLine: View {
                 return .handled
             }
             .onChange(of: isFieldFocused) { _, focused in
+                let event = NSApp.currentEvent
                 guard !focused, !suppressBlurCommit else { return }
                 guard taskPointerRegions?.consumeEditorPressSuppression() != true else {
                     return
+                }
+                if event?.type == .keyDown,
+                   event?.keyCode == 48,
+                   event?.modifierFlags.contains(.shift) == true {
+                    pendingTaskButtonFocus = true
                 }
                 onCommit()
             }
@@ -263,6 +276,7 @@ struct CurrentTaskLine: View {
         }
         .onChange(of: isEditing) { _, editing in
             if editing {
+                pendingTaskButtonFocus = false
                 isTaskButtonFocused = false
                 focusField(at: .end)
             } else {
@@ -359,12 +373,36 @@ struct CurrentTaskLine: View {
 
     private func commitEditing(focusTaskButton: Bool = false) {
         suppressBlurCommit = true
+        if focusTaskButton {
+            pendingTaskButtonFocus = true
+        }
         isFieldFocused = false
         onCommit()
         DispatchQueue.main.async {
             suppressBlurCommit = false
-            if focusTaskButton {
+        }
+    }
+
+    private func beginEditing() {
+        pendingTaskButtonFocus = false
+        onBeginEdit()
+    }
+
+    private func focusTaskButtonAfterCommit() {
+        guard pendingTaskButtonFocus else { return }
+        // The button is reinserted as the editor goes away. Let the focus
+        // engine settle, then claim the row and confirm it holds.
+        for delay in [0.0, 0.05, 0.15, 0.3] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                guard pendingTaskButtonFocus, !isEditingRow else { return }
+                if isTaskButtonFocused {
+                    pendingTaskButtonFocus = false
+                    return
+                }
                 isTaskButtonFocused = true
+                if delay == 0.3 {
+                    pendingTaskButtonFocus = false
+                }
             }
         }
     }
