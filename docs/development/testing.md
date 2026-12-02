@@ -360,6 +360,11 @@ automated tests.
 - [ ] Clicking the row edits at the end; Return saves; Esc cancels without
       closing the popover; clicking elsewhere or closing/quit saves; clear keeps
       the editor focused without committing; an empty commit stores no task.
+- [ ] Real-pointer verification: X clears and keeps editing/focus without
+      saving; any other card click commits once and exits, including the error
+      banner's live-frame variant; the full row, including its left/right
+      margins, stays editing; a long press on X or an X-to-outside drag does
+      not commit; controls still fire after the commit.
 - [ ] The task stays on one line with a tail ellipsis, exposes the full value in
       the tooltip and accessibility, collapses newlines, and limits input to 60
       grapheme clusters.

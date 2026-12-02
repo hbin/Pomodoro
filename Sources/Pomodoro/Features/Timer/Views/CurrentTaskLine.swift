@@ -1,5 +1,48 @@
 import AppKit
+import Observation
 import SwiftUI
+
+@MainActor
+@Observable
+final class TaskPointerRegions {
+    static let coordinateSpaceName = "timerCard"
+
+    var rowRect: CGRect = .null
+    var fieldRect: CGRect = .null
+    var clearRect: CGRect = .null
+    private(set) var focusRequest = 0
+    private(set) var focusPlacement: TaskFieldCaretPlacement = .end
+
+    private var suppressesEditorPressBlur = false
+
+    func beginEditorPress() {
+        suppressesEditorPressBlur = true
+    }
+
+    func consumeEditorPressSuppression() -> Bool {
+        let suppressed = suppressesEditorPressBlur
+        suppressesEditorPressBlur = false
+        return suppressed
+    }
+
+    func endEditorPress() {
+        suppressesEditorPressBlur = false
+    }
+
+    func cancelEditorPress() {
+        endEditorPress()
+    }
+
+    func requestFieldFocus(_ placement: TaskFieldCaretPlacement) {
+        focusPlacement = placement
+        focusRequest &+= 1
+    }
+}
+
+enum TaskFieldCaretPlacement {
+    case start
+    case end
+}
 
 struct CurrentTaskLine: View {
     let mode: CurrentTaskRowMode
@@ -12,10 +55,13 @@ struct CurrentTaskLine: View {
     let onCommit: () -> Void
     let onCancel: () -> Void
     let onClear: () -> Void
+    var taskPointerRegions: TaskPointerRegions? = nil
+    var onCommitAndFocusPrimary: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
     @FocusState private var isFieldFocused: Bool
     @FocusState private var isClearFocused: Bool
+    @FocusState private var isTaskButtonFocused: Bool
     @State private var measuredTextWidth: CGFloat = 0
     @State private var suppressBlurCommit = false
 
@@ -42,6 +88,9 @@ struct CurrentTaskLine: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 16)
+        .background {
+            pointerRegionReader
+        }
     }
 
     private var hiddenRow: some View {
@@ -104,6 +153,7 @@ struct CurrentTaskLine: View {
         .buttonStyle(.plain)
         .frame(maxWidth: .infinity)
         .frame(height: 28)
+        .focused($isTaskButtonFocused)
         .accessibilityLabel(Text(taskButtonLabel))
         .help(taskTitle ?? placeholder)
     }
@@ -131,22 +181,31 @@ struct CurrentTaskLine: View {
                     .frame(height: 1)
                     .offset(y: 2)
             }
-            .onSubmit(commitEditing)
+            .onSubmit {
+                commitEditing()
+            }
             .onExitCommand(perform: cancelEditing)
             .onKeyPress(.escape) {
                 cancelEditing()
                 return .handled
             }
-            .onKeyPress(.tab) {
-                suppressBlurCommit = true
-                isClearFocused = true
-                DispatchQueue.main.async {
-                    suppressBlurCommit = false
+            .onKeyPress(keys: [.tab], phases: .down) { press in
+                if press.modifiers.contains(.shift) {
+                    commitEditing(focusTaskButton: true)
+                } else {
+                    suppressBlurCommit = true
+                    isClearFocused = true
+                    DispatchQueue.main.async {
+                        suppressBlurCommit = false
+                    }
                 }
                 return .handled
             }
             .onChange(of: isFieldFocused) { _, focused in
                 guard !focused, !suppressBlurCommit else { return }
+                guard taskPointerRegions?.consumeEditorPressSuppression() != true else {
+                    return
+                }
                 onCommit()
             }
             .onAppear {
@@ -165,6 +224,20 @@ struct CurrentTaskLine: View {
             .frame(width: 28, height: 28)
             .offset(x: fieldWidth)
             .focused($isClearFocused)
+            .onKeyPress(keys: [.tab], phases: .down) { press in
+                if press.modifiers.contains(.shift) {
+                    isClearFocused = false
+                    DispatchQueue.main.async {
+                        guard isEditingRow else { return }
+                        isFieldFocused = true
+                    }
+                } else if let onCommitAndFocusPrimary {
+                    onCommitAndFocusPrimary()
+                } else {
+                    onCommit()
+                }
+                return .handled
+            }
             .accessibilityLabel(Text(L10n.string("timer.task.a11y.clear")))
             .help(L10n.string("timer.task.a11y.clear"))
 
@@ -190,12 +263,50 @@ struct CurrentTaskLine: View {
         }
         .onChange(of: isEditing) { _, editing in
             if editing {
+                isTaskButtonFocused = false
                 focusField(at: .end)
             } else {
                 isFieldFocused = false
                 isClearFocused = false
             }
         }
+        .onChange(of: taskPointerRegions?.focusRequest ?? 0) { _, _ in
+            guard isEditingRow, let taskPointerRegions else { return }
+            switch taskPointerRegions.focusPlacement {
+            case .start:
+                focusField(at: .start)
+            case .end:
+                focusField(at: .end)
+            }
+        }
+    }
+
+    private var pointerRegionReader: some View {
+        GeometryReader { proxy in
+            Color.clear
+                .onAppear {
+                    publishPointerRegions(
+                        for: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
+                    )
+                }
+                .onChange(
+                    of: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
+                ) { _, frame in
+                    publishPointerRegions(for: frame)
+                }
+                .onChange(of: fieldWidth) { _, _ in
+                    publishPointerRegions(
+                        for: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
+                    )
+                }
+                .onChange(of: isEditing) { _, _ in
+                    publishPointerRegions(
+                        for: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
+                    )
+                }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var textMeasurement: some View {
@@ -246,12 +357,15 @@ struct CurrentTaskLine: View {
         return String(singleLine.prefix(60))
     }
 
-    private func commitEditing() {
+    private func commitEditing(focusTaskButton: Bool = false) {
         suppressBlurCommit = true
         isFieldFocused = false
         onCommit()
         DispatchQueue.main.async {
             suppressBlurCommit = false
+            if focusTaskButton {
+                isTaskButtonFocused = true
+            }
         }
     }
 
@@ -285,6 +399,43 @@ struct CurrentTaskLine: View {
                 }
             }
         }
+    }
+
+    private func publishPointerRegions(for frame: CGRect) {
+        guard let taskPointerRegions else { return }
+        guard mode == .editable, isEditing else {
+            clearPointerRegions()
+            return
+        }
+
+        let rowRect = CGRect(
+            x: frame.minX,
+            y: frame.midY - 14,
+            width: frame.width,
+            height: 28
+        )
+        let fieldRect = CGRect(
+            x: rowRect.midX - fieldWidth / 2,
+            y: rowRect.midY - 8,
+            width: fieldWidth,
+            height: 16
+        )
+        let groupWidth = fieldWidth + 21
+        let groupLeft = rowRect.midX - groupWidth / 2
+        taskPointerRegions.rowRect = rowRect
+        taskPointerRegions.fieldRect = fieldRect
+        taskPointerRegions.clearRect = CGRect(
+            x: groupLeft + fieldWidth,
+            y: rowRect.minY,
+            width: 28,
+            height: 28
+        )
+    }
+
+    private func clearPointerRegions() {
+        taskPointerRegions?.rowRect = .null
+        taskPointerRegions?.fieldRect = .null
+        taskPointerRegions?.clearRect = .null
     }
 
     private enum CaretPlacement {

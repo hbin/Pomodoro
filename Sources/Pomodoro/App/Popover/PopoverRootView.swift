@@ -4,6 +4,7 @@ import SwiftUI
 struct PopoverRootView: View {
     @ObservedObject var model: TimerModel
     @ObservedObject var updates: UpdateController
+    let taskPointerRegions: TaskPointerRegions
     @Environment(\.colorScheme) private var scheme
     @State private var showsUpdatePanel = false
 
@@ -101,6 +102,7 @@ struct PopoverRootView: View {
                 settingsContent: model.settingsContentHeight
             )
         )
+        .coordinateSpace(name: TaskPointerRegions.coordinateSpaceName)
         .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         .onChange(of: model.isShowingSettings) { _, isShowing in
             if !isShowing {
@@ -116,6 +118,7 @@ struct PopoverRootView: View {
         } else {
             TimerPopoverView(
                 model: model,
+                taskPointerRegions: taskPointerRegions,
                 ambient: ambient,
                 completionStartSweep: model.completionStartSweepPending
             )
