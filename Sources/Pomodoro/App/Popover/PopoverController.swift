@@ -7,6 +7,7 @@ import SwiftUI
 final class PopoverController: NSObject {
     private let model: TimerModel
     private let updates: UpdateController
+    private let taskPointerRegions = TaskPointerRegions()
     private let host: NSHostingController<PopoverRootView>
     private let panel: TimerPanel
     private let reopenDelay: TimeInterval = 0.25
@@ -20,6 +21,8 @@ final class PopoverController: NSObject {
     private var menuTrackingObservers: [NSObjectProtocol] = []
     private var isMenuTracking = false
     private var localMouseMonitor: Any?
+    private var localMouseUpMonitor: Any?
+    private var isClearPressBegan = false
     var onWillShow: (() -> Void)?
     var onDidClose: (() -> Void)?
 
@@ -27,7 +30,11 @@ final class PopoverController: NSObject {
         self.model = model
         self.updates = updates
         let host = NSHostingController(
-            rootView: PopoverRootView(model: model, updates: updates)
+            rootView: PopoverRootView(
+                model: model,
+                updates: updates,
+                taskPointerRegions: taskPointerRegions
+            )
         )
         self.host = host
         let initialWidth = PopoverRootView.contentWidth(
@@ -131,13 +138,14 @@ final class PopoverController: NSObject {
         localMouseMonitor = NSEvent.addLocalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown]
         ) { [weak self] event in
-            if let self,
-               !self.isMenuTracking,
-               event.window !== self.panel,
-               !Self.isMenuWindow(event.window) {
-                self.close()
-            }
-            return event
+            guard let self else { return event }
+            return self.handleMouseDown(event)
+        }
+        localMouseUpMonitor = NSEvent.addLocalMonitorForEvents(
+            matching: .leftMouseUp
+        ) { [weak self] event in
+            guard let self else { return event }
+            return self.handleMouseUp(event)
         }
     }
 
@@ -222,11 +230,114 @@ final class PopoverController: NSObject {
     }
 
     func close() {
+        cancelEditorPress()
         guard panel.isVisible else { return }
         model.commitTaskEditIfNeeded()
         lastCloseDate = Date()
         panel.orderOut(nil)
         onDidClose?()
+    }
+
+    private func handleMouseDown(_ event: NSEvent) -> NSEvent? {
+        guard event.window === panel else {
+            cancelEditorPress()
+            if !isMenuTracking, !Self.isMenuWindow(event.window) {
+                close()
+            }
+            return event
+        }
+        guard event.type == .leftMouseDown else {
+            cancelEditorPress()
+            return event
+        }
+        guard model.isEditingTask, !model.isShowingSettings else {
+            cancelEditorPress()
+            return event
+        }
+        guard let point = cardPoint(for: event) else {
+            cancelEditorPress()
+            return event
+        }
+
+        if taskPointerRegions.clearRect.contains(point) {
+            taskPointerRegions.beginEditorPress()
+            isClearPressBegan = true
+            return event
+        }
+
+        if taskPointerRegions.fieldRect.contains(point) {
+            taskPointerRegions.beginEditorPress()
+            isClearPressBegan = false
+            return event
+        }
+
+        if taskPointerRegions.rowRect.contains(point) {
+            taskPointerRegions.beginEditorPress()
+            isClearPressBegan = false
+            taskPointerRegions.requestFieldFocus(.end)
+            // Swallow row-margin downs so the field stays first responder and
+            // its blur cannot commit; refocus at the end instead.
+            return nil
+        }
+
+        cancelEditorPress()
+        if isInsideRoundedCard(point) {
+            model.commitTaskEditIfNeeded()
+        } else {
+            close()
+        }
+        return event
+    }
+
+    private func handleMouseUp(_ event: NSEvent) -> NSEvent? {
+        let wasClearPress = isClearPressBegan
+        defer {
+            taskPointerRegions.endEditorPress()
+            isClearPressBegan = false
+        }
+        guard event.window === panel,
+              model.isEditingTask,
+              !model.isShowingSettings,
+              wasClearPress,
+              let point = cardPoint(for: event),
+              taskPointerRegions.clearRect.contains(point) else {
+            return event
+        }
+        model.clearTaskDraft()
+        taskPointerRegions.requestFieldFocus(.start)
+        return event
+    }
+
+    private func cardPoint(for event: NSEvent) -> CGPoint? {
+        guard let contentView = panel.contentView else { return nil }
+        let location = contentView.convert(event.locationInWindow, from: nil)
+        let bounds = contentView.bounds
+        return CGPoint(
+            x: location.x - bounds.minX,
+            y: contentView.isFlipped
+                ? location.y - bounds.minY
+                : bounds.maxY - location.y
+        )
+    }
+
+    private func isInsideRoundedCard(_ point: CGPoint) -> Bool {
+        let width = PopoverRootView.timerWidth
+        let height = PopoverRootView.timerHeight
+        guard point.x >= 0, point.x < width,
+              point.y >= 0, point.y < height else {
+            return false
+        }
+        let rect = NSRect(x: 0, y: 0, width: width, height: height)
+        return NSBezierPath(
+            roundedRect: rect,
+            xRadius: 13,
+            yRadius: 13
+        ).contains(point)
+    }
+
+    private func cancelEditorPress() {
+        taskPointerRegions.cancelEditorPress()
+        isClearPressBegan = false
     }
 
     private static func isMenuWindow(_ window: NSWindow?) -> Bool {

@@ -2,11 +2,13 @@ import SwiftUI
 
 struct TimerPopoverView: View {
     @ObservedObject var model: TimerModel
+    let taskPointerRegions: TaskPointerRegions
     let ambient: AmbientPose
     let completionStartSweep: Bool
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isEndControlFocused: Bool
+    @FocusState private var isPrimaryButtonFocused: Bool
     @State private var readoutFlow = 0.0
 
     private var palette: Palette { Palette.forScheme(scheme) }
@@ -76,7 +78,9 @@ struct TimerPopoverView: View {
                 onDraftChange: model.updateTaskDraft,
                 onCommit: model.commitTaskEdit,
                 onCancel: model.cancelTaskEdit,
-                onClear: model.clearTaskDraft
+                onClear: model.clearTaskDraft,
+                taskPointerRegions: taskPointerRegions,
+                onCommitAndFocusPrimary: commitTaskAndFocusPrimary
             )
             .padding(.top, 6)
 
@@ -292,6 +296,7 @@ struct TimerPopoverView: View {
         }
         .buttonStyle(PrimaryCTAButtonStyle(colors: modeColors, height: ControlMetrics.rowHeight))
         .frame(width: ControlMetrics.primaryWidth, height: ControlMetrics.rowHeight)
+        .focused($isPrimaryButtonFocused)
         .accessibilityHint(primaryButtonHint)
     }
 
@@ -331,6 +336,13 @@ struct TimerPopoverView: View {
         guard model.isRunning else { return }
         isEndControlFocused = false
         model.endInterval()
+    }
+
+    private func commitTaskAndFocusPrimary() {
+        model.commitTaskEditIfNeeded()
+        DispatchQueue.main.async {
+            isPrimaryButtonFocused = true
+        }
     }
 
     private var primaryButtonTitle: String {
