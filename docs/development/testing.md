@@ -11,22 +11,19 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.2
-- Build: 20
+- Version: 0.5.0-beta.3
+- Build: 21
 - Channel: beta
-- Tester: Tacko Fall (Ops/CI), release preparation; behavior VJ, visual Jaylen Brown, close-check LeBron James
-- Date: 2026-12-02
+- Tester: LeBron James (Tech Lead); release preparation Tacko Fall (Ops/CI); behavior VJ, visual Jaylen Brown
+- Date: 2026-12-03
 - macOS version: 27.2.1 (26B131)
-- Scope: builds on beta.1's timer reliability (ticker lifetime scoped to running
-  intervals; notification scheduling seam and reconciler) and current-task core
-  model with the focus-session JSONL ledger. Adds the Current Task UI (I3,
-  PR #12 at `6be8eec`): an editable task row in the timer popover with
-  commit-on-close, Return-to-save, Esc-to-cancel, a 60-grapheme clamp, and all
-  six locales. P4 accessibility is **not** included and remains on hold.
-  Existing localization copy, persisted-state compatibility, Sparkle behavior,
-  sound, and the 340×510 timer card size are unchanged; the Current Task UI
-  adds 36 localized values (876→912 in Localizable, 886→922 including
-  InfoPlist).
+- Scope: beta.2 plus PR #14 (at `00b7970`): the physical Current Task X now
+  clears reliably, a whole-card click-away dismisses the popover, and Shift-Tab
+  lands focus on the current-task row. The fix is behavior-only; static states
+  are pixel-identical to beta.2 except the blinking caret, live countdown/arc,
+  and the "Ends at" line. P4 accessibility is **not** included and remains on
+  hold. Localization copy, persisted-state compatibility, Sparkle behavior,
+  sound, and the 340×510 timer card size are unchanged.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
 - Automated gate: `swift test` passed 132/132 (63 `PomodoroTests` +
@@ -35,26 +32,20 @@ automated tests.
   ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
   `codesign --verify --deep --strict` passed, and the ZIP/DMG checksums,
   `unzip -t`, and `hdiutil verify` all passed.
-- UI gate: VJ recorded a behavior/geometry PASS at `6be8eec` (63 app + 69 core
-  tests, real-field Esc, keyboard access; one scoped UNKNOWN: popover close
-  with an uncommitted draft); Jaylen Brown
-  recorded VISUAL PASS at `6be8eec` (55 captures, six locales, Light and Black,
-  measured 340×510 card and dial top 141). LeBron James closed VJ's single
-  scoped UNKNOWN (popover close with an uncommitted draft) by manual
-  status-item click at the same HEAD, confirming the draft commits on close.
-- Non-blocking visual items (Jaylen §8, none changes layout): (1) empty-editor
-  prompt renders lighter than mutedInk due to native focused-field opacity;
-  (2) empty-editor caret sits at field center rather than line start;
-  (3) empty-editor underline is 177 px rather than 120 px; (4) the completion
-  primary is the pre-existing 300×49 control while the timer card stays
-  190×49.
+- UI gate: VJ recorded a behavior PASS at `00b7970` with no UNKNOWN on required
+  rows (P33 3/3 with Full Keyboard Access, P32/P34/P07/P15/P23 regressions PASS;
+  63 app + 69 core tests). Jaylen Brown recorded VISUAL PASS at `00b7970`: every
+  static state is pixel-identical to beta.2 across six locales, Light and Black,
+  and reduced transparency; the X stays 13 pt inside a 28×28 hit area with no
+  focus ring or click artifact.
+- Post-merge CI: run `46919747210` on `main` `29fd892` — `test`, `localization`,
+  and `app-bundle` all SUCCESS.
 - Exceptions: the full historical manual matrix was not repeated for unchanged
-  localization, persistence, Sparkle, sound, notification, and VoiceOver paths;
-  localization has no external native-speaker certification. Local artifacts
-  are ad-hoc signed for packaging validation only and are not notarized;
-  Developer ID signing and notarization are applied only by the tag-driven
-  release workflow when those secrets are present. No sign or notarize claim is
-  made for this beta.
+  surfaces; localization has no external native-speaker certification. Local
+  artifacts are ad-hoc signed for packaging validation only and are not
+  notarized; Developer ID signing and notarization are applied only by the
+  tag-driven release workflow when those secrets are present. No sign or
+  notarize claim is made for this beta.
 - Screenshots: `docs/assets/readme` was not refreshed for this beta.
 
 ## Before tagging
