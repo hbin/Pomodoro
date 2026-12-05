@@ -1283,15 +1283,15 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 추가" } }
       }
     },
-    "timer.task.a11y.clear" : {
-      "comment" : "Accessibility label for the current-task clear button. Native review pending.",
+    "timer.task.a11y.cancel" : {
+      "comment" : "Accessibility label for the current-task editor cancel button. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clear task" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清除任务" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "清除任務" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクを消去" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Xóa tác vụ" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 지우기" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel editing" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消编辑" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "取消編輯" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "編集をキャンセル" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hủy chỉnh sửa" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "편집 취소" } }
       }
     },
     "timer.task.a11y.current" : {
@@ -1314,6 +1314,17 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクを編集：%@" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Sửa tác vụ: %@" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 편집: %@" } }
+      }
+    },
+    "timer.task.hint.clear" : {
+      "comment" : "Footer hint shown while the current-task draft is empty; Return clears the stored task. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to clear task · Esc to cancel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "Return 清除任务 · Esc 取消" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Return 清除任務 · Esc 取消" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Return でタスクを消去 · Esc でキャンセル" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Return để xóa tác vụ · Esc để hủy" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Return 작업 지우기 · Esc 취소" } }
       }
     },
     "timer.task.hint.editing" : {

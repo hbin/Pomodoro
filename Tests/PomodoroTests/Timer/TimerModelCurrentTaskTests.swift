@@ -182,7 +182,7 @@ final class TimerModelCurrentTaskTests: XCTestCase {
 
         model.beginTaskEdit()
         model.updateTaskDraft("Temporary")
-        model.clearTaskDraft()
+        model.updateTaskDraft("")
         XCTAssertEqual(model.taskDraft, "")
         XCTAssertTrue(model.isEditingTask)
         XCTAssertEqual(model.currentTask, original)
@@ -203,7 +203,7 @@ final class TimerModelCurrentTaskTests: XCTestCase {
         let (model, _, _) = try makeModel(currentTask: task, clock: clock)
 
         model.beginTaskEdit()
-        model.clearTaskDraft()
+        model.updateTaskDraft("")
         model.commitTaskEdit()
         XCTAssertNil(model.currentTask)
         XCTAssertEqual(model.taskDraft, "")
@@ -220,6 +220,73 @@ final class TimerModelCurrentTaskTests: XCTestCase {
 
         XCTAssertEqual(model.currentTask?.title, "Fresh task")
         XCTAssertNotEqual(model.currentTask?.id, taskId)
+    }
+
+    @MainActor
+    func testExplicitEmptyReturnClearsStoredTask() throws {
+        let task = try XCTUnwrap(TaskIdentity(title: "Task to clear"))
+        let clock = CurrentTaskTestClock()
+        let (model, _, _) = try makeModel(currentTask: task, clock: clock)
+
+        model.beginTaskEdit()
+        model.updateTaskDraft("   ")
+        model.commitTaskEdit()
+
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertNil(model.currentTask)
+        XCTAssertNil(try loadState().currentTask)
+        XCTAssertEqual(model.taskDraft, "")
+    }
+
+    @MainActor
+    func testImplicitEmptyCommitPreservesStoredTask() throws {
+        let task = try XCTUnwrap(TaskIdentity(title: "Persisted task"))
+        let clock = CurrentTaskTestClock()
+        let (model, _, _) = try makeModel(currentTask: task, clock: clock)
+
+        model.beginTaskEdit()
+        model.updateTaskDraft("")
+        model.commitTaskEditIfNeeded()
+
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(model.currentTask, task)
+        XCTAssertEqual(model.taskDraft, task.title)
+        XCTAssertEqual(try loadState().currentTask, task)
+
+        model.beginTaskEdit()
+        model.updateTaskDraft(" \n\t ")
+        model.commitTaskEditIfNeeded()
+
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(model.currentTask, task)
+        XCTAssertEqual(try loadState().currentTask, task)
+    }
+
+    @MainActor
+    func testImplicitNonEmptyCommitSavesDraft() throws {
+        let clock = CurrentTaskTestClock()
+        let (model, _, _) = try makeModel(clock: clock)
+
+        model.beginTaskEdit()
+        model.updateTaskDraft("  Saved by click-away  ")
+        model.commitTaskEditIfNeeded()
+
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(model.currentTask?.title, "Saved by click-away")
+        XCTAssertEqual(try loadState().currentTask?.title, "Saved by click-away")
+    }
+
+    @MainActor
+    func testReturnWithUnchangedTextKeepsTaskIdentity() throws {
+        let task = try XCTUnwrap(TaskIdentity(title: "Unchanged task"))
+        let clock = CurrentTaskTestClock()
+        let (model, _, _) = try makeModel(currentTask: task, clock: clock)
+
+        model.beginTaskEdit()
+        model.commitTaskEdit()
+
+        XCTAssertEqual(model.currentTask, task)
+        XCTAssertEqual(try loadState().currentTask, task)
     }
 
     @MainActor
