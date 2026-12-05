@@ -11,41 +11,39 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.3
-- Build: 21
+- Version: 0.5.0-beta.4
+- Build: 22
 - Channel: beta
 - Tester: LeBron James (Tech Lead); release preparation Tacko Fall (Ops/CI); behavior VJ, visual Jaylen Brown
-- Date: 2026-12-03
+- Date: 2026-12-05
 - macOS version: 27.2.1 (26B131)
-- Scope: beta.2 plus PR #14 (at `00b7970`): the physical Current Task X now
-  clears reliably, a whole-card click-away dismisses the popover, and Shift-Tab
-  lands focus on the current-task row. The fix is behavior-only; static states
-  are pixel-identical to beta.2 except the blinking caret, live countdown/arc,
-  and the "Ends at" line. P4 accessibility is **not** included and remains on
-  hold. Localization copy, persisted-state compatibility, Sparkle behavior,
-  sound, and the 340×510 timer card size are unchanged.
+- Scope: beta.3 plus PR #19 (at `082f754`, merged as `3aeece3`): the Current
+  Task X cancels editing and preserves the stored task; X/Esc restore without
+  saving, only an explicit empty or whitespace Return clears, and every
+  implicit commit preserves the task. The change is behavior-only; static
+  states are pixel-identical except the editor hint while the draft is empty.
+  P4 accessibility is **not** included and remains on hold. Persisted-state
+  compatibility, Sparkle behavior, sound, and the 340×510 timer card size are
+  unchanged.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: `swift test` passed 132/132 (63 `PomodoroTests` +
+- Automated gate: `swift test` passed 137/137 (68 `PomodoroTests` +
   69 `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
   installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
   ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
   `codesign --verify --deep --strict` passed, and the ZIP/DMG checksums,
   `unzip -t`, and `hdiutil verify` all passed.
-- UI gate: VJ recorded a behavior PASS at `00b7970` with no UNKNOWN on required
-  rows (P33 3/3 with Full Keyboard Access, P32/P34/P07/P15/P23 regressions PASS;
-  63 app + 69 core tests). Jaylen Brown recorded VISUAL PASS at `00b7970`: every
-  static state is pixel-identical to beta.2 across six locales, Light and Black,
-  and reduced transparency; the X stays 13 pt inside a 28×28 hit area with no
-  focus ring or click artifact.
-- Post-merge CI: run `46919747210` on `main` `29fd892` — `test`, `localization`,
-  and `app-bundle` all SUCCESS.
+- UI gate: Jaylen Brown recorded VISUAL PASS at `082f754`; Embiid recorded
+  quality PASS at the same HEAD. The PASS covers pointer X and keyboard X/Esc
+  row focus, the empty-state hint, click-away preserving an empty draft, and all
+  six locales in Light and Black. PR #19 merged at `3aeece3`.
+- Post-merge CI: run `47526845361` on `main` `3aeece3` — `test`,
+  `localization`, and `app-bundle` all SUCCESS.
 - Exceptions: the full historical manual matrix was not repeated for unchanged
-  surfaces; localization has no external native-speaker certification. Local
-  artifacts are ad-hoc signed for packaging validation only and are not
-  notarized; Developer ID signing and notarization are applied only by the
-  tag-driven release workflow when those secrets are present. No sign or
-  notarize claim is made for this beta.
+  surfaces; localization has no external native-speaker certification. This
+  beta is ad-hoc because the five Developer ID/notary secrets are absent as a
+  complete set; it is not Developer ID signed or notarized, and no such claim is
+  made.
 - Screenshots: `docs/assets/readme` was not refreshed for this beta.
 
 ## Before tagging
