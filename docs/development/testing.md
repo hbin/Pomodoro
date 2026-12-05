@@ -363,6 +363,13 @@ automated tests.
 - [ ] The task stays on one line with a tail ellipsis, exposes the full value in
       the tooltip and accessibility, collapses newlines, and limits input to 60
       grapheme clusters.
+- [ ] Keyboard editing shortcuts: with the editor focused, Cmd+A selects the
+      whole draft, including a long draft that scrolls or truncates; typing
+      replaces the selection; Cmd+A again re-selects the new text; Cmd+C, Cmd+V,
+      Cmd+X, Cmd+Z, and Cmd+Shift+Z act on the draft; Shift+arrow extends the
+      selection. None of them saves, clears, or cancels the draft, and focus
+      stays in the editor. With no editor open, Cmd+A does nothing. Checked in
+      Light and Black.
 - [ ] The six task keys plus the clear hint are complete in all six languages,
       and the placeholder, editing hint, and clear hint fit without moving the
       dial or controls.
