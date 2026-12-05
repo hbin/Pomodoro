@@ -65,6 +65,115 @@ UNIVERSAL=1 ./scripts/package-dmg.sh
 The app bundle is written to `build/Pomodoro.app`. Packaged disk images, update
 archives, checksums, and appcasts are written to `dist/`.
 
+## Current Task and the focus ledger
+
+V1 supports one optional current task. It has no task list, no task history,
+and no statistics UI: focus sessions are appended to a ledger file, but nothing
+in the app reads that file yet. Treat the ledger as the data source for a later
+feature, not as user-visible output.
+
+### Current task
+
+`currentTask` is a `TaskIdentity` with a stable `id` and a `title`. The row is
+editable on the Focus Ready screen, read-only while a focus interval runs,
+pauses, or completes, and hidden on Break Ready. Edits are saved with the rest
+of the state when the draft is committed.
+
+Titles are normalized in `TaskIdentity.normalizedTitle`:
+
+- surrounding whitespace is trimmed and every internal whitespace run becomes
+  one space;
+- the result is truncated to 60 extended grapheme clusters (so one family emoji
+  or combining sequence counts as one character);
+- the truncated string is trimmed again, because the cut can land on a space;
+- an empty or whitespace-only draft normalizes to `nil`, which clears the
+  current task.
+
+Renaming an existing task keeps its `id`, so the task stays the same task while
+its title changes. Starting a new task after clearing gets a new `id`.
+
+### Persisted state
+
+`state.json` holds three fields related to this feature:
+
+- `currentTask`: the optional `TaskIdentity`.
+- `activeFocusSession`: the session for the Focus interval currently running,
+  including its `sessionId`, task snapshot, start time, and planned seconds.
+- `pendingFocusRecords`: focus records that have not reached the ledger yet.
+
+Older state files without these fields load with `nil` and an empty queue.
+These fields are decoded lossily: a corrupt `currentTask`, `activeFocusSession`,
+or individual pending record is dropped instead of failing the whole load. A
+completely unreadable `state.json` is still moved aside as
+`state-unreadable-<timestamp>.json` and the app starts from defaults.
+
+### Focus sessions
+
+One `ActiveFocusSession` is created when a Focus interval starts, whether from
+Start, from Start Another, or from an auto-started focus after a break. Pausing
+and resuming keeps the same session. Because the session lives in `state.json`,
+a relaunch during a running interval restores it and finalizes it once.
+
+When the Focus interval ends, exactly one record is appended to the ledger:
+
+- `natural` when the interval reached its scheduled end;
+- `endedEarly` when the user ended it, with `focusedSeconds` counting only
+  running time and excluding pauses.
+
+Breaks never write a record, including auto-started breaks. The task snapshot
+is captured when the session starts, so renaming or clearing the current task
+during a running interval does not rewrite that session. With no current task,
+the session and its record carry `taskId` and `taskTitleSnapshot` as `null`
+rather than a placeholder title.
+
+### The focus ledger
+
+`focus-sessions.jsonl` sits next to `state.json`. In the sandboxed app that is:
+
+```text
+~/Library/Containers/com.hb.pomodoro/Data/Library/Application Support/Pomodoro/focus-sessions.jsonl
+```
+
+An unsandboxed build falls back to
+`~/Library/Application Support/Pomodoro/focus-sessions.jsonl`.
+
+The file is JSON Lines: one compact JSON object per line, no blank padding, and
+ISO 8601 timestamps. Each line has `schemaVersion` (currently `1`), `sessionId`,
+`phase` (`focus`), `taskId`, `taskTitleSnapshot`, `startedAt`, `endedAt`,
+`focusedSeconds`, `plannedSeconds`, `completion`, and `focusCyclePosition`
+(`1`–`4`). Missing `schemaVersion` and `phase` decode to `1` and `focus` for
+forward compatibility.
+
+Write and read rules:
+
+- Appends never rewrite existing bytes; the file only grows.
+- A truncated tail is repaired before the next append: if the last byte is not
+  a newline, the store inserts one so the fragment stays on its own line.
+- Records are deduplicated by `sessionId`. Loading keeps the first valid
+  occurrence, and flushing skips session ids already present in the ledger, so
+  a retry cannot create a second record for one interval.
+- Saving is flush-before-save: `save()` first drains `pendingFocusRecords` to
+  the ledger, then writes `state.json`. If an append fails, the remaining
+  records stay in `pendingFocusRecords`, are persisted with the state, and are
+  retried on the next save or at launch. Records flush in order and stop at the
+  first failure.
+- Loading a missing ledger returns an empty array, skips empty and malformed
+  lines (including lines with an invalid UUID), and tolerates trailing
+  whitespace or CRLF endings.
+
+To inspect a ledger without touching it:
+
+```sh
+wc -l ~/Library/Containers/com.hb.pomodoro/Data/Library/Application\ Support/Pomodoro/focus-sessions.jsonl
+tail -n 3 ~/Library/Containers/com.hb.pomodoro/Data/Library/Application\ Support/Pomodoro/focus-sessions.jsonl
+```
+
+Coverage for these rules lives in
+`Tests/PomodoroCoreTests/Persistence/CurrentTaskPersistenceTests.swift`,
+`Tests/PomodoroCoreTests/Persistence/FocusSessionStoreTests.swift`,
+`Tests/PomodoroTests/Timer/TimerModelCurrentTaskTests.swift`, and
+`Tests/PomodoroTests/Timer/TimerModelFocusSessionTests.swift`.
+
 ## Localization
 
 Supported locale identifiers are `en`, `zh-Hans`, `zh-Hant`, `ja`, `vi`, and
