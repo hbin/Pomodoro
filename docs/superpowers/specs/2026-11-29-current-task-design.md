@@ -136,6 +136,12 @@ With no task, Focus sessions are recorded with `taskId = nil` and
 - The editor is a plain text field, centered, with a 1-point brass underline.
   There is no box, border, or card.
 - Clicking the row places the cursor at the end of the existing text.
+- Standard macOS editing shortcuts work while the editor is focused. Cmd+A
+  selects the whole draft, including a long draft that the field scrolls or
+  truncates; typing then replaces the selection, and Cmd+A again re-selects the
+  new text. Cmd+C, Cmd+V, Cmd+X, Cmd+Z, Cmd+Shift+Z, and Shift+arrow selection
+  behave as in any native text field. None of them saves, clears, or cancels the
+  draft, and focus stays in the editor.
 - Return saves a non-empty draft.
 - Return with an empty field commits `nil` and clears the stored task.
 - Esc cancels and restores the previous value, returning focus to the task row.

@@ -348,12 +348,83 @@ final class PopoverController: NSObject {
 
 }
 
+/// The standard editing commands macOS text fields expect from the Edit menu.
+///
+/// The app is a menu-bar accessory (`LSUIElement`) whose main menu carries only
+/// the app menu, so nothing ever sends `selectAll:`, `cut:`, `copy:`, `paste:`,
+/// `undo:` or `redo:` to the field editor and the standard chords do nothing in
+/// any text field. `TimerPanel` forwards those chords to the same selectors a
+/// menu item would send, through the responder chain.
+enum EditingKeyEquivalent {
+    static let undoSelector = NSSelectorFromString("undo:")
+    static let redoSelector = NSSelectorFromString("redo:")
+
+    static func action(
+        forCharacters characters: String?,
+        modifierFlags: NSEvent.ModifierFlags
+    ) -> Selector? {
+        let flags = modifierFlags.intersection(.deviceIndependentFlagsMask)
+        guard flags.contains(.command),
+              !flags.contains(.control),
+              !flags.contains(.option),
+              !flags.contains(.function)
+        else { return nil }
+
+        let shifted = flags.contains(.shift)
+        switch characters?.lowercased() {
+        case "a":
+            return shifted ? nil : #selector(NSText.selectAll(_:))
+        case "c":
+            return shifted ? nil : #selector(NSText.copy(_:))
+        case "v":
+            return shifted ? nil : #selector(NSText.paste(_:))
+        case "x":
+            return shifted ? nil : #selector(NSText.cut(_:))
+        case "z":
+            return shifted ? redoSelector : undoSelector
+        default:
+            return nil
+        }
+    }
+}
+
 @MainActor
 private final class TimerPanel: NSPanel {
     var onCancel: (() -> Void)?
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if super.performKeyEquivalent(with: event) {
+            return true
+        }
+        guard event.type == .keyDown,
+              let action = EditingKeyEquivalent.action(
+                  forCharacters: event.charactersIgnoringModifiers,
+                  modifierFlags: event.modifierFlags
+              )
+        else { return false }
+        if NSApp.sendAction(action, to: nil, from: nil) {
+            return true
+        }
+        // Undo and redo reach the window's undo manager, which is not in the
+        // responder chain for every field editor.
+        guard action == EditingKeyEquivalent.undoSelector
+                || action == EditingKeyEquivalent.redoSelector,
+              let undoManager
+        else { return false }
+        let isRedo = action == EditingKeyEquivalent.redoSelector
+        guard isRedo ? undoManager.canRedo : undoManager.canUndo else {
+            return false
+        }
+        if isRedo {
+            undoManager.redo()
+        } else {
+            undoManager.undo()
+        }
+        return true
+    }
 
     override func cancelOperation(_ sender: Any?) {
         onCancel?()
