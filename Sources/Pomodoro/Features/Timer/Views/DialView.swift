@@ -270,7 +270,7 @@ struct DialView: View {
                     .textCase(.uppercase)
                     .foregroundStyle(palette.mutedInk.opacity(0.95))
             }
-            .offset(y: -diameter * 0.012)
+            .offset(y: diameter * 0.0894)
         }
         .frame(width: diameter, height: diameter)
     }
