@@ -340,7 +340,8 @@ minutes. It does not show zero.
   - edit-task accessibility label
   - current-task accessibility label
   - cancel-editing accessibility label
-  - edit footer hint
+  - edit footer hint (`timer.task.hint.editing`)
+  - clear-task footer hint (`timer.task.hint.clear`)
 - The placeholder is never persisted or used as a task title.
 
 ## 10. Implementation Scope
@@ -398,8 +399,8 @@ Tests:
       screens are read-only.
 - [ ] The task row shows the correct placeholder, task, editing, and read-only
       states.
-- [ ] The card remains 340×510; the lower deck (dial, mode row, and primary
-      control) moves down 8 points; the title, task row, end control, and
+- [ ] The card remains 340×510; the lower deck (dial, mode row, primary
+      control, and End control) moves down 8 points; the title, task row, and
       footer keep their positions.
 - [ ] No task/with task, long text, and all six languages produce no layout
       jump or overflow.
