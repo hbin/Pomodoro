@@ -11,31 +11,32 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.5
-- Build: 23
+- Version: 0.5.0-beta.6
+- Build: 24
 - Channel: beta
-- Tester: Joel Embiid (quality PASS at `1e28e3e`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
+- Tester: Joel Embiid (quality PASS at `b1da886`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
 - Date: 2026-12-06
 - macOS version: 27.2.1 (26B131)
-- Scope: beta.4 plus PR #21 (head `1e28e3e`, merged as `11e0fc7`): D8 moves
-  the dial and the lower controls down 8 points in the timer and completion
-  views. The card stays 340×510; the dial top moves from 141 to 149, the
-  mode/status row to 360, the primary control to 408, and the fixed footer
-  stays at 480–487 (timer) / 475–483 (completion). The title (65–113) and
-  Current Task row (119–135) stay in place, with an 8-point clear gap above
-  the dial. No behavior, copy, or persistence changed.
+- Scope: beta.5 plus PR #23 (head `b1da886`, merged as `02563e0`): Cmd+A and
+  the standard editing chords (select all, copy, cut, paste, undo, redo) now
+  reach the Current Task field editor instead of being dropped by the
+  popover's key handling. The fix touches only key routing and its tests; the
+  card stays 340×510 with the D8 geometry of beta.5 (dial top 149,
+  mode/status row 360, primary control 408, fixed footer 480–487 timer /
+  475–483 completion) and the Current Task row at 119–135. No copy, layout, or
+  persistence changed.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: `swift test` passed 137/137 (68 `PomodoroTests` +
-  69 `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
-  installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
-  ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
-  `codesign --verify --deep --strict` passed (ad-hoc), and the ZIP/DMG
-  checksums, `unzip -t`, `hdiutil verify`, and mounted contents all passed.
-- UI gate: Jaylen Brown recorded VISUAL PASS at `b94e712`, carried to
-  `1e28e3e` because the code tree is byte-identical (only the spec changed);
-  Embiid recorded quality PASS at `1e28e3e`. PR #21 merged at `11e0fc7`.
-- Post-merge CI: run `47538055774` on `main` `11e0fc7` — `test`,
+- Automated gate: `swift test` passed 143/143 (74 `PomodoroTests` + 69
+  `PomodoroCoreTests`, including the six new `EditingKeyEquivalentTests`).
+  `./scripts/build-app.sh debug` passed catalog installation, signing, and
+  entitlement checks. `UNIVERSAL=1 CONFIG=release ./scripts/package-dmg.sh`
+  produced a universal build (`x86_64 arm64`); `codesign --verify --deep
+  --strict` passed (ad-hoc), and the ZIP/DMG checksums, `unzip -t`,
+  `hdiutil verify`, and mounted contents all passed.
+- UI gate: Jaylen Brown recorded VISUAL PASS at `b1da886`; Embiid recorded
+  quality PASS at `b1da886`, run fresh at that HEAD. PR #23 merged at `02563e0`.
+- Post-merge CI: run `47547386833` on `main` `02563e0` — `test`,
   `localization`, and `app-bundle` all SUCCESS.
 - Exceptions: the full historical manual matrix was not repeated for unchanged
   surfaces; localization has no external native-speaker certification. This
@@ -43,9 +44,11 @@ automated tests.
   complete set; it is not Developer ID signed or notarized, and no such claim is
   made.
 - Screenshots: `docs/assets/readme/light-theme.png` and
-  `docs/assets/readme/black-theme.png` were refreshed from the real debug build
-  of this candidate using `--open-popover --force-light` / `--force-dark`;
-  both are 340×510 and show the D8 geometry with the Current Task row.
+  `docs/assets/readme/black-theme.png` were re-captured from the debug build of
+  this candidate using `--open-popover --force-light` / `--force-dark`; both are
+  340×510 with the D8 geometry and the Current Task row. The candidate renders
+  identically to beta.5, so both files are byte-identical to the beta.5
+  versions (matching SHA-256); the fix changes no pixels.
 
 ## Before tagging
 
