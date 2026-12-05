@@ -63,7 +63,7 @@ struct CompletionPopoverView: View {
                 accessibilityValue: L10n.format("timer.a11y.ready_value", offer.minutes),
                 ambient: ambient
             )
-            .padding(.top, 6)
+            .padding(.top, 14)
 
             Spacer(minLength: 8)
 

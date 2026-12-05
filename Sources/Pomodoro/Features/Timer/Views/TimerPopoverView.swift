@@ -85,7 +85,7 @@ struct TimerPopoverView: View {
             .padding(.top, 6)
 
             dialRow
-                .padding(.top, 6)
+                .padding(.top, 14)
                 .onTapGesture {
                     model.commitTaskEditIfNeeded()
                 }
