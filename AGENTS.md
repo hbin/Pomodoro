@@ -5,9 +5,8 @@ repository. Keep it focused on how to develop and verify this project. Put
 user-facing documentation in `README.md` and detailed workflow notes in
 `DEVELOP.md`.
 
-If you are a named member of the Pomodoro agent team, read `team/AGENTS.md`
-first: it holds the dispatch, handoff, and gate rules. `team/` is machine-local
-and ignored by git.
+If you are a named member of the app team, read
+`team/TEAM.md` first.
 
 ## Interaction mode
 
@@ -19,6 +18,14 @@ and ignored by git.
   approval before implementation.
 - If intent is ambiguous, ask; never infer permission to act from a proposal or
   an unanswered question.
+- Actively surface contradictions. When the user's statement conflicts with an
+  earlier statement, the repository state, a specification, or known behavior,
+  identify both sides, explain the conflict, and ask which is authoritative.
+  Do not silently choose the latest wording or reconcile the difference
+  yourself. Treat human recollection and wording as fallible, and correct clear
+  factual errors with evidence.
+- Raise contradictions only when they affect understanding, decisions, or
+  implementation; do not nitpick incidental wording.
 
 ## Project overview
 
@@ -223,4 +230,6 @@ nested components in the required order, and verifies entitlements.
   installation both run.
 - Preserve existing accessibility, appearance, notification, persistence, and
   update behavior unless the task explicitly changes them.
+- Any commit not personally authored by the CEO must include
+  `Co-authored-by: Codex <noreply@openai.com>` in its message. No exemptions.
 - Do not commit, push, tag, or publish unless explicitly requested.
