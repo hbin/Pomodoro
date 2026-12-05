@@ -77,6 +77,7 @@ struct TimerPopoverView: View {
                 onBeginEdit: model.beginTaskEdit,
                 onDraftChange: model.updateTaskDraft,
                 onCommit: model.commitTaskEdit,
+                onCommitImplicit: model.commitTaskEditIfNeeded,
                 onCancel: model.cancelTaskEdit,
                 taskPointerRegions: taskPointerRegions,
                 onCommitAndFocusPrimary: commitTaskAndFocusPrimary

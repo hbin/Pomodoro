@@ -58,6 +58,7 @@ struct CurrentTaskLine: View {
     let onBeginEdit: () -> Void
     let onDraftChange: (String) -> Void
     let onCommit: () -> Void
+    let onCommitImplicit: () -> Void
     let onCancel: () -> Void
     var taskPointerRegions: TaskPointerRegions? = nil
     var onCommitAndFocusPrimary: (() -> Void)? = nil
@@ -202,7 +203,7 @@ struct CurrentTaskLine: View {
             }
             .onKeyPress(keys: [.tab], phases: .down) { press in
                 if press.modifiers.contains(.shift) {
-                    commitEditing(focusTaskButton: true)
+                    commitEditing(implicit: true, focusTaskButton: true)
                 } else {
                     suppressBlurCommit = true
                     isCancelFocused = true
@@ -223,7 +224,7 @@ struct CurrentTaskLine: View {
                    event?.modifierFlags.contains(.shift) == true {
                     pendingTaskButtonFocus = true
                 }
-                onCommit()
+                onCommitImplicit()
             }
             .onAppear {
                 focusField(at: .end)
@@ -255,7 +256,7 @@ struct CurrentTaskLine: View {
                 } else if let onCommitAndFocusPrimary {
                     onCommitAndFocusPrimary()
                 } else {
-                    onCommit()
+                    onCommitImplicit()
                 }
                 return .handled
             }
@@ -384,13 +385,17 @@ struct CurrentTaskLine: View {
         return String(singleLine.prefix(60))
     }
 
-    private func commitEditing(focusTaskButton: Bool = true) {
+    private func commitEditing(implicit: Bool = false, focusTaskButton: Bool = true) {
         suppressBlurCommit = true
         if focusTaskButton {
             pendingTaskButtonFocus = true
         }
         isFieldFocused = false
-        onCommit()
+        if implicit {
+            onCommitImplicit()
+        } else {
+            onCommit()
+        }
         DispatchQueue.main.async {
             suppressBlurCommit = false
         }

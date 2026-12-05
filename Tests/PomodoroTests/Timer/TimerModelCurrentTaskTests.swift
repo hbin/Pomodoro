@@ -276,6 +276,24 @@ final class TimerModelCurrentTaskTests: XCTestCase {
         XCTAssertEqual(try loadState().currentTask?.title, "Saved by click-away")
     }
 
+    /// The field's blur handler is wired to `commitTaskEditIfNeeded`, so losing
+    /// focus with an empty draft must behave like click-away, not like Return.
+    @MainActor
+    func testBlurEquivalentEmptyDraftPreservesStoredTask() throws {
+        let task = try XCTUnwrap(TaskIdentity(title: "Survives blur"))
+        let clock = CurrentTaskTestClock()
+        let (model, _, _) = try makeModel(currentTask: task, clock: clock)
+
+        model.beginTaskEdit()
+        model.updateTaskDraft("   ")
+        model.commitTaskEditIfNeeded()
+
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(model.currentTask, task)
+        XCTAssertEqual(model.taskDraft, task.title)
+        XCTAssertEqual(try loadState().currentTask, task)
+    }
+
     @MainActor
     func testReturnWithUnchangedTextKeepsTaskIdentity() throws {
         let task = try XCTUnwrap(TaskIdentity(title: "Unchanged task"))
