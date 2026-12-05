@@ -22,7 +22,7 @@ final class PopoverController: NSObject {
     private var isMenuTracking = false
     private var localMouseMonitor: Any?
     private var localMouseUpMonitor: Any?
-    private var isClearPressBegan = false
+    private var isCancelPressBegan = false
     var onWillShow: (() -> Void)?
     var onDidClose: (() -> Void)?
 
@@ -259,21 +259,21 @@ final class PopoverController: NSObject {
             return event
         }
 
-        if taskPointerRegions.clearRect.contains(point) {
+        if taskPointerRegions.cancelRect.contains(point) {
             taskPointerRegions.beginEditorPress()
-            isClearPressBegan = true
+            isCancelPressBegan = true
             return event
         }
 
         if taskPointerRegions.fieldRect.contains(point) {
             taskPointerRegions.beginEditorPress()
-            isClearPressBegan = false
+            isCancelPressBegan = false
             return event
         }
 
         if taskPointerRegions.rowRect.contains(point) {
             taskPointerRegions.beginEditorPress()
-            isClearPressBegan = false
+            isCancelPressBegan = false
             taskPointerRegions.requestFieldFocus(.end)
             // Swallow row-margin downs so the field stays first responder and
             // its blur cannot commit; refocus at the end instead.
@@ -290,21 +290,21 @@ final class PopoverController: NSObject {
     }
 
     private func handleMouseUp(_ event: NSEvent) -> NSEvent? {
-        let wasClearPress = isClearPressBegan
+        let wasCancelPress = isCancelPressBegan
         defer {
             taskPointerRegions.endEditorPress()
-            isClearPressBegan = false
+            isCancelPressBegan = false
         }
         guard event.window === panel,
               model.isEditingTask,
               !model.isShowingSettings,
-              wasClearPress,
+              wasCancelPress,
               let point = cardPoint(for: event),
-              taskPointerRegions.clearRect.contains(point) else {
+              taskPointerRegions.cancelRect.contains(point) else {
             return event
         }
-        model.clearTaskDraft()
-        taskPointerRegions.requestFieldFocus(.start)
+        model.cancelTaskEdit()
+        taskPointerRegions.requestTaskRowFocus()
         return event
     }
 
@@ -337,7 +337,7 @@ final class PopoverController: NSObject {
 
     private func cancelEditorPress() {
         taskPointerRegions.cancelEditorPress()
-        isClearPressBegan = false
+        isCancelPressBegan = false
     }
 
     private static func isMenuWindow(_ window: NSWindow?) -> Bool {

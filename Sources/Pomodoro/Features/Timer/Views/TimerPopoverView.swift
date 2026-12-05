@@ -78,7 +78,6 @@ struct TimerPopoverView: View {
                 onDraftChange: model.updateTaskDraft,
                 onCommit: model.commitTaskEdit,
                 onCancel: model.cancelTaskEdit,
-                onClear: model.clearTaskDraft,
                 taskPointerRegions: taskPointerRegions,
                 onCommitAndFocusPrimary: commitTaskAndFocusPrimary
             )
@@ -137,7 +136,12 @@ struct TimerPopoverView: View {
 
     private var footerTip: String {
         if model.isEditingTask {
-            return L10n.string("timer.task.hint.editing")
+            let isDraftEmpty = model.taskDraft
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty
+            return L10n.string(
+                isDraftEmpty ? "timer.task.hint.clear" : "timer.task.hint.editing"
+            )
         }
         if !model.isIdle {
             return L10n.string(

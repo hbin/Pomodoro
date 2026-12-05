@@ -346,24 +346,31 @@ automated tests.
       read-only text with no pencil or placeholder. Break idle and break running
       hide the row while reserving its 16-point slot.
 - [ ] The idle row has a full-width, 28-point-tall pointer target. Editing uses
-      a centered native field, brass underline, accent caret, and a clear control
-      with at least a 28×28 target that does not cover the field.
-- [ ] Clicking the row edits at the end; Return saves; Esc cancels without
-      closing the popover; clicking elsewhere or closing/quit saves; clear keeps
-      the editor focused without committing; an empty commit stores no task.
-- [ ] Real-pointer verification: X clears and keeps editing/focus without
-      saving; any other card click commits once and exits, including the error
-      banner's live-frame variant; the full row, including its left/right
-      margins, stays editing; a long press on X or an X-to-outside drag does
-      not commit; controls still fire after the commit.
+      a centered native field, brass underline, accent caret, and a cancel
+      control (X) with at least a 28×28 target that does not cover the field.
+- [ ] Clicking the row edits at the end; Return saves; Esc and X cancel without
+      closing the popover and return focus to the task row; clicking elsewhere
+      or closing/quit saves a non-empty draft and preserves the stored task for
+      an empty one; Return on an empty field is the only clear path. The footer
+      reads `Return to save · Esc to cancel` while editing and
+      `Return to clear task · Esc to cancel` while the draft is empty, with no
+      layout shift between the two.
+- [ ] Real-pointer verification: X restores the previously stored task, closes
+      the editor, and focuses the row without saving; any other card click
+      commits once and exits, including the error banner's live-frame variant;
+      an empty click-away leaves the stored task intact; the full row, including
+      its left/right margins, stays editing; a long press on X or an
+      X-to-outside drag does not commit; controls still fire after the commit.
 - [ ] The task stays on one line with a tail ellipsis, exposes the full value in
       the tooltip and accessibility, collapses newlines, and limits input to 60
       grapheme clusters.
-- [ ] The six new task keys are complete in all six languages, and the
-      placeholder and editing hint fit without moving the dial or controls.
+- [ ] The six task keys plus the clear hint are complete in all six languages,
+      and the placeholder, editing hint, and clear hint fit without moving the
+      dial or controls.
 - [ ] Light, Black, Reduced Transparency, VoiceOver labels, and the keyboard
-      order (row → editor → clear) are checked. Light placeholder contrast uses
-      the accepted V1 `mutedInk` value without changing the shared token.
+      order (row → editor → cancel) are checked; VoiceOver reports `Cancel
+      editing` for X. Light placeholder contrast uses the accepted V1
+      `mutedInk` value without changing the shared token.
 
 ### Localization
 

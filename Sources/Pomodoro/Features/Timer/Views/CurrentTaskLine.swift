@@ -9,8 +9,9 @@ final class TaskPointerRegions {
 
     var rowRect: CGRect = .null
     var fieldRect: CGRect = .null
-    var clearRect: CGRect = .null
+    var cancelRect: CGRect = .null
     private(set) var focusRequest = 0
+    private(set) var rowFocusRequest = 0
     private(set) var focusPlacement: TaskFieldCaretPlacement = .end
 
     private var suppressesEditorPressBlur = false
@@ -37,6 +38,10 @@ final class TaskPointerRegions {
         focusPlacement = placement
         focusRequest &+= 1
     }
+
+    func requestTaskRowFocus() {
+        rowFocusRequest &+= 1
+    }
 }
 
 enum TaskFieldCaretPlacement {
@@ -54,13 +59,12 @@ struct CurrentTaskLine: View {
     let onDraftChange: (String) -> Void
     let onCommit: () -> Void
     let onCancel: () -> Void
-    let onClear: () -> Void
     var taskPointerRegions: TaskPointerRegions? = nil
     var onCommitAndFocusPrimary: (() -> Void)? = nil
 
     @Environment(\.colorScheme) private var scheme
     @FocusState private var isFieldFocused: Bool
-    @FocusState private var isClearFocused: Bool
+    @FocusState private var isCancelFocused: Bool
     @FocusState private var isTaskButtonFocused: Bool
     @State private var measuredTextWidth: CGFloat = 0
     @State private var suppressBlurCommit = false
@@ -201,7 +205,7 @@ struct CurrentTaskLine: View {
                     commitEditing(focusTaskButton: true)
                 } else {
                     suppressBlurCommit = true
-                    isClearFocused = true
+                    isCancelFocused = true
                     DispatchQueue.main.async {
                         suppressBlurCommit = false
                     }
@@ -228,7 +232,7 @@ struct CurrentTaskLine: View {
             .accessibilityValue(Text(draft))
             .help(editingText)
 
-            Button(action: clearDraft) {
+            Button(action: cancelEditing) {
                 Color.clear
                     .frame(width: 28, height: 28)
                     .contentShape(Rectangle())
@@ -236,10 +240,14 @@ struct CurrentTaskLine: View {
             .buttonStyle(.plain)
             .frame(width: 28, height: 28)
             .offset(x: fieldWidth)
-            .focused($isClearFocused)
+            .focused($isCancelFocused)
+            .onKeyPress(.escape) {
+                cancelEditing()
+                return .handled
+            }
             .onKeyPress(keys: [.tab], phases: .down) { press in
                 if press.modifiers.contains(.shift) {
-                    isClearFocused = false
+                    isCancelFocused = false
                     DispatchQueue.main.async {
                         guard isEditingRow else { return }
                         isFieldFocused = true
@@ -251,8 +259,8 @@ struct CurrentTaskLine: View {
                 }
                 return .handled
             }
-            .accessibilityLabel(Text(L10n.string("timer.task.a11y.clear")))
-            .help(L10n.string("timer.task.a11y.clear"))
+            .accessibilityLabel(Text(L10n.string("timer.task.a11y.cancel")))
+            .help(L10n.string("timer.task.a11y.cancel"))
 
             ZStack {
                 Circle()
@@ -281,7 +289,7 @@ struct CurrentTaskLine: View {
                 focusField(at: .end)
             } else {
                 isFieldFocused = false
-                isClearFocused = false
+                isCancelFocused = false
             }
         }
         .onChange(of: taskPointerRegions?.focusRequest ?? 0) { _, _ in
@@ -292,6 +300,11 @@ struct CurrentTaskLine: View {
             case .end:
                 focusField(at: .end)
             }
+        }
+        .onChange(of: taskPointerRegions?.rowFocusRequest ?? 0) { _, _ in
+            guard !isEditingRow else { return }
+            pendingTaskButtonFocus = true
+            focusTaskButtonAfterCommit()
         }
     }
 
@@ -371,7 +384,7 @@ struct CurrentTaskLine: View {
         return String(singleLine.prefix(60))
     }
 
-    private func commitEditing(focusTaskButton: Bool = false) {
+    private func commitEditing(focusTaskButton: Bool = true) {
         suppressBlurCommit = true
         if focusTaskButton {
             pendingTaskButtonFocus = true
@@ -409,17 +422,9 @@ struct CurrentTaskLine: View {
 
     private func cancelEditing() {
         suppressBlurCommit = true
+        pendingTaskButtonFocus = true
         isFieldFocused = false
         onCancel()
-        DispatchQueue.main.async {
-            suppressBlurCommit = false
-        }
-    }
-
-    private func clearDraft() {
-        suppressBlurCommit = true
-        onClear()
-        focusField(at: .start)
         DispatchQueue.main.async {
             suppressBlurCommit = false
         }
@@ -462,7 +467,7 @@ struct CurrentTaskLine: View {
         let groupLeft = rowRect.midX - groupWidth / 2
         taskPointerRegions.rowRect = rowRect
         taskPointerRegions.fieldRect = fieldRect
-        taskPointerRegions.clearRect = CGRect(
+        taskPointerRegions.cancelRect = CGRect(
             x: groupLeft + fieldWidth,
             y: rowRect.minY,
             width: 28,
@@ -473,7 +478,7 @@ struct CurrentTaskLine: View {
     private func clearPointerRegions() {
         taskPointerRegions?.rowRect = .null
         taskPointerRegions?.fieldRect = .null
-        taskPointerRegions?.clearRect = .null
+        taskPointerRegions?.cancelRect = .null
     }
 
     private enum CaretPlacement {

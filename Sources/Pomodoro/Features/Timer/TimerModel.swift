@@ -677,13 +677,12 @@ final class TimerModel: ObservableObject {
         taskDraft = draft
     }
 
-    func clearTaskDraft() {
-        guard isEditingTask else { return }
-        taskDraft = ""
-    }
-
     func commitTaskEditIfNeeded() {
         guard isEditingTask else { return }
+        guard TaskIdentity.normalizedTitle(taskDraft) != nil else {
+            cancelTaskEdit()
+            return
+        }
         commitTaskEdit()
     }
 
