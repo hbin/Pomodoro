@@ -6,8 +6,7 @@ user-facing documentation in `README.md` and detailed workflow notes in
 `DEVELOP.md`.
 
 If you are a named member of the app team, read
-`/Users/hb/Developer/app-team/TEAM.md` first. The old `team/` directory is
-archived as `team-archive/` and is read-only; do not dispatch work from it.
+`team/TEAM.md` first.
 
 ## Interaction mode
 
