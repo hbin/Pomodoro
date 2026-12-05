@@ -48,6 +48,7 @@ struct CompletionPopoverView: View {
                 onBeginEdit: {},
                 onDraftChange: { _ in },
                 onCommit: {},
+                onCommitImplicit: {},
                 onCancel: {}
             )
             .padding(.top, 6)
