@@ -68,9 +68,10 @@ archives, checksums, and appcasts are written to `dist/`.
 ## Current Task and the focus ledger
 
 V1 supports one optional current task. It has no task list, no task history,
-and no statistics UI: focus sessions are appended to a ledger file, but nothing
-in the app reads that file yet. Treat the ledger as the data source for a later
-feature, not as user-visible output.
+and no statistics UI: focus sessions are appended to a ledger file, but no
+feature or UI consumes it yet. The store reads the ledger only to dedupe and
+flush pending records, so treat it as the data source for a later feature, not
+as user-visible output.
 
 ### Current task
 
@@ -123,8 +124,9 @@ When the Focus interval ends, exactly one record is appended to the ledger:
 Breaks never write a record, including auto-started breaks. The task snapshot
 is captured when the session starts, so renaming or clearing the current task
 during a running interval does not rewrite that session. With no current task,
-the session and its record carry `taskId` and `taskTitleSnapshot` as `null`
-rather than a placeholder title.
+the session stores `nil` for `taskId` and `taskTitleSnapshot`, and the ledger
+line omits both keys rather than writing them as `null` or substituting a
+placeholder title.
 
 ### The focus ledger
 
@@ -139,10 +141,12 @@ An unsandboxed build falls back to
 
 The file is JSON Lines: one compact JSON object per line, no blank padding, and
 ISO 8601 timestamps. Each line has `schemaVersion` (currently `1`), `sessionId`,
-`phase` (`focus`), `taskId`, `taskTitleSnapshot`, `startedAt`, `endedAt`,
-`focusedSeconds`, `plannedSeconds`, `completion`, and `focusCyclePosition`
-(`1`–`4`). Missing `schemaVersion` and `phase` decode to `1` and `focus` for
-forward compatibility.
+`phase` (`focus`), `startedAt`, `endedAt`, `focusedSeconds`, `plannedSeconds`,
+`completion`, and `focusCyclePosition` (`1`–`4`). `taskId` and
+`taskTitleSnapshot` appear only when a task was attached: a nil value is
+omitted from the line, not written as `null`. Decoding still accepts an
+explicit `null` as nil, and missing `schemaVersion` and `phase` decode to `1`
+and `focus` for forward compatibility.
 
 Write and read rules:
 
