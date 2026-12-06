@@ -11,44 +11,48 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.6
-- Build: 24
+- Version: 0.5.0-beta.7
+- Build: 25
 - Channel: beta
-- Tester: Joel Embiid (quality PASS at `b1da886`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
+- Tester: Joel Embiid (quality PASS at `5d08528`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
 - Date: 2026-12-06
 - macOS version: 27.2.1 (26B131)
-- Scope: beta.5 plus PR #23 (head `b1da886`, merged as `02563e0`): Cmd+A and
-  the standard editing chords (select all, copy, cut, paste, undo, redo) now
-  reach the Current Task field editor instead of being dropped by the
-  popover's key handling. The fix touches only key routing and its tests; the
-  card stays 340×510 with the D8 geometry of beta.5 (dial top 149,
-  mode/status row 360, primary control 408, fixed footer 480–487 timer /
-  475–483 completion) and the Current Task row at 119–135. No copy, layout, or
-  persistence changed.
+- Scope: beta.6 plus PR #25 (head `5d08528`, merged as `c2a794c`): the timer
+  readout moves down a net +10.5 pt so its ink bbox center lands on the inner
+  plaque center (number center 250.0) instead of 10.5 pt above it. The offset is
+  applied once at the shared plaque geometry in `DialView.swift` (+1/−1), so the
+  timer and completion hosts inherit it; no per-screen special-casing. The card
+  stays 340×510 with the D8 geometry (dial 149–351, inner plaque 199–301) and the
+  Current Task row at 119–135. Acceptance is read as the binding continuous
+  +10.5 pt displacement plus 1× grid quantization: the ±0.5 pt tolerance applies
+  to the continuous layout value, and rasterized ink may sit within one device
+  pixel of it. No copy, persistence, or other layout changed.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
 - Automated gate: `swift test` passed 143/143 (74 `PomodoroTests` + 69
-  `PomodoroCoreTests`, including the six new `EditingKeyEquivalentTests`).
-  `./scripts/build-app.sh debug` passed catalog installation, signing, and
-  entitlement checks. `UNIVERSAL=1 CONFIG=release ./scripts/package-dmg.sh`
-  produced a universal build (`x86_64 arm64`); `codesign --verify --deep
-  --strict` passed (ad-hoc), and the ZIP/DMG checksums, `unzip -t`,
-  `hdiutil verify`, and mounted contents all passed.
-- UI gate: Jaylen Brown recorded VISUAL PASS at `b1da886`; Embiid recorded
-  quality PASS at `b1da886`, run fresh at that HEAD. PR #23 merged at `02563e0`.
-- Post-merge CI: run `47547386833` on `main` `02563e0` — `test`,
+  `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
+  installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
+  ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
+  `codesign --verify --deep --strict` passed (ad-hoc), and the ZIP/DMG
+  checksums, `unzip -t`, `hdiutil verify`, and mounted contents all passed.
+- UI gate: Jaylen Brown recorded VISUAL PASS at `5d08528`; Embiid recorded
+  quality PASS at `5d08528`, run fresh at that HEAD, with the pixel diff confined
+  to the readout band and the header icon. PR #25 merged at `c2a794c`.
+- Post-merge CI: run `47566864379` on `main` `c2a794c` — `test`,
   `localization`, and `app-bundle` all SUCCESS.
 - Exceptions: the full historical manual matrix was not repeated for unchanged
   surfaces; localization has no external native-speaker certification. This
   beta is ad-hoc because the five Developer ID/notary secrets are absent as a
   complete set; it is not Developer ID signed or notarized, and no such claim is
-  made.
+  made. Light `READY` contrast is 4.14–4.21:1, below the 4.5:1 small-text
+  guideline; that is pre-existing base behavior, unchanged here, and out of scope
+  for this fix.
 - Screenshots: `docs/assets/readme/light-theme.png` and
   `docs/assets/readme/black-theme.png` were re-captured from the debug build of
   this candidate using `--open-popover --force-light` / `--force-dark`; both are
-  340×510 with the D8 geometry and the Current Task row. The candidate renders
-  identically to beta.5, so both files are byte-identical to the beta.5
-  versions (matching SHA-256); the fix changes no pixels.
+  340×510 with the D8 geometry, the Current Task row, and the centered readout.
+  They differ from the beta.6 files, and the readout ink moved +11 px at 1× in
+  the capture, consistent with the +10.5 pt offset plus 1× quantization.
 
 ## Before tagging
 
