@@ -11,22 +11,21 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0-beta.7
-- Build: 25
-- Channel: beta
-- Tester: Joel Embiid (quality PASS at `5d08528`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
+- Version: 0.5.0
+- Build: 26
+- Channel: stable
+- Tester: Joel Embiid (quality PASS at `2d7e4b9`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
 - Date: 2026-12-06
 - macOS version: 27.2.1 (26B131)
-- Scope: beta.6 plus PR #25 (head `5d08528`, merged as `c2a794c`): the timer
-  readout moves down a net +10.5 pt so its ink bbox center lands on the inner
-  plaque center (number center 250.0) instead of 10.5 pt above it. The offset is
-  applied once at the shared plaque geometry in `DialView.swift` (+1/−1), so the
-  timer and completion hosts inherit it; no per-screen special-casing. The card
-  stays 340×510 with the D8 geometry (dial 149–351, inner plaque 199–301) and the
-  Current Task row at 119–135. Acceptance is read as the binding continuous
-  +10.5 pt displacement plus 1× grid quantization: the ±0.5 pt tolerance applies
-  to the continuous layout value, and rasterized ink may sit within one device
-  pixel of it. No copy, persistence, or other layout changed.
+- Scope: everything since `v0.4.4`: the Current Task row and its persisted focus
+  session ledger (editable task, X cancel, clear and click-away, Shift-Tab
+  focus), the D8 lower deck, the timer readout moved first to the plaque center
+  and then to the Option B optical position (−5.5 pt from Option A, digits about
+  5 pt below the dial center, applied once at the shared plaque geometry in
+  `DialView.swift`), Cmd+A and the standard editing chords in the task editor,
+  the notification reconciler, and ticker lifetime scoped to running intervals.
+  The card stays 340×510 with the D8 geometry and the Current Task row at
+  119–135.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
 - Automated gate: `swift test` passed 143/143 (74 `PomodoroTests` + 69
@@ -35,24 +34,45 @@ automated tests.
   ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
   `codesign --verify --deep --strict` passed (ad-hoc), and the ZIP/DMG
   checksums, `unzip -t`, `hdiutil verify`, and mounted contents all passed.
-- UI gate: Jaylen Brown recorded VISUAL PASS at `5d08528`; Embiid recorded
-  quality PASS at `5d08528`, run fresh at that HEAD, with the pixel diff confined
-  to the readout band and the header icon. PR #25 merged at `c2a794c`.
-- Post-merge CI: run `47566864379` on `main` `c2a794c` — `test`,
+- UI gate: Jaylen Brown recorded VISUAL PASS at `2d7e4b9`; Embiid recorded
+  quality PASS at `2d7e4b9`, run fresh at that HEAD. PR #27 merged at `ddefa55`.
+- Post-merge CI: run `47606627004` on `main` `ddefa55` — `test`,
   `localization`, and `app-bundle` all SUCCESS.
-- Exceptions: the full historical manual matrix was not repeated for unchanged
-  surfaces; localization has no external native-speaker certification. This
-  beta is ad-hoc because the five Developer ID/notary secrets are absent as a
-  complete set; it is not Developer ID signed or notarized, and no such claim is
-  made. Light `READY` contrast is 4.14–4.21:1, below the 4.5:1 small-text
-  guideline; that is pre-existing base behavior, unchanged here, and out of scope
-  for this fix.
+- Signing exception: the owner approved an ad-hoc stable release on 2026-12-06
+  ("破例，允许 ad-hoc 正式版") because this machine has none of
+  `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`,
+  `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD`; the policy is recorded in
+  `release-runbook.md`. This build is not Developer ID signed, not notarized and
+  not stapled, and its notes and summary say `Signing: ad-hoc` only. A partial
+  secret set still fails preflight and publish.
+- Carried item (a), popover AX focus order: OBSERVED on this candidate with the
+  display unlocked, by reading `AXChildrenInNavigationOrder` from the popover
+  window of a copy of this build with an isolated bundle id and user home:
+  - idle: POMODORO → Settings → "Ready to focus" → task row → Focus timer →
+    Next mode → 25-minute focus → Short break · 5 min → Long break · 15 min →
+    FOCUS → Start → footer hint. Focusable controls in that order: Settings,
+    task row, Next mode, the three mode buttons, Start.
+  - running: POMODORO → Settings → "Focus in progress" → Current task → Focus
+    timer → "Ends at HH:MM" → Pause → End focus interval → footer hint.
+    Focusable: Settings, Pause, End focus interval.
+  - paused: POMODORO → Settings → "Paused" → Current task → Focus timer →
+    "Paused · MM:SS remaining" → Start → footer hint. Focusable: Settings,
+    Start.
+- Carried item (b), 2× display rendering: NOT MEASURED. The host has a single 1×
+  display (1920×1080, "UI Looks like 1920×1080"), so there is no 2× capture and
+  no 2× verification of the Option B number centre. Recorded as a limitation.
+- Carried item (c), pre-existing and out of scope: CJK/ja number centre reads
+  245.5–247.5 because of the caption's 7 px line height, identical at base and at
+  Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1, below
+  the 4.5:1 small-text guideline. Neither is fixed here.
 - Screenshots: `docs/assets/readme/light-theme.png` and
   `docs/assets/readme/black-theme.png` were re-captured from the debug build of
-  this candidate using `--open-popover --force-light` / `--force-dark`; both are
-  340×510 with the D8 geometry, the Current Task row, and the centered readout.
-  They differ from the beta.6 files, and the readout ink moved +11 px at 1× in
-  the capture, consistent with the +10.5 pt offset plus 1× quantization.
+  this candidate with `--open-popover --force-light` / `--force-dark`; both are
+  340×510, show the D8 layout, the Current Task row and the Option B readout, and
+  differ from the beta.7 files.
+- Exceptions: the full historical manual matrix was not repeated for unchanged
+  surfaces; localization has no external native-speaker certification; the
+  ad-hoc signing exception above.
 
 ## Before tagging
 
