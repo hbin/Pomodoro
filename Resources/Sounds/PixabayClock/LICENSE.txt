@@ -1,0 +1,62 @@
+Pixabay Content License notice — Pomodoro tick sound
+===================================================
+
+Files covered
+-------------
+  tick-a.wav          80.000 ms, 44.1 kHz, mono, 16-bit PCM
+  tick-b.wav          80.000 ms, 44.1 kHz, mono, 16-bit PCM
+  ../07-pixabay-ticktock-20s.wav   audition loop built from the two files
+  ../08-pixabay-single-20s.wav     audition loop built from tick-a
+
+Source
+------
+  Title:      Ticking Clock Sound Effect 1 - MP3 Edition
+  Author:     wingsoarstudio (Pixabay contributor)
+  Page:       https://pixabay.com/sound-effects/film-special-effects-ticking-clock-sound-effect-1-mp3-edition-264451/
+  Source file: wingsoarstudio-ticking-clock-sound-effect-1-mp3-edition-264451.mp3
+  SHA-256:    80878df93f07b877e31a8d27efaaaa401f3219222c2eb33c46ac92e5de6bcd67
+  Downloaded: 2026-12-06
+  Rights:     Pixabay Content License
+              https://pixabay.com/service/license-summary/
+
+Modifications
+-------------
+Two short excerpts were cut from the 68.04 s recording (approximately 44.52 s
+and 45.52 s), converted from 48 kHz stereo to 44.1 kHz mono, leveled to match
+the app's existing synthesized tick, and given a 3 ms fade-out. No denoising,
+EQ, compression or pitch change was applied. The original MP3 is kept only
+under design/assets/2026-12-06-tick-sounds/_source/ and is not shipped.
+
+What the Pixabay Content License allows
+---------------------------------------
+  - Free use in commercial and non-commercial projects.
+  - Modification and adaptation.
+  - No attribution is required (credit is given below voluntarily).
+
+What it prohibits
+-----------------
+  - Selling or distributing the audio on a "Standalone" basis. Pixabay
+    defines Standalone as use where no creative effort has been applied and
+    the content remains in substantially the same form as on the website
+    (for example, offering the file, or a merely cropped/resized version,
+    as a downloadable sound or in a sound pack).
+  - Using the content in connection with trademarks, logos or brands in a
+    way that suggests endorsement.
+  - Unlawful, harmful or deceptive use.
+
+How this project uses it
+------------------------
+The two excerpts are embedded as functional interface sounds inside the
+Pomodoro application, alongside the application's own design and code, and
+are not offered as a downloadable audio asset. Under Pixabay's definition
+this is use as part of a larger work, not Standalone distribution. Shipping
+the original MP3, or offering these ticks as a sound pack, would not be
+covered.
+
+This notice records the license and the project's reading of it. It is not
+legal advice; keep the license URL and this notice with any distribution.
+
+Voluntary credit
+----------------
+Ticking clock sound by wingsoarstudio, via Pixabay, used under the Pixabay
+Content License.

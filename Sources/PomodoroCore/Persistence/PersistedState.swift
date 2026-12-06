@@ -13,6 +13,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
     public var durations: IntervalDurations
     public var chimeEnabled: Bool
     public var tickEnabled: Bool
+    public var tickSound: TickSound
+    public var chimeSound: ChimeSound
     public var showMenuBarMinutes: Bool
     public var autoStartBreak: Bool
     public var autoStartFocus: Bool
@@ -27,6 +29,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
         durations: IntervalDurations = .defaults,
         chimeEnabled: Bool = true,
         tickEnabled: Bool = false,
+        tickSound: TickSound = .synthetic,
+        chimeSound: ChimeSound = .synthetic,
         showMenuBarMinutes: Bool = true,
         autoStartBreak: Bool = false,
         autoStartFocus: Bool = false,
@@ -40,6 +44,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
         self.durations = durations
         self.chimeEnabled = chimeEnabled
         self.tickEnabled = tickEnabled
+        self.tickSound = tickSound
+        self.chimeSound = chimeSound
         self.showMenuBarMinutes = showMenuBarMinutes
         self.autoStartBreak = autoStartBreak
         self.autoStartFocus = autoStartFocus
@@ -55,6 +61,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
         case durations
         case chimeEnabled
         case tickEnabled
+        case tickSound
+        case chimeSound
         case showMenuBarMinutes
         case autoStartBreak
         case autoStartFocus
@@ -72,6 +80,12 @@ public struct PersistedState: Codable, Sendable, Equatable {
         durations = try container.decodeIfPresent(IntervalDurations.self, forKey: .durations) ?? defaults.durations
         chimeEnabled = try container.decodeIfPresent(Bool.self, forKey: .chimeEnabled) ?? defaults.chimeEnabled
         tickEnabled = try container.decodeIfPresent(Bool.self, forKey: .tickEnabled) ?? defaults.tickEnabled
+        tickSound = (
+            try? container.decodeIfPresent(TickSound.self, forKey: .tickSound)
+        ) ?? nil ?? defaults.tickSound
+        chimeSound = (
+            try? container.decodeIfPresent(ChimeSound.self, forKey: .chimeSound)
+        ) ?? nil ?? defaults.chimeSound
         showMenuBarMinutes = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarMinutes) ?? defaults.showMenuBarMinutes
         autoStartBreak = try container.decodeIfPresent(Bool.self, forKey: .autoStartBreak) ?? defaults.autoStartBreak
         autoStartFocus = try container.decodeIfPresent(Bool.self, forKey: .autoStartFocus) ?? defaults.autoStartFocus
