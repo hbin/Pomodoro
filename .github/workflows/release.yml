@@ -221,9 +221,10 @@ jobs:
               echo "::error::Built app is not signed by a Developer ID Application identity."
               exit 1
             fi
-          elif [[ "$CHANNEL" == "stable" ]]; then
-            echo "::error::Stable releases require Developer ID signing."
-            exit 1
+          elif [[ "$SIGNING_KIND" == "adhoc" ]]; then
+            if [[ "$CHANNEL" == "stable" ]]; then
+              echo "Stable release accepted ad-hoc: all five Developer ID/notary secrets are absent, so this build is signed ad-hoc and neither the app nor the DMG is notarized. See the owner-approved exception in docs/development/release-runbook.md."
+            fi
           fi
 
       - name: Notarize and staple the app
@@ -431,10 +432,14 @@ jobs:
               || { echo "::error::RELEASE_APPROVED_DIGEST is not set."; exit 1; }
             [[ "$RELEASE_APPROVED_DIGEST" == "$DMG_SHA256" ]] \
               || { echo "::error::RELEASE_APPROVED_DIGEST does not match the DMG digest."; exit 1; }
-            [[ "$SIGNING_KIND" == "developer-id" ]] \
-              || { echo "::error::Stable releases require Developer ID signing."; exit 1; }
-            [[ "$APP_NOTARIZED" == "true" && "$DMG_NOTARIZED" == "true" ]] \
-              || { echo "::error::Stable releases require stapled app and DMG notarization."; exit 1; }
+            # A stable release is Developer ID signed and notarized unless
+            # preflight accepted it as ad-hoc under the owner-approved exception
+            # for a machine with none of the five signing/notary secrets. A
+            # partial secret set never reaches this job: preflight fails it.
+            if [[ "$SIGNING_KIND" == "developer-id" ]]; then
+              [[ "$APP_NOTARIZED" == "true" && "$DMG_NOTARIZED" == "true" ]] \
+                || { echo "::error::Stable Developer ID releases require stapled app and DMG notarization."; exit 1; }
+            fi
           fi
 
           VERIFY_DIR="$(mktemp -d)"
@@ -460,8 +465,9 @@ jobs:
             xcrun stapler validate dist/Pomodoro.dmg
             spctl --assess --type open --context context:primary-signature --verbose=4 dist/Pomodoro.dmg
           else
-            [[ "$CHANNEL" == "beta" ]] \
-              || { echo "::error::Only beta releases may use the ad-hoc path."; exit 1; }
+            # Ad-hoc is permitted for beta builds and, under the owner-approved
+            # exception, for a stable build whose five Developer ID/notary
+            # secrets are all absent. The claim must stay honest either way.
             [[ "$APP_NOTARIZED" == "false" && "$DMG_NOTARIZED" == "false" ]] \
               || { echo "::error::Ad-hoc releases must not claim notarization."; exit 1; }
             grep -F "Signing: ad-hoc" "dist/Pomodoro-$VERSION.md" >/dev/null \

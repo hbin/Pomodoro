@@ -146,10 +146,33 @@ The tag must be annotated. Its peeled commit must be reachable from
 uses the protected environment, so the build can complete and expose the exact
 artifact digest. Do not create a GitHub release manually.
 
-Stable builds fail before producing an artifact when any Developer ID or notary
-secret is missing. Beta builds are ad-hoc only when all five Developer
-ID/notary secrets are absent; if they are present they use the same signed path.
-Partial beta configuration fails.
+Stable builds are Developer ID signed and notarized. They may use the ad-hoc
+path only under the owner-approved exception below: when **all five** secret
+values are absent, `preflight` accepts the tag with `signing_kind=ad-hoc` and a
+warning naming the missing secrets. A partial set is still a hard failure for
+both channels. Beta builds are ad-hoc only when all five Developer ID/notary
+secrets are absent; if they are present they use the same signed path.
+
+## Ad-hoc stable release exception
+
+Owner-approved on 2026-12-06 (chat: the owner chose "破例，允许 ad-hoc 正式版"
+over requiring Developer ID signing, and asked that the notes stay plain). It
+applies only while this machine has none of `MACOS_CERTIFICATE`,
+`MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and
+`APPLE_APP_PASSWORD`:
+
+- `preflight` must reject a stable tag when some but not all five are present,
+  naming the missing secret(s); it must never silently downgrade a majority
+  configuration.
+- An ad-hoc stable build and its GitHub release must say
+  `Signing: ad-hoc (signing and notarization secrets are unavailable).` in the
+  notes and the workflow summary, and must never claim Developer ID signing,
+  notarization, or stapling.
+- The stable `RELEASE_APPROVED_DIGEST` gate still applies: the owner-approved
+  digest must match the built DMG before the protected `release` environment is
+  approved.
+- Record the exception in the release handoff and `ACTION_LOG` row, with this
+decision date and the owner's approval.
 
 Done when the annotated tag exists remotely, its peeled commit is on `main`, and
 the `preflight` and `build` jobs pass.
@@ -255,9 +278,10 @@ Also verify:
   signatures.
 - The beta feed serves the same stable appcast after a stable release.
 - The GitHub body starts with the tag summary and includes the Full Changelog.
-- A stable release identifies Developer ID signing and stapled notarization. A
-  beta ad-hoc release says `Signing: ad-hoc` in both the body and the workflow
-  summary.
+- A stable release identifies Developer ID signing and stapled notarization,
+  or, under the owner-approved 2026-12-06 exception, says `Signing: ad-hoc` in
+  both the body and the workflow summary and does not claim notarization. A beta
+  ad-hoc release says `Signing: ad-hoc` in both places.
 - The public unauthenticated API resolves
   `repos/hbin/Pomodoro/releases/latest`.
 
@@ -287,7 +311,7 @@ and exposes the expected update controls.
 
 | Failure | Action |
 | --- | --- |
-| Stable preflight reports missing signing/notary secrets | Stop before build. Add the missing repository secrets through the separately authorized credential process, then rerun the tag workflow. Never substitute an ad-hoc stable build. |
+| Stable preflight reports missing signing/notary secrets | Stop before build and add them through the separately authorized credential process. The one exception is the owner-approved 2026-12-06 policy: when all five of `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD` are absent, an ad-hoc stable release is allowed and must be labeled `Signing: ad-hoc`. Never build an ad-hoc stable release while some but not all five are present. |
 | Tag is lightweight, off `main`, malformed, or mismatches the plist | Stop. Do not bypass preflight or create a release manually. If nothing was published, correct the tag only through an explicitly authorized tag-repair action. |
 | Build or tests fail before any GitHub release exists | Fix the root cause on `main`; after review, tag the corrected commit through the normal authorized flow. Do not rewrite a pushed tag without explicit CEO approval. |
 | Build or tests fail after a GitHub release exists | Never rewrite the published tag. Land the fix and publish the next patch version. |
@@ -295,7 +319,7 @@ and exposes the expected update controls.
 | Public downloads return `404` | Check repository visibility first. A private repository makes every release and appcast URL inaccessible. Recheck after changing visibility. |
 | Workflow is queued with no runner or steps | This is infrastructure, not a code failure. Rerun the same workflow. macOS runner queues can exceed 15 minutes. |
 | Publish fails after uploading some assets | The release is still a draft. Rerun only `publish` against the same artifact; it updates draft assets with `--clobber` before publishing. If the whole workflow is rerun, set `RELEASE_APPROVED_DIGEST` to the new build digest first. |
-| Stable signing or notarization is missing | Stable is fail-closed: do not publish and do not claim notarization. Beta may produce an ad-hoc artifact only when all five Developer ID/notary secrets are absent, and both notes and summary must say `Signing: ad-hoc`. |
+| Stable signing or notarization is missing | Stable is fail-closed for a partial configuration: a partial secret set must fail preflight and must never publish or claim notarization. The owner-approved 2026-12-06 exception allows an ad-hoc stable build only when all five Developer ID/notary secrets are absent; its notes and summary must say `Signing: ad-hoc`. Beta may produce an ad-hoc artifact on the same all-or-none rule. |
 | Publish reports a digest, signature, staple, `spctl`, ZIP, or DMG verification failure | Stop before release mutation. Rebuild only after fixing the cause, then approve the new digest. Never replace the artifact in place. |
 | Local build passes but CI fails to compile | Use the CI error as authoritative. Prefer Swift syntax supported by the package's Swift 6.0 toolchain. For `Animatable` conformances, `@preconcurrency` is compatible when `@MainActor` on the conformance is not. |
 | The tag or release summary is wrong and nothing was published | Stop and obtain explicit approval for tag repair; then verify a fresh preflight/build. Never rewrite a published release. |

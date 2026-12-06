@@ -548,11 +548,13 @@ clips is not a verified run.
       `origin/main`.
 - [ ] `preflight` accepts the tag and records the version, build, channel, tag
       object, peeled commit, and `main` snapshot.
-- [ ] A stable build fails when any of `SPARKLE_PRIVATE_KEY`,
-      `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`,
-      `APPLE_TEAM_ID`, or `APPLE_APP_PASSWORD` is absent.
-- [ ] A stable build uses a Developer ID Application identity and staples
-      notarization on both the app and the DMG.
+- [ ] A stable build fails when some but not all of `MACOS_CERTIFICATE`,
+      `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID`, and
+      `APPLE_APP_PASSWORD` are present, naming the missing secret(s).
+- [ ] A stable build is Developer ID signed with stapled notarization, or, only
+      when all five of those secrets are absent under the owner-approved
+      2026-12-06 exception, ad-hoc and labeled `Signing: ad-hoc` in its notes and
+      summary without claiming notarization.
 - [ ] The build job is read-only, uploads one recorded artifact, and its summary
       shows the exact DMG SHA-256.
 - [ ] `RELEASE_APPROVED_DIGEST` equals that DMG SHA-256 before the protected
@@ -563,8 +565,10 @@ clips is not a verified run.
       its peeled commit, and its main ancestry still match `build-info.txt`.
 - [ ] The `build` job keeps secrets at step scope; `swift test` and the app
       build cannot read signing or notary credentials.
-- [ ] A beta ad-hoc build is allowed only when all five Developer ID/notary
-      secrets are absent; its notes and summary say `Signing: ad-hoc`.
+- [ ] An ad-hoc build is allowed only when all five Developer ID/notary secrets
+      are absent. That covers beta builds always, and a stable build only under
+      the owner-approved 2026-12-06 exception; its notes and summary say
+      `Signing: ad-hoc`.
 - [ ] A missing/mismatched stable digest, partial beta signing configuration, or
       any verification failure stops before release mutation.
 
@@ -585,7 +589,8 @@ clips is not a verified run.
 - [ ] `./scripts/verify-release.sh --manifest <tag>.json` reports PASS, or every
       failing row is explained in the manifest or release ledger.
 - [ ] The stable app and disk image are Developer ID signed, notarized, and
-      stapled; beta ad-hoc output is labeled and not described as notarized.
+      stapled, or, under the owner-approved 2026-12-06 ad-hoc exception, labeled
+      ad-hoc and not described as notarized.
 - [ ] The GitHub release summary and release notes are correct.
 - [ ] A clean download can be installed and launched.
 
