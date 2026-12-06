@@ -45,9 +45,13 @@ automated tests.
   `release-runbook.md`. This build is not Developer ID signed, not notarized and
   not stapled, and its notes and summary say `Signing: ad-hoc` only. A partial
   secret set still fails preflight and publish.
-- Carried item (a), popover AX focus order: OBSERVED on this candidate with the
-  display unlocked, by reading `AXChildrenInNavigationOrder` from the popover
-  window of a copy of this build with an isolated bundle id and user home:
+- Carried item (a), popover focus order, observed as the popover's accessibility
+  navigation order (`AXChildrenInNavigationOrder`), **not** as a Tab-key walk:
+  the non-activating popover is not the key window while the app is in the
+  background, so Tab presses do not move focus, and this record does not claim a
+  Tab-verified order. The reading was taken with the display unlocked, from the
+  popover window of a copy of this build with an isolated bundle id and user
+  home:
   - idle: POMODORO → Settings → "Ready to focus" → task row → Focus timer →
     Next mode → 25-minute focus → Short break · 5 min → Long break · 15 min →
     FOCUS → Start → footer hint. Focusable controls in that order: Settings,
@@ -58,9 +62,10 @@ automated tests.
   - paused: POMODORO → Settings → "Paused" → Current task → Focus timer →
     "Paused · MM:SS remaining" → Start → footer hint. Focusable: Settings,
     Start.
-- Carried item (b), 2× display rendering: NOT MEASURED. The host has a single 1×
+- Carried item (b), 2× display rendering: NOT MEASURED, and this stays a
+  limitation even though 0.5.0 is a stable release. The host has a single 1×
   display (1920×1080, "UI Looks like 1920×1080"), so there is no 2× capture and
-  no 2× verification of the Option B number centre. Recorded as a limitation.
+  no 2× verification of the Option B number centre.
 - Carried item (c), pre-existing and out of scope: CJK/ja number centre reads
   245.5–247.5 because of the caption's 7 px line height, identical at base and at
   Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1, below
