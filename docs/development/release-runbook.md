@@ -199,6 +199,25 @@ uploads, and publishes a draft release. A missing or mismatched
 `RELEASE_APPROVED_DIGEST` stops before any release mutation. Do not rebuild
 between digest approval and publication.
 
+**Repository variables are snapshotted when the run starts.** `RELEASE_APPROVED_DIGEST`
+is read from the value the run was created with, so setting the variable while
+the run exists (for example seconds after the tag push, or while `publish` waits
+for approval) is not enough on its own: approving the same deployment reuses the
+old snapshot and `publish` fails with `RELEASE_APPROVED_DIGEST does not match the
+DMG digest` — or with `is not set` when the variable was created after the run.
+Recovery order:
+
+1. Read the DMG SHA-256 from that run's `build` job summary.
+2. `gh variable set RELEASE_APPROVED_DIGEST --body "$DIGEST"`.
+3. Rerun only the failed `publish` job, which starts a new job (and a new
+deployment attempt) that reads the variable as it is now. Do not rerun `build`;
+the artifact and its digest must stay the recorded ones.
+4. Approve that new `release` deployment.
+
+The same rule applies whenever a repository variable changes for a stable
+release: change the variable first, then rerun `publish`, never the whole
+workflow.
+
 Beta releases do not use `RELEASE_APPROVED_DIGEST`, but their `publish` job still
 requires the protected `release` environment approval.
 
@@ -315,7 +334,7 @@ and exposes the expected update controls.
 | Tag is lightweight, off `main`, malformed, or mismatches the plist | Stop. Do not bypass preflight or create a release manually. If nothing was published, correct the tag only through an explicitly authorized tag-repair action. |
 | Build or tests fail before any GitHub release exists | Fix the root cause on `main`; after review, tag the corrected commit through the normal authorized flow. Do not rewrite a pushed tag without explicit CEO approval. |
 | Build or tests fail after a GitHub release exists | Never rewrite the published tag. Land the fix and publish the next patch version. |
-| Stable publish is blocked by `RELEASE_APPROVED_DIGEST` | Copy the DMG SHA-256 from the same successful build summary, update `RELEASE_APPROVED_DIGEST`, and rerun only the failed `publish` job. Do not rerun `build`; a rerun creates a new artifact and digest. |
+| Stable publish is blocked by `RELEASE_APPROVED_DIGEST` | Copy the DMG SHA-256 from the same successful build summary, update `RELEASE_APPROVED_DIGEST`, and rerun only the failed `publish` job. Do not rerun `build`; a rerun creates a new artifact and digest. Setting the variable is not enough on its own: variables are snapshotted when the run starts, so the approval must be followed by a `publish` rerun that reads the new value. |
 | Public downloads return `404` | Check repository visibility first. A private repository makes every release and appcast URL inaccessible. Recheck after changing visibility. |
 | Workflow is queued with no runner or steps | This is infrastructure, not a code failure. Rerun the same workflow. macOS runner queues can exceed 15 minutes. |
 | Publish fails after uploading some assets | The release is still a draft. Rerun only `publish` against the same artifact; it updates draft assets with `--clobber` before publishing. If the whole workflow is rerun, set `RELEASE_APPROVED_DIGEST` to the new build digest first. |
