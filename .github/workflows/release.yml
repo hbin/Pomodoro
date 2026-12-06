@@ -532,6 +532,9 @@ jobs:
             dist/build-info.txt
           )
           NOTES="dist/Pomodoro-$VERSION.md"
+          # bash 3.2 on macOS expands an empty array as an unbound variable under
+          # `set -u`, so every use below is written ${RELEASE_FLAGS[@]+"${RELEASE_FLAGS[@]}"}.
+          # A stable release leaves this array empty on purpose.
           RELEASE_FLAGS=()
           if [[ "$CHANNEL" == "beta" ]]; then
             RELEASE_FLAGS+=(--prerelease)
@@ -545,17 +548,17 @@ jobs:
             gh release edit "$GITHUB_REF_NAME" \
               --notes-file "$NOTES" \
               --draft=false \
-              "${RELEASE_FLAGS[@]}"
+              ${RELEASE_FLAGS[@]+"${RELEASE_FLAGS[@]}"}
           else
             gh release create "$GITHUB_REF_NAME" "${FILES[@]}" \
               --draft \
               --verify-tag \
               --title "Pomodoro $VERSION" \
               --notes-file "$NOTES" \
-              "${RELEASE_FLAGS[@]}"
+              ${RELEASE_FLAGS[@]+"${RELEASE_FLAGS[@]}"}
             gh release edit "$GITHUB_REF_NAME" \
               --draft=false \
-              "${RELEASE_FLAGS[@]}"
+              ${RELEASE_FLAGS[@]+"${RELEASE_FLAGS[@]}"}
           fi
 
           if [[ "$CHANNEL" == "beta" ]]; then
