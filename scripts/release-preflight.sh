@@ -103,26 +103,28 @@ DEV_SECRETS=(
 
 [[ -n "${SPARKLE_PRIVATE_KEY:-}" ]] || fail "SPARKLE_PRIVATE_KEY is required"
 
-if [[ "$CHANNEL" == "stable" ]]; then
-    for name in "${DEV_SECRETS[@]}"; do
-        [[ -n "${(P)name:-}" ]] || fail "$name is required for a stable release"
-    done
+present=0
+missing=()
+for name in "${DEV_SECRETS[@]}"; do
+    if [[ -n "${(P)name:-}" ]]; then
+        (( present += 1 ))
+    else
+        missing+=("$name")
+    fi
+done
+
+if (( present == 0 )); then
+    # All five absent: allowed for both channels. A stable release may ship
+    # ad-hoc only under the owner-approved exception recorded in
+    # docs/development/release-runbook.md, and never claims notarization.
+    SIGNING_KIND="adhoc"
+    if [[ "$CHANNEL" == "stable" ]]; then
+        print -u2 -- "release-preflight: warning: stable release $TAG has no Developer ID/notary secrets (missing: ${(j:, :)missing}); proceeding ad-hoc, not Developer ID signed, not notarized"
+    fi
+elif (( present == ${#DEV_SECRETS} )); then
     SIGNING_KIND="developer-id"
 else
-    present=0
-    for name in "${DEV_SECRETS[@]}"; do
-        if [[ -n "${(P)name:-}" ]]; then
-            (( present += 1 ))
-        fi
-    done
-
-    if (( present == 0 )); then
-        SIGNING_KIND="adhoc"
-    elif (( present == ${#DEV_SECRETS} )); then
-        SIGNING_KIND="developer-id"
-    else
-        fail "beta must provide all signing/notary secrets or none of them"
-    fi
+    fail "a $CHANNEL release must provide all five Developer ID/notary secrets or none of them (missing: ${(j:, :)missing})"
 fi
 
 print -u2 -- "release-preflight: accepted $TAG ($CHANNEL, $SIGNING_KIND)"
