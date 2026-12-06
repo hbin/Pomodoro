@@ -91,6 +91,9 @@ struct SettingsView: View {
                             )
                         )
 
+                        chimeSoundPickerRow
+                            .padding(.top, 6)
+
                         settingRow(
                             title: L10n.string("settings.sound.tick.title"),
                             detail: L10n.string("settings.sound.tick.detail"),
@@ -100,6 +103,9 @@ struct SettingsView: View {
                             )
                         )
                         .padding(.top, 5)
+
+                        tickSoundPickerRow
+                            .padding(.top, 6)
 
                         sectionHeader(L10n.string("settings.section.menu_bar"))
 
@@ -238,6 +244,50 @@ struct SettingsView: View {
     private func reportNeededHeight() {
         guard scrolledHeight > 0, footerHeight > 0 else { return }
         onContentHeight(scrolledHeight + footerHeight + 0.7)
+    }
+
+    private var chimeSoundPickerRow: some View {
+        SoundPickerRow(
+            title: L10n.string("settings.sound.chime_sound.title"),
+            detail: L10n.string("settings.sound.chime.detail"),
+            selection: model.chimeSound,
+            selectedName: model.chimeSound.displayName,
+            options: ChimeSound.allCases,
+            name: { $0.displayName },
+            isOptionEnabled: { _ in true },
+            disabledLabel: { _ in nil },
+            note: nil,
+            onSelect: { sound in
+                model.setChimeSound(sound)
+                model.previewChime()
+            },
+            onPreview: { model.previewChime() }
+        )
+    }
+
+    private var tickSoundPickerRow: some View {
+        let available = SoundPlayer.availableTickSounds
+        let storedIsUnavailable = !available.contains(model.tickSound)
+        return SoundPickerRow(
+            title: L10n.string("settings.sound.tick_sound.title"),
+            detail: L10n.string("settings.sound.tick.detail"),
+            selection: model.tickSound,
+            selectedName: model.tickSound.displayName,
+            options: TickSound.allCases,
+            name: { $0.displayName },
+            isOptionEnabled: { available.contains($0) },
+            disabledLabel: {
+                $0.displayName + " — " + L10n.string("settings.sound.tick_sound.unavailable")
+            },
+            note: storedIsUnavailable
+                ? L10n.string("settings.sound.tick_sound.unavailable")
+                : nil,
+            onSelect: { sound in
+                model.setTickSound(sound)
+                model.previewTick()
+            },
+            onPreview: { model.previewTick() }
+        )
     }
 
     private var appearancePicker: some View {

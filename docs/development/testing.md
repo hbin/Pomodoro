@@ -458,6 +458,21 @@ automated tests.
       stale notification is installed, authorization is requested at most once,
       and auto-start never creates a second ticker.
 - [ ] Chime and ticking settings behave as labeled.
+- [ ] The Completion chime and Tick sound rows each show a voice menu under
+      the switch: 5 chimes and 7 ticks, with Synthetic selected on a fresh
+      install and an old state file.
+- [ ] Picking a voice previews it once; the speaker button replays the current
+      voice; a new preview replaces the previous one; closing Settings, sleep,
+      or a real completion chime stops the preview.
+- [ ] Both voice pickers stay visible and usable while their switch is off, and
+      turning a switch off does not reset its voice.
+- [ ] Clock recording plays the bundled tick/tock; with
+      Resources/Sounds/PixabayClock missing, the option is disabled and labeled
+      "Unavailable in this build", a stored Clock recording selection is kept,
+      and playback falls back to Synthetic.
+- [ ] The Settings card measures about 801 points with both voice rows, is
+      capped at 820, and clamps to the screen's visible height minus 16 points
+      on smaller displays while keeping its rows at full height.
 - [ ] Focus completion plays the rising chime; break completion plays the lower
       descending mirror; the single Completion chime switch mutes both.
 - [ ] Sleep/wake does not cause duplicate completion notifications or sounds.

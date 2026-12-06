@@ -20,7 +20,7 @@ struct PopoverRootView: View {
     /// The Settings card is at least this tall, and grows to fit its content
     /// so no row or explanation has to scroll.
     static let settingsHeight: CGFloat = 592
-    static let settingsMaxHeight: CGFloat = 760
+    static let settingsMaxHeight: CGFloat = 820
 
     /// The outer padding of the Settings card; the rest of its height is the
     /// measured content plus footer.
@@ -30,10 +30,17 @@ struct PopoverRootView: View {
         showingSettings ? settingsWidth : timerWidth
     }
 
-    static func contentHeight(showingSettings: Bool, settingsContent: CGFloat = 0) -> CGFloat {
+    static func contentHeight(
+        showingSettings: Bool,
+        settingsContent: CGFloat = 0,
+        screenVisibleHeight: CGFloat? = nil
+    ) -> CGFloat {
         guard showingSettings else { return timerHeight }
         let fitted = settingsContent > 0 ? settingsContent + settingsChrome : settingsHeight
-        return min(max(settingsHeight, fitted.rounded(.up)), settingsMaxHeight)
+        let visibleHeight = screenVisibleHeight ?? NSScreen.main?.visibleFrame.height ?? settingsMaxHeight
+        let screenLimit = max(0, visibleHeight - 16)
+        let limit = min(settingsMaxHeight, screenLimit)
+        return min(max(settingsHeight, fitted.rounded(.up)), limit)
     }
 
     /// The mode that owns the ambient light. Idle follows the selector, a
