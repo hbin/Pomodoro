@@ -1,12 +1,13 @@
 import XCTest
 @testable import Pomodoro
 
-@MainActor
 final class SettingsCardHeightTests: XCTestCase {
+    @MainActor
     func testSettingsMaxHeightIs820() {
         XCTAssertEqual(PopoverRootView.settingsMaxHeight, 820)
     }
 
+    @MainActor
     func testSettingsCardUsesTheMeasuredHeightWhenItFits() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
@@ -18,6 +19,7 @@ final class SettingsCardHeightTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testSettingsCardIsCappedAt820OnALargeScreen() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
@@ -29,6 +31,7 @@ final class SettingsCardHeightTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testSmallScreenClampsToVisibleFrameMinus16() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
@@ -40,6 +43,7 @@ final class SettingsCardHeightTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testSettingsCardKeepsItsMinimumWithoutMeasuredContent() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
@@ -50,6 +54,7 @@ final class SettingsCardHeightTests: XCTestCase {
         )
     }
 
+    @MainActor
     func testTimerCardIsUnaffected() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(showingSettings: false, settingsContent: 900),

@@ -30,7 +30,6 @@ private final class SoundSettingsTestTicker: TickerScheduling {
     func stop() { handler = nil }
 }
 
-@MainActor
 final class TimerModelSoundSettingsTests: XCTestCase {
     private var directory: URL!
 
@@ -47,6 +46,7 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         directory = nil
     }
 
+    @MainActor
     func testSelectingVoicesPersistsWithoutChangingTheSwitches() throws {
         let store = StateStore(directory: directory)
         var persisted = PersistedState()
@@ -67,6 +67,7 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         XCTAssertFalse(state.tickEnabled)
     }
 
+    @MainActor
     func testStoredVoicesSurviveRelaunch() throws {
         let store = StateStore(directory: directory)
         var persisted = PersistedState()
@@ -80,6 +81,7 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         XCTAssertEqual(model.chimeSound, .lowMallet)
     }
 
+    @MainActor
     func testTurningSwitchesOffKeepsTheSelectedVoices() throws {
         let store = StateStore(directory: directory)
         try store.save(PersistedState(tickSound: .soft, chimeSound: .breath))
@@ -95,6 +97,7 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         XCTAssertEqual(state.chimeSound, .breath)
     }
 
+    @MainActor
     private func makeModel(store: StateStore) -> TimerModel {
         TimerModel(
             store: store,
