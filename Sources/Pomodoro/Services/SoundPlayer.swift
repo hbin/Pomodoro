@@ -2,6 +2,46 @@ import AVFoundation
 import Foundation
 import PomodoroCore
 
+/// The single preview channel. Replacing it lets a test observe whether a
+/// preview step actually started without depending on audio hardware.
+protocol SoundPreviewChannel: AnyObject, Sendable {
+    @discardableResult
+    func play(data: Data, volume: Float) -> Bool
+    func stop()
+}
+
+final class AVAudioPreviewChannel: SoundPreviewChannel, @unchecked Sendable {
+    private var player: AVAudioPlayer?
+
+    func play(data: Data, volume: Float) -> Bool {
+        stop()
+        guard let player = try? AVAudioPlayer(data: data) else { return false }
+        self.player = player
+        player.volume = volume
+        player.prepareToPlay()
+        return player.play()
+    }
+
+    func stop() {
+        player?.stop()
+        player = nil
+    }
+}
+
+/// Schedules the delayed second half of an alternating preview. The default
+/// runs on the sound queue; a test can drive the action by hand instead.
+protocol SoundPreviewScheduling: Sendable {
+    func schedule(after delay: TimeInterval, _ action: @escaping @Sendable () -> Void)
+}
+
+struct DispatchSoundPreviewScheduler: SoundPreviewScheduling {
+    let queue: DispatchQueue
+
+    func schedule(after delay: TimeInterval, _ action: @escaping @Sendable () -> Void) {
+        queue.asyncAfter(deadline: .now() + delay, execute: action)
+    }
+}
+
 final class SoundPlayer: @unchecked Sendable {
     /// Length of the focus-completion chime. TimerModel waits for this before
     /// auto-starting a break so the break does not begin under the chime.
@@ -85,19 +125,41 @@ final class SoundPlayer: @unchecked Sendable {
         var breakTime: AVAudioPlayer?
     }
 
-    private let queue = DispatchQueue(
-        label: "com.hb.pomodoro.sound",
-        qos: .userInitiated
-    )
+    private let queue: DispatchQueue
+    private let previewChannel: any SoundPreviewChannel
+    private let previewScheduler: any SoundPreviewScheduling
+    private let previewDelay: TimeInterval
+    private let availableTickVoices: [TickSound]
+    private let tickDataProvider: @Sendable (TickSound, Bool) -> Data?
     private let stateLock = NSLock()
     private var tickVoices: [TickSound: TickVoices] = [:]
     private var chimePlayers: [ChimeSound: ChimePlayers] = [:]
     private var chimeDataCache: [ChimeSound: (focus: Data, breakTime: Data)] = [:]
-    private var previewPlayer: AVAudioPlayer?
     private var previewToken: UInt64 = 0
     private var isTickPending = false
     private var tickIsB = false
     private var generation: UInt64 = 0
+
+    init(
+        previewChannel: any SoundPreviewChannel = AVAudioPreviewChannel(),
+        previewScheduler: (any SoundPreviewScheduling)? = nil,
+        previewDelay: TimeInterval = 0.5,
+        availableTickVoices: [TickSound] = SoundPlayer.availableTickSounds,
+        tickData: @escaping @Sendable (TickSound, Bool) -> Data? = {
+            SoundPlayer.tickData(for: $0, isB: $1)
+        }
+    ) {
+        let queue = DispatchQueue(
+            label: "com.hb.pomodoro.sound",
+            qos: .userInitiated
+        )
+        self.queue = queue
+        self.previewChannel = previewChannel
+        self.previewScheduler = previewScheduler ?? DispatchSoundPreviewScheduler(queue: queue)
+        self.previewDelay = previewDelay
+        self.availableTickVoices = availableTickVoices
+        self.tickDataProvider = tickData
+    }
 
     // MARK: - Chime
 
@@ -109,8 +171,9 @@ final class SoundPlayer: @unchecked Sendable {
         let isBreak = phase.isBreak
         queue.async { [weak self] in
             guard let self, self.isCurrent(requestGeneration) else { return }
-            // A real completion chime takes the channel from a preview.
-            self.stopPreviewOnQueue()
+            // A real completion chime takes the whole preview channel, so a
+            // delayed alternating tick (B) must be invalidated too.
+            self.takePreviewChannel()
             self.stopChimePlayback()
 
             let resolved = Self.resolvedChimeSound(sound)
@@ -178,7 +241,7 @@ final class SoundPlayer: @unchecked Sendable {
     }
 
     private func playTickNow(_ requested: TickSound) {
-        let sound = Self.resolvedTickSound(requested)
+        let sound = resolvedTickSound(requested)
         let hasSecondVoice = Self.hasSecondTickVoice(sound)
         if playTickVoice(sound, isB: sound == requested && hasSecondVoice && tickIsB) {
             if sound == requested, hasSecondVoice {
@@ -199,10 +262,10 @@ final class SoundPlayer: @unchecked Sendable {
     private func playTickVoice(_ sound: TickSound, isB: Bool) -> Bool {
         var voices = tickVoices[sound] ?? TickVoices()
         if voices.a == nil {
-            voices.a = Self.tickPlayer(for: sound, isB: false)
+            voices.a = tickPlayer(for: sound, isB: false)
         }
         if Self.hasSecondTickVoice(sound), voices.b == nil {
-            voices.b = Self.tickPlayer(for: sound, isB: true)
+            voices.b = tickPlayer(for: sound, isB: true)
         }
         tickVoices[sound] = voices
 
@@ -226,19 +289,20 @@ final class SoundPlayer: @unchecked Sendable {
         queue.async { [weak self] in
             guard let self else { return }
             guard self.isPreviewCurrent(token: token, generation: requestGeneration) else { return }
-            self.stopPreviewOnQueue()
-            let resolved = Self.resolvedTickSound(sound)
-            guard let data = Self.tickData(for: resolved) else { return }
-            if !self.playPreviewData(data) { return }
+            self.previewChannel.stop()
+            let resolved = self.resolvedTickSound(sound)
+            guard let data = self.tickDataProvider(resolved, false) else { return }
+            if !self.previewChannel.play(data: data, volume: 0.32) { return }
 
             guard Self.hasSecondTickVoice(resolved) else { return }
             // Let the alternating voice land like a wall clock: A, then B half
-            // a second later. A newer preview or a generation bump drops it.
-            self.queue.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            // a second later. A newer preview, a real chime, closing Settings
+            // or a generation bump drops it.
+            self.previewScheduler.schedule(after: self.previewDelay) { [weak self] in
                 guard let self else { return }
                 guard self.isPreviewCurrent(token: token, generation: requestGeneration) else { return }
-                guard let second = Self.tickData(for: resolved, isB: true) else { return }
-                _ = self.playPreviewData(second)
+                guard let second = self.tickDataProvider(resolved, true) else { return }
+                _ = self.previewChannel.play(data: second, volume: 0.32)
             }
         }
     }
@@ -252,38 +316,35 @@ final class SoundPlayer: @unchecked Sendable {
         queue.async { [weak self] in
             guard let self else { return }
             guard self.isPreviewCurrent(token: token, generation: requestGeneration) else { return }
-            self.stopPreviewOnQueue()
+            self.previewChannel.stop()
             let resolved = Self.resolvedChimeSound(sound)
             // Preview the focus-completion version; the break version is the
             // same excerpt at the break level and does not need a second
             // audition.
             guard let data = Self.chimeData(for: resolved, isBreak: false) else { return }
-            _ = self.playPreviewData(data, volume: Self.chimeVolume(for: resolved))
+            _ = self.previewChannel.play(
+                data: data,
+                volume: Self.chimeVolume(for: resolved)
+            )
         }
     }
 
     func stopPreview() {
         _ = nextPreviewToken()
         queue.async { [weak self] in
-            self?.stopPreviewOnQueue()
+            self?.previewChannel.stop()
         }
     }
 
-    private func playPreviewData(_ data: Data, volume: Float = 0.32) -> Bool {
-        previewPlayer?.stop()
-        guard let player = try? AVAudioPlayer(data: data) else {
-            previewPlayer = nil
-            return false
-        }
-        previewPlayer = player
-        player.volume = volume
-        player.prepareToPlay()
-        return player.play()
+    /// A real chime takes the whole preview channel: stop what is playing and
+    /// invalidate any delayed continuation (the alternating tick's B).
+    private func takePreviewChannel() {
+        _ = nextPreviewToken()
+        previewChannel.stop()
     }
 
     private func stopPreviewOnQueue() {
-        previewPlayer?.stop()
-        previewPlayer = nil
+        previewChannel.stop()
     }
 
     private func nextPreviewToken() -> UInt64 {
@@ -456,7 +517,11 @@ final class SoundPlayer: @unchecked Sendable {
     /// The tick voice that actually plays for a stored selection. A missing
     /// recording falls back to the synthesized tick instead of going silent.
     static func resolvedTickSound(_ sound: TickSound) -> TickSound {
-        isTickSoundPlayable(sound) ? sound : .synthetic
+        availableTickSounds.contains(sound) ? sound : .synthetic
+    }
+
+    private func resolvedTickSound(_ sound: TickSound) -> TickSound {
+        availableTickVoices.contains(sound) ? sound : .synthetic
     }
 
     /// The chime voice that actually plays for a stored selection. A missing
@@ -481,8 +546,8 @@ final class SoundPlayer: @unchecked Sendable {
         )
     }
 
-    private static func tickPlayer(for sound: TickSound, isB: Bool) -> AVAudioPlayer? {
-        guard let data = tickData(for: sound, isB: isB) else { return nil }
+    private func tickPlayer(for sound: TickSound, isB: Bool) -> AVAudioPlayer? {
+        guard let data = tickDataProvider(sound, isB) else { return nil }
         return try? AVAudioPlayer(data: data)
     }
 
