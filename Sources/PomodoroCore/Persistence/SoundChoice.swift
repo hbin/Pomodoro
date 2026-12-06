@@ -5,10 +5,6 @@ import Foundation
 public enum TickSound: String, Codable, Sendable, Equatable, Hashable, CaseIterable {
     case synthetic
     case wood
-    case drop
-    case soft
-    case mechanical
-    case ticktock
     case pixabayClock
 }
 
@@ -17,7 +13,5 @@ public enum TickSound: String, Codable, Sendable, Equatable, Hashable, CaseItera
 public enum ChimeSound: String, Codable, Sendable, Equatable, Hashable, CaseIterable {
     case synthetic
     case wood
-    case glass
-    case lowMallet
-    case breath
+    case clockAlarm
 }

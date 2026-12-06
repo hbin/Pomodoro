@@ -793,50 +793,6 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "우드" } }
       }
     },
-    "settings.sound.tick_sound.drop" : {
-      "comment" : "Tick voice name: drop.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Drop" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "水滴" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "水滴" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "しずく" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Giọt nước" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "물방울" } }
-      }
-    },
-    "settings.sound.tick_sound.soft" : {
-      "comment" : "Tick voice name: soft.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Soft" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "轻柔" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "輕柔" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ソフト" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Nhẹ" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "부드러움" } }
-      }
-    },
-    "settings.sound.tick_sound.mechanical" : {
-      "comment" : "Tick voice name: mechanical.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mechanical" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "机械" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "機械" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "機械式" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Cơ học" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기계식" } }
-      }
-    },
-    "settings.sound.tick_sound.ticktock" : {
-      "comment" : "Tick voice name: alternating tick-tock.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tick-tock" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "滴答交替" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "滴答交替" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "チクタク" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tích tắc đôi" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "똑딱" } }
-      }
-    },
     "settings.sound.tick_sound.pixabay" : {
       "comment" : "Tick voice name: bundled wall-clock recording.",
       "localizations" : {
@@ -881,37 +837,26 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "우드" } }
       }
     },
-    "settings.sound.chime_sound.glass" : {
-      "comment" : "Chime voice name: glass bell.",
+    "settings.sound.chime_sound.clock_alarm" : {
+      "comment" : "Chime voice name: bundled mechanical clock alarm.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Glass bell" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "玻璃铃" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "玻璃鈴" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ガラスベル" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Chuông thủy tinh" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "유리 종" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clock alarm" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "闹钟声" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "鬧鐘聲" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "目覚まし音" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Âm báo thức" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알람 소리" } }
       }
     },
-    "settings.sound.chime_sound.low_mallet" : {
-      "comment" : "Chime voice name: low mallet.",
+    "settings.sound.chime_sound.unavailable" : {
+      "comment" : "Shown when the bundled chime recording is missing from this build.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Low mallet" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "低音槌" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "低音槌" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "低音マレット" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Vồ trầm" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "낮은 말렛" } }
-      }
-    },
-    "settings.sound.chime_sound.breath" : {
-      "comment" : "Chime voice name: breath.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Breath" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "呼吸" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "呼吸" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ブレス" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hơi thở" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "숨결" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unavailable in this build" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此版本不可用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "此版本不可用" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "このビルドでは利用できません" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không có trong bản này" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 빌드에서 사용할 수 없음" } }
       }
     },
     "settings.sound.preview" : {

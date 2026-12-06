@@ -171,7 +171,7 @@ final class TimerModel: ObservableObject {
         self.chimeEnabled = loaded.state.chimeEnabled
         self.tickEnabled = loaded.state.tickEnabled
         // A stored Pixabay selection survives even when this build has no
-        // recording; playback falls back to the synthesized tick until the
+        // recording; playback falls back to the synthesized voice until the
         // resources return.
         self.tickSound = loaded.state.tickSound
         self.chimeSound = loaded.state.chimeSound

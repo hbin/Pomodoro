@@ -55,13 +55,13 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         try store.save(persisted)
         let model = makeModel(store: store)
 
-        model.setChimeSound(.glass)
+        model.setChimeSound(.clockAlarm)
         model.setTickSound(.wood)
 
         let state = store.load().state
-        XCTAssertEqual(model.chimeSound, .glass)
+        XCTAssertEqual(model.chimeSound, .clockAlarm)
         XCTAssertEqual(model.tickSound, .wood)
-        XCTAssertEqual(state.chimeSound, .glass)
+        XCTAssertEqual(state.chimeSound, .clockAlarm)
         XCTAssertEqual(state.tickSound, .wood)
         XCTAssertTrue(state.chimeEnabled)
         XCTAssertFalse(state.tickEnabled)
@@ -72,29 +72,29 @@ final class TimerModelSoundSettingsTests: XCTestCase {
         let store = StateStore(directory: directory)
         var persisted = PersistedState()
         persisted.tickSound = .pixabayClock
-        persisted.chimeSound = .lowMallet
+        persisted.chimeSound = .clockAlarm
         try store.save(persisted)
 
         let model = makeModel(store: store)
 
         XCTAssertEqual(model.tickSound, .pixabayClock)
-        XCTAssertEqual(model.chimeSound, .lowMallet)
+        XCTAssertEqual(model.chimeSound, .clockAlarm)
     }
 
     @MainActor
     func testTurningSwitchesOffKeepsTheSelectedVoices() throws {
         let store = StateStore(directory: directory)
-        try store.save(PersistedState(tickSound: .soft, chimeSound: .breath))
+        try store.save(PersistedState(tickSound: .wood, chimeSound: .wood))
         let model = makeModel(store: store)
 
         model.setTickEnabled(false)
         model.setChimeEnabled(false)
 
-        XCTAssertEqual(model.tickSound, .soft)
-        XCTAssertEqual(model.chimeSound, .breath)
+        XCTAssertEqual(model.tickSound, .wood)
+        XCTAssertEqual(model.chimeSound, .wood)
         let state = store.load().state
-        XCTAssertEqual(state.tickSound, .soft)
-        XCTAssertEqual(state.chimeSound, .breath)
+        XCTAssertEqual(state.tickSound, .wood)
+        XCTAssertEqual(state.chimeSound, .wood)
     }
 
     @MainActor

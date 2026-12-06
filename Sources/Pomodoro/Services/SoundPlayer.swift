@@ -17,10 +17,23 @@ final class SoundPlayer: @unchecked Sendable {
         TickSound.allCases.filter(Self.isTickSoundPlayable)
     }
 
+    /// Chime voices that can actually play in this build. The alarm recording
+    /// is only listed when both of its WAV files are inside the app bundle.
+    static var availableChimeSounds: [ChimeSound] {
+        ChimeSound.allCases.filter(Self.isChimeSoundPlayable)
+    }
+
     /// The Pixabay clock recording ships as an optional resource directory. It
     /// is available only when both alternating excerpts are present.
     static var isPixabayClockAvailable: Bool {
         pixabayClockURL(for: "tick-a") != nil && pixabayClockURL(for: "tick-b") != nil
+    }
+
+    /// The Pixabay alarm ships as an optional resource directory. It is
+    /// available only when both the focus and break excerpts are present.
+    static var isClockAlarmAvailable: Bool {
+        pixabayChimeURL(for: "chime-focus") != nil
+            && pixabayChimeURL(for: "chime-break") != nil
     }
 
     // MARK: - Voice parameters
@@ -60,36 +73,6 @@ final class SoundPlayer: @unchecked Sendable {
         let breakTime: ChimeEvent
     }
 
-    private static let tickTockTick = TickTimbre(
-        duration: 0.030,
-        partials: [
-            (175.0, 0.45, 0.0),
-            (2500.0, 0.55, 1.57),
-            (3710.0, 0.28, 2.77),
-            (5400.0, 0.12, 3.67)
-        ],
-        attack: 0.0025,
-        decay: 200.0,
-        noiseGain: 0.14,
-        noiseDecay: 850.0,
-        amplitude: 0.32
-    )
-
-    private static let tickTockTock = TickTimbre(
-        duration: 0.030,
-        partials: [
-            (168.0, 0.50, 0.0),
-            (2450.0, 0.50, 1.57),
-            (3635.0, 0.24, 2.77),
-            (5290.0, 0.10, 3.67)
-        ],
-        attack: 0.003,
-        decay: 190.0,
-        noiseGain: 0.10,
-        noiseDecay: 700.0,
-        amplitude: 0.35
-    )
-
     // MARK: - Playback state
 
     private struct TickVoices {
@@ -109,7 +92,7 @@ final class SoundPlayer: @unchecked Sendable {
     private let stateLock = NSLock()
     private var tickVoices: [TickSound: TickVoices] = [:]
     private var chimePlayers: [ChimeSound: ChimePlayers] = [:]
-    private var chimeData: [ChimeSound: (focus: Data, breakTime: Data)] = [:]
+    private var chimeDataCache: [ChimeSound: (focus: Data, breakTime: Data)] = [:]
     private var previewPlayer: AVAudioPlayer?
     private var previewToken: UInt64 = 0
     private var isTickPending = false
@@ -130,46 +113,47 @@ final class SoundPlayer: @unchecked Sendable {
             self.stopPreviewOnQueue()
             self.stopChimePlayback()
 
-            if self.chimePlayers[sound] == nil {
-                self.chimePlayers[sound] = ChimePlayers()
+            let resolved = Self.resolvedChimeSound(sound)
+            guard let data = self.chimeData(for: resolved) else { return }
+            if self.chimePlayers[resolved] == nil {
+                self.chimePlayers[resolved] = ChimePlayers()
             }
             let player: AVAudioPlayer?
             if isBreak {
-                if self.chimePlayers[sound]?.breakTime == nil {
-                    let data = self.chimeData(for: sound).breakTime
-                    self.chimePlayers[sound]?.breakTime = try? AVAudioPlayer(data: data)
+                if self.chimePlayers[resolved]?.breakTime == nil {
+                    self.chimePlayers[resolved]?.breakTime = try? AVAudioPlayer(data: data.breakTime)
                 }
-                player = self.chimePlayers[sound]?.breakTime
+                player = self.chimePlayers[resolved]?.breakTime
             } else {
-                if self.chimePlayers[sound]?.focus == nil {
-                    let data = self.chimeData(for: sound).focus
-                    self.chimePlayers[sound]?.focus = try? AVAudioPlayer(data: data)
+                if self.chimePlayers[resolved]?.focus == nil {
+                    self.chimePlayers[resolved]?.focus = try? AVAudioPlayer(data: data.focus)
                 }
-                player = self.chimePlayers[sound]?.focus
+                player = self.chimePlayers[resolved]?.focus
             }
 
             guard let player else {
-                self.chimePlayers[sound] = nil
+                self.chimePlayers[resolved] = nil
                 return
             }
             player.currentTime = 0
-            player.volume = Self.chimeVolume(for: sound)
+            player.volume = Self.chimeVolume(for: resolved)
             player.prepareToPlay()
             if !player.play() {
-                self.chimePlayers[sound] = nil
+                self.chimePlayers[resolved] = nil
             }
         }
     }
 
-    private func chimeData(for sound: ChimeSound) -> (focus: Data, breakTime: Data) {
-        if let cached = chimeData[sound] {
+    private func chimeData(for sound: ChimeSound) -> (focus: Data, breakTime: Data)? {
+        if let cached = chimeDataCache[sound] {
             return cached
         }
-        let data = (
-            focus: Self.chimeData(for: sound, isBreak: false),
-            breakTime: Self.chimeData(for: sound, isBreak: true)
-        )
-        chimeData[sound] = data
+        guard let focus = Self.chimeData(for: sound, isBreak: false),
+              let breakTime = Self.chimeData(for: sound, isBreak: true) else {
+            return nil
+        }
+        let data = (focus: focus, breakTime: breakTime)
+        chimeDataCache[sound] = data
         return data
     }
 
@@ -269,10 +253,12 @@ final class SoundPlayer: @unchecked Sendable {
             guard let self else { return }
             guard self.isPreviewCurrent(token: token, generation: requestGeneration) else { return }
             self.stopPreviewOnQueue()
+            let resolved = Self.resolvedChimeSound(sound)
             // Preview the focus-completion version; the break version is the
-            // same notes mirrored and does not need a second audition.
-            let data = self.chimeData(for: sound).focus
-            _ = self.playPreviewData(data, volume: Self.chimeVolume(for: sound))
+            // same excerpt at the break level and does not need a second
+            // audition.
+            guard let data = Self.chimeData(for: resolved, isBreak: false) else { return }
+            _ = self.playPreviewData(data, volume: Self.chimeVolume(for: resolved))
         }
     }
 
@@ -393,49 +379,12 @@ final class SoundPlayer: @unchecked Sendable {
                 noiseDecay: 220.0,
                 amplitude: 0.3061
             )
-        case .drop:
-            return TickTimbre(
-                duration: 0.045,
-                partials: [(659.25, 1.00, 0.0), (1318.50, 0.15, 0.10), (1977.75, 0.03, 0.40)],
-                attack: 0.0015,
-                decay: 260.0,
-                noiseGain: 0.03,
-                noiseDecay: 260.0,
-                amplitude: 0.3509
-            )
-        case .soft:
-            return TickTimbre(
-                duration: 0.040,
-                partials: [(466.16, 1.00, 0.0), (932.33, 0.18, 0.10), (1398.50, 0.04, 0.30)],
-                attack: 0.001,
-                decay: 220.0,
-                noiseGain: 0.03,
-                noiseDecay: 220.0,
-                amplitude: 0.2967
-            )
-        case .mechanical:
-            return TickTimbre(
-                duration: 0.032,
-                partials: [
-                    (190.0, 0.45, 0.0),
-                    (3150.0, 0.58, 1.57),
-                    (4780.0, 0.30, 2.77),
-                    (6620.0, 0.06, 3.67)
-                ],
-                attack: 0.003,
-                decay: 190.0,
-                noiseGain: 0.16,
-                noiseDecay: 900.0,
-                amplitude: 0.315
-            )
-        case .ticktock:
-            return isB ? tickTockTock : tickTockTick
         case .pixabayClock:
             return nil
         }
     }
 
-    private static func chimeVoice(for sound: ChimeSound) -> ChimeVoice {
+    private static func chimeVoice(for sound: ChimeSound) -> ChimeVoice? {
         switch sound {
         case .synthetic:
             return ChimeVoice(
@@ -483,96 +432,37 @@ final class SoundPlayer: @unchecked Sendable {
                     amplitude: 0.234
                 )
             )
-        case .glass:
-            return ChimeVoice(
-                timbre: ChimeTimbre(
-                    partials: [(1.0, 1.0, 0.0), (2.0, 0.24, 0.05), (3.0, 0.05, 0.20), (4.0, 0.02, 0.0)],
-                    attack: 0.005,
-                    decay: 4.2,
-                    noiseGain: 0
-                ),
-                focus: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.0, frequency: 587.33, duration: 0.44, gain: 0.9),
-                        ChimeNote(start: 0.24, frequency: 880.0, duration: 0.46, gain: 0.85),
-                        ChimeNote(start: 0.48, frequency: 1174.66, duration: 0.44, gain: 0.75)
-                    ],
-                    amplitude: 0.205
-                ),
-                breakTime: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.0, frequency: 1174.66, duration: 0.42, gain: 0.8),
-                        ChimeNote(start: 0.22, frequency: 880.0, duration: 0.44, gain: 0.8),
-                        ChimeNote(start: 0.44, frequency: 587.33, duration: 0.44, gain: 0.85)
-                    ],
-                    amplitude: 0.205
-                )
-            )
-        case .lowMallet:
-            return ChimeVoice(
-                timbre: ChimeTimbre(
-                    partials: [(1.0, 1.0, 0.0), (2.0, 0.30, 0.08), (3.0, 0.08, 0.20), (4.0, 0.02, 0.0)],
-                    attack: 0.009,
-                    decay: 5.4,
-                    noiseGain: 0
-                ),
-                focus: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.0, frequency: 220.0, duration: 0.60, gain: 1.0),
-                        ChimeNote(start: 0.30, frequency: 293.66, duration: 0.64, gain: 0.85)
-                    ],
-                    amplitude: 0.221
-                ),
-                breakTime: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.0, frequency: 293.66, duration: 0.58, gain: 0.9),
-                        ChimeNote(start: 0.30, frequency: 220.0, duration: 0.62, gain: 0.85)
-                    ],
-                    amplitude: 0.221
-                )
-            )
-        case .breath:
-            return ChimeVoice(
-                timbre: ChimeTimbre(
-                    partials: [(1.0, 1.0, 0.0), (2.0, 0.10, 0.15), (3.0, 0.03, 0.0), (4.0, 0.0, 0.0)],
-                    attack: 0.030,
-                    decay: 3.0,
-                    noiseGain: 0.05
-                ),
-                focus: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.02, frequency: 523.25, duration: 0.64, gain: 0.9),
-                        ChimeNote(start: 0.12, frequency: 880.0, duration: 0.76, gain: 0.8)
-                    ],
-                    amplitude: 0.190
-                ),
-                breakTime: ChimeEvent(
-                    notes: [
-                        ChimeNote(start: 0.0, frequency: 880.0, duration: 0.60, gain: 0.85),
-                        ChimeNote(start: 0.12, frequency: 523.25, duration: 0.70, gain: 0.9)
-                    ],
-                    amplitude: 0.190
-                )
-            )
+        case .clockAlarm:
+            return nil
         }
     }
 
     private static func chimeVolume(for sound: ChimeSound) -> Float {
-        sound == .synthetic ? 0.72 : 0.90
+        sound == .wood ? 0.90 : 0.72
     }
 
     private static func hasSecondTickVoice(_ sound: TickSound) -> Bool {
-        sound == .ticktock || sound == .pixabayClock
+        sound == .pixabayClock
     }
 
     private static func isTickSoundPlayable(_ sound: TickSound) -> Bool {
         sound != .pixabayClock || isPixabayClockAvailable
     }
 
-    /// The voice that actually plays for a stored selection. A missing Pixabay
+    private static func isChimeSoundPlayable(_ sound: ChimeSound) -> Bool {
+        sound != .clockAlarm || isClockAlarmAvailable
+    }
+
+    /// The tick voice that actually plays for a stored selection. A missing
     /// recording falls back to the synthesized tick instead of going silent.
     static func resolvedTickSound(_ sound: TickSound) -> TickSound {
         isTickSoundPlayable(sound) ? sound : .synthetic
+    }
+
+    /// The chime voice that actually plays for a stored selection. A missing
+    /// alarm falls back to the synthesized chime instead of going silent.
+    static func resolvedChimeSound(_ sound: ChimeSound) -> ChimeSound {
+        isChimeSoundPlayable(sound) ? sound : .synthetic
     }
 
     private static func pixabayClockURL(for name: String) -> URL? {
@@ -580,6 +470,14 @@ final class SoundPlayer: @unchecked Sendable {
             forResource: name,
             withExtension: "wav",
             subdirectory: "Sounds/PixabayClock"
+        )
+    }
+
+    private static func pixabayChimeURL(for name: String) -> URL? {
+        Bundle.main.url(
+            forResource: name,
+            withExtension: "wav",
+            subdirectory: "Sounds/PixabayChime"
         )
     }
 
@@ -601,10 +499,16 @@ final class SoundPlayer: @unchecked Sendable {
         return makeTickData(timbre: timbre, sampleRate: sampleRate)
     }
 
-    /// The WAV data for one chime voice and completion phase. Every chime is
-    /// synthesized, so this never depends on bundled resources.
-    static func chimeData(for sound: ChimeSound, isBreak: Bool, sampleRate: Double = 44_100) -> Data {
-        let voice = chimeVoice(for: sound)
+    /// The WAV data for one chime voice and completion phase. `.clockAlarm` is
+    /// loaded from the app bundle; every other chime is synthesized. Returns
+    /// `nil` only when a bundled alarm file is missing.
+    static func chimeData(for sound: ChimeSound, isBreak: Bool, sampleRate: Double = 44_100) -> Data? {
+        if sound == .clockAlarm {
+            let name = isBreak ? "chime-break" : "chime-focus"
+            guard let url = pixabayChimeURL(for: name) else { return nil }
+            return try? Data(contentsOf: url)
+        }
+        guard let voice = chimeVoice(for: sound) else { return nil }
         let event = isBreak ? voice.breakTime : voice.focus
         let duration = isBreak ? breakChimeDuration : focusChimeDuration
         let frameCount = Int(duration * sampleRate)

@@ -247,16 +247,22 @@ struct SettingsView: View {
     }
 
     private var chimeSoundPickerRow: some View {
-        SoundPickerRow(
+        let available = SoundPlayer.availableChimeSounds
+        let storedIsUnavailable = !available.contains(model.chimeSound)
+        return SoundPickerRow(
             title: L10n.string("settings.sound.chime_sound.title"),
             detail: L10n.string("settings.sound.chime.detail"),
             selection: model.chimeSound,
             selectedName: model.chimeSound.displayName,
             options: ChimeSound.allCases,
             name: { $0.displayName },
-            isOptionEnabled: { _ in true },
-            disabledLabel: { _ in nil },
-            note: nil,
+            isOptionEnabled: { available.contains($0) },
+            disabledLabel: {
+                $0.displayName + " — " + L10n.string("settings.sound.chime_sound.unavailable")
+            },
+            note: storedIsUnavailable
+                ? L10n.string("settings.sound.chime_sound.unavailable")
+                : nil,
             onSelect: { sound in
                 model.setChimeSound(sound)
                 model.previewChime()

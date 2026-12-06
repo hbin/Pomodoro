@@ -5,9 +5,9 @@ import XCTest
 @testable import Pomodoro
 
 final class SoundPlayerTests: XCTestCase {
-    func testSyntheticChimeStaysByteIdenticalToTheBaseline() {
-        let focus = SoundPlayer.chimeData(for: .synthetic, isBreak: false)
-        let breakTime = SoundPlayer.chimeData(for: .synthetic, isBreak: true)
+    func testSyntheticChimeStaysByteIdenticalToTheBaseline() throws {
+        let focus = try XCTUnwrap(SoundPlayer.chimeData(for: .synthetic, isBreak: false))
+        let breakTime = try XCTUnwrap(SoundPlayer.chimeData(for: .synthetic, isBreak: true))
 
         XCTAssertEqual(
             sha256(focus),
@@ -19,10 +19,10 @@ final class SoundPlayerTests: XCTestCase {
         )
     }
 
-    func testEveryChimeKeepsTheFixedCompletionDurations() {
-        for sound in ChimeSound.allCases {
-            let focus = wavInfo(SoundPlayer.chimeData(for: sound, isBreak: false))
-            let breakTime = wavInfo(SoundPlayer.chimeData(for: sound, isBreak: true))
+    func testEverySynthesizedChimeKeepsTheFixedCompletionDurations() throws {
+        for sound in [ChimeSound.synthetic, .wood] {
+            let focus = wavInfo(try XCTUnwrap(SoundPlayer.chimeData(for: sound, isBreak: false)))
+            let breakTime = wavInfo(try XCTUnwrap(SoundPlayer.chimeData(for: sound, isBreak: true)))
 
             XCTAssertEqual(focus.sampleRate, 44_100, "\(sound)")
             XCTAssertEqual(focus.channels, 1, "\(sound)")
@@ -35,11 +35,7 @@ final class SoundPlayerTests: XCTestCase {
     func testTickVoicesMatchTheDesignDurations() throws {
         let expectedFrames: [(TickSound, Int)] = [
             (.synthetic, 2_425),
-            (.wood, 2_425),
-            (.drop, 1_984),
-            (.soft, 1_764),
-            (.mechanical, 1_411),
-            (.ticktock, 1_323)
+            (.wood, 2_425)
         ]
 
         for (sound, frames) in expectedFrames {
@@ -50,35 +46,29 @@ final class SoundPlayerTests: XCTestCase {
         }
     }
 
-    func testTickTockHasTwoDistinctVoices() throws {
-        let tick = try XCTUnwrap(SoundPlayer.tickData(for: .ticktock, isB: false))
-        let tock = try XCTUnwrap(SoundPlayer.tickData(for: .ticktock, isB: true))
-
-        XCTAssertNotEqual(tick, tock)
-        XCTAssertEqual(wavInfo(tick).frames, wavInfo(tock).frames)
-    }
-
-    func testPixabayRecordingIsUnavailableWithoutTheAppBundle() {
+    func testBundledRecordingsAreUnavailableWithoutTheAppBundle() {
         XCTAssertFalse(SoundPlayer.isPixabayClockAvailable)
+        XCTAssertFalse(SoundPlayer.isClockAlarmAvailable)
         XCTAssertFalse(SoundPlayer.availableTickSounds.contains(.pixabayClock))
+        XCTAssertFalse(SoundPlayer.availableChimeSounds.contains(.clockAlarm))
         XCTAssertEqual(SoundPlayer.availableTickSounds.count, TickSound.allCases.count - 1)
+        XCTAssertEqual(SoundPlayer.availableChimeSounds.count, ChimeSound.allCases.count - 1)
         XCTAssertNil(SoundPlayer.tickData(for: .pixabayClock))
+        XCTAssertNil(SoundPlayer.chimeData(for: .clockAlarm, isBreak: false))
+        XCTAssertNil(SoundPlayer.chimeData(for: .clockAlarm, isBreak: true))
     }
 
-    func testMissingPixabayRecordingResolvesToSyntheticPlayback() {
+    func testMissingRecordingsResolveToSyntheticPlayback() {
         XCTAssertEqual(SoundPlayer.resolvedTickSound(.pixabayClock), .synthetic)
         XCTAssertEqual(SoundPlayer.resolvedTickSound(.wood), .wood)
+        XCTAssertEqual(SoundPlayer.resolvedChimeSound(.clockAlarm), .synthetic)
+        XCTAssertEqual(SoundPlayer.resolvedChimeSound(.wood), .wood)
     }
 
     func testTickVoiceLevelsFollowTheDesign() throws {
         let expected: [(sound: TickSound, isB: Bool, peak: Double)] = [
             (.synthetic, false, -14.27),
-            (.wood, false, -12.86),
-            (.drop, false, -13.03),
-            (.soft, false, -13.18),
-            (.mechanical, false, -13.91),
-            (.ticktock, false, -13.92),
-            (.ticktock, true, -14.69)
+            (.wood, false, -12.86)
         ]
 
         for entry in expected {
@@ -94,10 +84,6 @@ final class SoundPlayerTests: XCTestCase {
             [
                 "settings.sound.tick_sound.synthetic",
                 "settings.sound.tick_sound.wood",
-                "settings.sound.tick_sound.drop",
-                "settings.sound.tick_sound.soft",
-                "settings.sound.tick_sound.mechanical",
-                "settings.sound.tick_sound.ticktock",
                 "settings.sound.tick_sound.pixabay"
             ]
         )
@@ -106,9 +92,7 @@ final class SoundPlayerTests: XCTestCase {
             [
                 "settings.sound.chime_sound.synthetic",
                 "settings.sound.chime_sound.wood",
-                "settings.sound.chime_sound.glass",
-                "settings.sound.chime_sound.low_mallet",
-                "settings.sound.chime_sound.breath"
+                "settings.sound.chime_sound.clock_alarm"
             ]
         )
     }

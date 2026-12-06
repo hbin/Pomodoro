@@ -65,7 +65,7 @@ final class SoundPreferenceTests: XCTestCase {
         let store = StateStore(directory: directory)
         var state = PersistedState()
         state.tickSound = .pixabayClock
-        state.chimeSound = .glass
+        state.chimeSound = .clockAlarm
 
         try store.save(state)
         let result = store.load()
@@ -73,17 +73,17 @@ final class SoundPreferenceTests: XCTestCase {
         XCTAssertNil(result.recoveryIssue)
         XCTAssertEqual(result.state, state)
         XCTAssertEqual(result.state.tickSound, .pixabayClock)
-        XCTAssertEqual(result.state.chimeSound, .glass)
+        XCTAssertEqual(result.state.chimeSound, .clockAlarm)
     }
 
     func testSoundRawValuesMatchStoredKeys() {
         XCTAssertEqual(
             TickSound.allCases.map(\.rawValue),
-            ["synthetic", "wood", "drop", "soft", "mechanical", "ticktock", "pixabayClock"]
+            ["synthetic", "wood", "pixabayClock"]
         )
         XCTAssertEqual(
             ChimeSound.allCases.map(\.rawValue),
-            ["synthetic", "wood", "glass", "lowMallet", "breath"]
+            ["synthetic", "wood", "clockAlarm"]
         )
     }
 }
