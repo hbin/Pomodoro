@@ -3,8 +3,8 @@ import XCTest
 
 final class SettingsCardHeightTests: XCTestCase {
     @MainActor
-    func testSettingsMaxHeightIs820() {
-        XCTAssertEqual(PopoverRootView.settingsMaxHeight, 820)
+    func testSettingsMaxHeightStays760() {
+        XCTAssertEqual(PopoverRootView.settingsMaxHeight, 760)
     }
 
     @MainActor
@@ -12,22 +12,22 @@ final class SettingsCardHeightTests: XCTestCase {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
                 showingSettings: true,
-                settingsContent: 764,
+                settingsContent: 698,
                 screenVisibleHeight: 1_080
             ),
-            801
+            735
         )
     }
 
     @MainActor
-    func testSettingsCardIsCappedAt820OnALargeScreen() {
+    func testSettingsCardIsCappedAt760OnALargeScreen() {
         XCTAssertEqual(
             PopoverRootView.contentHeight(
                 showingSettings: true,
                 settingsContent: 1_200,
                 screenVisibleHeight: 1_080
             ),
-            820
+            760
         )
     }
 

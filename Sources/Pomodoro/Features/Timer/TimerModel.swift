@@ -87,10 +87,13 @@ final class TimerModel: ObservableObject {
     /// The natural height of the Settings content, measured by the view so the
     /// card can grow to fit instead of scrolling.
     @Published private(set) var settingsContentHeight: CGFloat = 0
-    @Published private(set) var chimeEnabled: Bool
-    @Published private(set) var tickEnabled: Bool
     @Published private(set) var tickSound: TickSound
     @Published private(set) var chimeSound: ChimeSound
+
+    /// r3: the switches are gone; a sound is on exactly when a voice other
+    /// than None is selected.
+    var chimeEnabled: Bool { chimeSound != .none }
+    var tickEnabled: Bool { tickSound != .none }
     @Published private(set) var showMenuBarMinutes: Bool
     @Published private(set) var durations: IntervalDurations
     @Published private(set) var autoStartBreak: Bool
@@ -168,11 +171,9 @@ final class TimerModel: ObservableObject {
         self.engine = engine
         self.snapshot = engine.state
         self.now = currentDate
-        self.chimeEnabled = loaded.state.chimeEnabled
-        self.tickEnabled = loaded.state.tickEnabled
         // A stored Pixabay selection survives even when this build has no
         // recording; playback falls back to the synthesized voice until the
-        // resources return.
+        // resources return. None is the off state.
         self.tickSound = loaded.state.tickSound
         self.chimeSound = loaded.state.chimeSound
         self.showMenuBarMinutes = loaded.state.showMenuBarMinutes
@@ -722,35 +723,25 @@ final class TimerModel: ObservableObject {
         return true
     }
 
-    func setChimeEnabled(_ enabled: Bool) {
-        chimeEnabled = enabled
-        save()
-    }
-
-    func setTickEnabled(_ enabled: Bool) {
-        tickEnabled = enabled
-        if !enabled {
-            lastTickSecond = nil
-        }
-        save()
-    }
-
     func setTickSound(_ sound: TickSound) {
         tickSound = sound
+        if sound == .none {
+            lastTickSecond = nil
+            sounds.stopPreview()
+        } else {
+            sounds.previewTick(sound)
+        }
         save()
     }
 
     func setChimeSound(_ sound: ChimeSound) {
         chimeSound = sound
+        if sound == .none {
+            sounds.stopPreview()
+        } else {
+            sounds.previewChime(sound)
+        }
         save()
-    }
-
-    func previewTick() {
-        sounds.previewTick(tickSound)
-    }
-
-    func previewChime() {
-        sounds.previewChime(chimeSound)
     }
 
     func setShowMenuBarMinutes(_ enabled: Bool) {

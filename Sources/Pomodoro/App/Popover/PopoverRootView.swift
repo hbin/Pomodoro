@@ -20,7 +20,7 @@ struct PopoverRootView: View {
     /// The Settings card is at least this tall, and grows to fit its content
     /// so no row or explanation has to scroll.
     static let settingsHeight: CGFloat = 592
-    static let settingsMaxHeight: CGFloat = 820
+    static let settingsMaxHeight: CGFloat = 760
 
     /// The outer padding of the Settings card; the rest of its height is the
     /// measured content plus footer.

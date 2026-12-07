@@ -164,6 +164,7 @@ final class SoundPlayer: @unchecked Sendable {
     // MARK: - Chime
 
     func playChime(for phase: Phase, sound: ChimeSound) {
+        guard sound != .none else { return }
         stateLock.lock()
         let requestGeneration = generation
         stateLock.unlock()
@@ -223,6 +224,7 @@ final class SoundPlayer: @unchecked Sendable {
     // MARK: - Tick
 
     func playTick(sound: TickSound) {
+        guard sound != .none else { return }
         stateLock.lock()
         guard !isTickPending else {
             stateLock.unlock()
@@ -281,6 +283,7 @@ final class SoundPlayer: @unchecked Sendable {
     // MARK: - Preview
 
     func previewTick(_ sound: TickSound) {
+        guard sound != .none else { return }
         let token = nextPreviewToken()
         stateLock.lock()
         let requestGeneration = generation
@@ -308,6 +311,7 @@ final class SoundPlayer: @unchecked Sendable {
     }
 
     func previewChime(_ sound: ChimeSound) {
+        guard sound != .none else { return }
         let token = nextPreviewToken()
         stateLock.lock()
         let requestGeneration = generation
@@ -420,6 +424,8 @@ final class SoundPlayer: @unchecked Sendable {
 
     private static func tickTimbre(for sound: TickSound, isB: Bool) -> TickTimbre? {
         switch sound {
+        case .none:
+            return nil
         case .synthetic:
             return TickTimbre(
                 duration: 0.055,
@@ -447,6 +453,8 @@ final class SoundPlayer: @unchecked Sendable {
 
     private static func chimeVoice(for sound: ChimeSound) -> ChimeVoice? {
         switch sound {
+        case .none:
+            return nil
         case .synthetic:
             return ChimeVoice(
                 timbre: ChimeTimbre(

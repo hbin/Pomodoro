@@ -749,26 +749,26 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "시계 소리" } }
       }
     },
-    "settings.sound.tick_sound.title" : {
-      "comment" : "Accessibility label for the tick voice menu.",
+    "settings.sound.tick_sound.none" : {
+      "comment" : "Tick voice name: ticking off.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tick sound" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "滴答声" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "滴答聲" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "時計の音" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tiếng tích tắc" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시계 소리" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "None" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "無" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "なし" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "없음" } }
       }
     },
-    "settings.sound.chime_sound.title" : {
-      "comment" : "Accessibility label for the chime voice menu.",
+    "settings.sound.chime_sound.none" : {
+      "comment" : "Chime voice name: chime off.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chime sound" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "提示音音色" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "提示音音色" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "チャイム音" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Âm chuông" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림음" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "None" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "無" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "なし" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "없음" } }
       }
     },
     "settings.sound.tick_sound.synthetic" : {
@@ -857,28 +857,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "このビルドでは利用できません" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không có trong bản này" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 빌드에서 사용할 수 없음" } }
-      }
-    },
-    "settings.sound.preview" : {
-      "comment" : "Accessibility label for the preview button; %@ is the selected voice name.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preview %@" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "试听%@" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "試聽%@" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@を試聴" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Nghe thử %@" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 미리 듣기" } }
-      }
-    },
-    "settings.sound.preview.hint" : {
-      "comment" : "Accessibility hint for the preview button.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Plays the selected sound once." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "试听一次所选声音。" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "試聽一次所選聲音。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "選択した音を一度再生します。" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Phát thử âm thanh đã chọn một lần." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "선택한 소리를 한 번 재생합니다." } }
       }
     },
     "settings.subtitle" : {

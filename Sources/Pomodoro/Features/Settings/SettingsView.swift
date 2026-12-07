@@ -82,30 +82,10 @@ struct SettingsView: View {
 
                         sectionHeader(L10n.string("settings.section.sound"))
 
-                        settingRow(
-                            title: L10n.string("settings.sound.chime.title"),
-                            detail: L10n.string("settings.sound.chime.detail"),
-                            isOn: Binding(
-                                get: { model.chimeEnabled },
-                                set: { model.setChimeEnabled($0) }
-                            )
-                        )
-
                         chimeSoundPickerRow
-                            .padding(.top, 6)
-
-                        settingRow(
-                            title: L10n.string("settings.sound.tick.title"),
-                            detail: L10n.string("settings.sound.tick.detail"),
-                            isOn: Binding(
-                                get: { model.tickEnabled },
-                                set: { model.setTickEnabled($0) }
-                            )
-                        )
-                        .padding(.top, 5)
 
                         tickSoundPickerRow
-                            .padding(.top, 6)
+                            .padding(.top, 7)
 
                         sectionHeader(L10n.string("settings.section.menu_bar"))
 
@@ -250,7 +230,7 @@ struct SettingsView: View {
         let available = SoundPlayer.availableChimeSounds
         let storedIsUnavailable = !available.contains(model.chimeSound)
         return SoundPickerRow(
-            title: L10n.string("settings.sound.chime_sound.title"),
+            title: L10n.string("settings.sound.chime.title"),
             detail: L10n.string("settings.sound.chime.detail"),
             selection: model.chimeSound,
             selectedName: model.chimeSound.displayName,
@@ -263,11 +243,7 @@ struct SettingsView: View {
             note: storedIsUnavailable
                 ? L10n.string("settings.sound.chime_sound.unavailable")
                 : nil,
-            onSelect: { sound in
-                model.setChimeSound(sound)
-                model.previewChime()
-            },
-            onPreview: { model.previewChime() }
+            onSelect: { model.setChimeSound($0) }
         )
     }
 
@@ -275,7 +251,7 @@ struct SettingsView: View {
         let available = SoundPlayer.availableTickSounds
         let storedIsUnavailable = !available.contains(model.tickSound)
         return SoundPickerRow(
-            title: L10n.string("settings.sound.tick_sound.title"),
+            title: L10n.string("settings.sound.tick.title"),
             detail: L10n.string("settings.sound.tick.detail"),
             selection: model.tickSound,
             selectedName: model.tickSound.displayName,
@@ -288,11 +264,7 @@ struct SettingsView: View {
             note: storedIsUnavailable
                 ? L10n.string("settings.sound.tick_sound.unavailable")
                 : nil,
-            onSelect: { sound in
-                model.setTickSound(sound)
-                model.previewTick()
-            },
-            onPreview: { model.previewTick() }
+            onSelect: { model.setTickSound($0) }
         )
     }
 

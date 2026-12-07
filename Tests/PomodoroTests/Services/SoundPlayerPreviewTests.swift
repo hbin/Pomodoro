@@ -3,7 +3,7 @@ import PomodoroCore
 import XCTest
 @testable import Pomodoro
 
-private final class RecordingPreviewChannel: SoundPreviewChannel, @unchecked Sendable {
+final class RecordingPreviewChannel: SoundPreviewChannel, @unchecked Sendable {
     private let lock = NSLock()
     private var plays: [Data] = []
     private var stops = 0
@@ -135,6 +135,18 @@ final class SoundPlayerPreviewTests: XCTestCase {
         scheduler.runPending()
 
         XCTAssertEqual(channel.playedData, [tickA, tickA, tickB])
+    }
+
+    func testNoneDoesNotPreview() {
+        let channel = RecordingPreviewChannel()
+        let scheduler = ManualPreviewScheduler()
+        let player = makePlayer(channel: channel, scheduler: scheduler)
+
+        player.previewTick(.none)
+        player.previewChime(.none)
+
+        XCTAssertEqual(channel.playCount, 0)
+        XCTAssertEqual(scheduler.pendingCount, 0)
     }
 
     // MARK: - Helpers

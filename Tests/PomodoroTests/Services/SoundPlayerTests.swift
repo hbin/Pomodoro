@@ -61,8 +61,10 @@ final class SoundPlayerTests: XCTestCase {
     func testMissingRecordingsResolveToSyntheticPlayback() {
         XCTAssertEqual(SoundPlayer.resolvedTickSound(.pixabayClock), .synthetic)
         XCTAssertEqual(SoundPlayer.resolvedTickSound(.wood), .wood)
+        XCTAssertEqual(SoundPlayer.resolvedTickSound(.none), .none)
         XCTAssertEqual(SoundPlayer.resolvedChimeSound(.clockAlarm), .synthetic)
         XCTAssertEqual(SoundPlayer.resolvedChimeSound(.wood), .wood)
+        XCTAssertEqual(SoundPlayer.resolvedChimeSound(.none), .none)
     }
 
     func testTickVoiceLevelsFollowTheDesign() throws {
@@ -82,6 +84,7 @@ final class SoundPlayerTests: XCTestCase {
         XCTAssertEqual(
             TickSound.allCases.map(\.localizationKey),
             [
+                "settings.sound.tick_sound.none",
                 "settings.sound.tick_sound.synthetic",
                 "settings.sound.tick_sound.wood",
                 "settings.sound.tick_sound.pixabay"
@@ -90,6 +93,7 @@ final class SoundPlayerTests: XCTestCase {
         XCTAssertEqual(
             ChimeSound.allCases.map(\.localizationKey),
             [
+                "settings.sound.chime_sound.none",
                 "settings.sound.chime_sound.synthetic",
                 "settings.sound.chime_sound.wood",
                 "settings.sound.chime_sound.clock_alarm"

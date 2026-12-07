@@ -1,9 +1,9 @@
 import AppKit
 import SwiftUI
 
-/// One "voice menu + preview" sub-row under a SOUND switch. The menu keeps a
-/// fixed 140-point width so the preview button does not shift when the
-/// selected voice changes.
+/// One SOUND row: title and detail on the left, a single voice menu on the
+/// right. r3 removed the separate switch and preview button; the menu is the
+/// on/off control (None) and choosing a voice previews it once.
 struct SoundPickerRow<Option: Hashable>: View {
     let title: String
     let detail: String
@@ -15,23 +15,32 @@ struct SoundPickerRow<Option: Hashable>: View {
     /// Full menu-item label for a disabled option, for example
     /// "Clock recording — Unavailable in this build".
     let disabledLabel: (Option) -> String?
-    /// A muted line below the menu, shown when the stored selection cannot
+    /// A muted line below the row, shown when the stored selection cannot
     /// play in this build.
     let note: String?
     let onSelect: (Option) -> Void
-    let onPreview: () -> Void
 
     @Environment(\.colorScheme) private var scheme
-    @State private var isPreviewHovering = false
 
     private var palette: Palette { Palette.forScheme(scheme) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 1.5) {
+                    Text(title)
+                        .font(Typo.sans(12, weight: "Medium"))
+                        .foregroundStyle(palette.ink.opacity(0.88))
+                        .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
+                    Text(detail)
+                        .font(Typo.sans(9.7))
+                        .foregroundStyle(palette.mutedInk)
+                        .frame(minHeight: Typo.lineHeight(9.7), alignment: .leading)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 8)
                 menu
-                previewButton
-                Spacer(minLength: 0)
             }
             if let note {
                 Text(note)
@@ -64,12 +73,12 @@ struct SoundPickerRow<Option: Hashable>: View {
             Text(selectedName)
                 .font(Typo.sans(11.5, weight: "Medium"))
                 .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .foregroundStyle(palette.ink.opacity(0.84))
         }
         .menuStyle(.borderlessButton)
+        .fixedSize()
         .padding(.horizontal, 9)
-        .frame(width: 140, height: 28)
+        .frame(height: 28)
         .background {
             RoundedRectangle(cornerRadius: 9, style: .continuous)
                 .fill(palette.plaque.opacity(0.28))
@@ -83,32 +92,6 @@ struct SoundPickerRow<Option: Hashable>: View {
         .accessibilityLabel(title)
         .accessibilityValue(selectedName)
         .accessibilityHint(detail)
-    }
-
-    private var previewButton: some View {
-        Button(action: onPreview) {
-            Image(systemName: "speaker.wave.2")
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(palette.ink.opacity(0.84))
-                .frame(width: 28, height: 28)
-                .background {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(palette.plaque.opacity(isPreviewHovering ? 0.4 : 0.28))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .strokeBorder(
-                                    palette.brass.opacity(isPreviewHovering ? 0.6 : 0.42),
-                                    lineWidth: 1
-                                )
-                        }
-                }
-                .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        }
-        .buttonStyle(.plain)
-        .onHover { isPreviewHovering = $0 }
-        .help(L10n.format("settings.sound.preview", selectedName))
-        .accessibilityLabel(L10n.format("settings.sound.preview", selectedName))
-        .accessibilityHint(L10n.string("settings.sound.preview.hint"))
     }
 
     private func label(for option: Option) -> String {

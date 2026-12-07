@@ -29,7 +29,7 @@ public struct PersistedState: Codable, Sendable, Equatable {
         durations: IntervalDurations = .defaults,
         chimeEnabled: Bool = true,
         tickEnabled: Bool = false,
-        tickSound: TickSound = .synthetic,
+        tickSound: TickSound = .none,
         chimeSound: ChimeSound = .synthetic,
         showMenuBarMinutes: Bool = true,
         autoStartBreak: Bool = false,
@@ -42,10 +42,19 @@ public struct PersistedState: Codable, Sendable, Equatable {
     ) {
         self.timer = timer
         self.durations = durations
-        self.chimeEnabled = chimeEnabled
-        self.tickEnabled = tickEnabled
-        self.tickSound = tickSound
-        self.chimeSound = chimeSound
+        // r3: the switch state is derived from the selected voice. A caller
+        // that only says "enabled" gets the synthetic voice; a caller that
+        // only says "disabled" gets None.
+        let resolvedChime: ChimeSound = chimeSound == .synthetic
+            ? (chimeEnabled ? .synthetic : .none)
+            : chimeSound
+        let resolvedTick: TickSound = tickSound == .none
+            ? (tickEnabled ? .synthetic : .none)
+            : tickSound
+        self.chimeSound = resolvedChime
+        self.chimeEnabled = resolvedChime != .none
+        self.tickSound = resolvedTick
+        self.tickEnabled = resolvedTick != .none
         self.showMenuBarMinutes = showMenuBarMinutes
         self.autoStartBreak = autoStartBreak
         self.autoStartFocus = autoStartFocus
@@ -78,14 +87,40 @@ public struct PersistedState: Codable, Sendable, Equatable {
         let defaults = PersistedState()
         timer = try container.decodeIfPresent(TimerState.self, forKey: .timer) ?? defaults.timer
         durations = try container.decodeIfPresent(IntervalDurations.self, forKey: .durations) ?? defaults.durations
-        chimeEnabled = try container.decodeIfPresent(Bool.self, forKey: .chimeEnabled) ?? defaults.chimeEnabled
-        tickEnabled = try container.decodeIfPresent(Bool.self, forKey: .tickEnabled) ?? defaults.tickEnabled
-        tickSound = (
+        let storedChimeEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .chimeEnabled
+        ) ?? defaults.chimeEnabled
+        let storedTickEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .tickEnabled
+        ) ?? defaults.tickEnabled
+        let decodedTickSound: TickSound? = (
             try? container.decodeIfPresent(TickSound.self, forKey: .tickSound)
-        ) ?? nil ?? defaults.tickSound
-        chimeSound = (
+        ) ?? nil
+        let decodedChimeSound: ChimeSound? = (
             try? container.decodeIfPresent(ChimeSound.self, forKey: .chimeSound)
-        ) ?? nil ?? defaults.chimeSound
+        ) ?? nil
+
+        // r3 migration: an old file has enabled flags but no voice keys, so
+        // false becomes None and true becomes Synthetic. A present but invalid
+        // value falls back to Synthetic; a valid value wins over the flag.
+        if let decodedTickSound {
+            tickSound = decodedTickSound
+        } else if container.contains(.tickSound) {
+            tickSound = .synthetic
+        } else {
+            tickSound = storedTickEnabled ? .synthetic : .none
+        }
+        if let decodedChimeSound {
+            chimeSound = decodedChimeSound
+        } else if container.contains(.chimeSound) {
+            chimeSound = .synthetic
+        } else {
+            chimeSound = storedChimeEnabled ? .synthetic : .none
+        }
+        tickEnabled = tickSound != .none
+        chimeEnabled = chimeSound != .none
         showMenuBarMinutes = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarMinutes) ?? defaults.showMenuBarMinutes
         autoStartBreak = try container.decodeIfPresent(Bool.self, forKey: .autoStartBreak) ?? defaults.autoStartBreak
         autoStartFocus = try container.decodeIfPresent(Bool.self, forKey: .autoStartFocus) ?? defaults.autoStartFocus
