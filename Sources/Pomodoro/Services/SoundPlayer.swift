@@ -43,12 +43,13 @@ struct DispatchSoundPreviewScheduler: SoundPreviewScheduling {
 }
 
 final class SoundPlayer: @unchecked Sendable {
-    /// Length of the focus-completion chime. TimerModel waits for this before
-    /// auto-starting a break so the break does not begin under the chime.
+    /// Length of the synthesized focus-completion chime. The auto-start delay
+    /// is a separate fixed value; a longer recorded chime keeps playing into
+    /// the next interval.
     static let focusChimeDuration: TimeInterval = 0.98
 
-    /// Length of the break-completion chime. TimerModel waits for this before
-    /// auto-starting the next focus.
+    /// Length of the synthesized break-completion chime. It does not decide
+    /// when the next focus starts.
     static let breakChimeDuration: TimeInterval = 0.94
 
     /// Tick voices that can actually play in this build. The Pixabay recording
@@ -131,6 +132,7 @@ final class SoundPlayer: @unchecked Sendable {
     private let previewDelay: TimeInterval
     private let availableTickVoices: [TickSound]
     private let tickDataProvider: @Sendable (TickSound, Bool) -> Data?
+    private let chimeDataProvider: @Sendable (ChimeSound, Bool) -> Data?
     private let stateLock = NSLock()
     private var tickVoices: [TickSound: TickVoices] = [:]
     private var chimePlayers: [ChimeSound: ChimePlayers] = [:]
@@ -147,6 +149,9 @@ final class SoundPlayer: @unchecked Sendable {
         availableTickVoices: [TickSound] = SoundPlayer.availableTickSounds,
         tickData: @escaping @Sendable (TickSound, Bool) -> Data? = {
             SoundPlayer.tickData(for: $0, isB: $1)
+        },
+        chimeData: @escaping @Sendable (ChimeSound, Bool) -> Data? = {
+            SoundPlayer.chimeData(for: $0, isBreak: $1)
         }
     ) {
         let queue = DispatchQueue(
@@ -159,6 +164,7 @@ final class SoundPlayer: @unchecked Sendable {
         self.previewDelay = previewDelay
         self.availableTickVoices = availableTickVoices
         self.tickDataProvider = tickData
+        self.chimeDataProvider = chimeData
     }
 
     // MARK: - Chime
@@ -212,8 +218,8 @@ final class SoundPlayer: @unchecked Sendable {
         if let cached = chimeDataCache[sound] {
             return cached
         }
-        guard let focus = Self.chimeData(for: sound, isBreak: false),
-              let breakTime = Self.chimeData(for: sound, isBreak: true) else {
+        guard let focus = chimeDataProvider(sound, false),
+              let breakTime = chimeDataProvider(sound, true) else {
             return nil
         }
         let data = (focus: focus, breakTime: breakTime)
