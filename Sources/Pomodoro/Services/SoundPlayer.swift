@@ -43,14 +43,52 @@ struct DispatchSoundPreviewScheduler: SoundPreviewScheduling {
 }
 
 final class SoundPlayer: @unchecked Sendable {
-    /// Length of the synthesized focus-completion chime. The auto-start delay
-    /// is a separate fixed value; a longer recorded chime keeps playing into
-    /// the next interval.
+    /// Length of the synthesized focus-completion chime. The auto-start wait
+    /// is `min(chime + buffer, cap)`, so a longer recorded chime is capped
+    /// instead of delaying the next interval for its full length.
     static let focusChimeDuration: TimeInterval = 0.98
 
-    /// Length of the synthesized break-completion chime. It does not decide
-    /// when the next focus starts.
+    /// Length of the synthesized break-completion chime.
     static let breakChimeDuration: TimeInterval = 0.94
+
+    /// Length of the chime that will actually play for a selection and phase.
+    /// A missing recording resolves to the synthesized chime, so its duration
+    /// is the synthesized one.
+    func chimeDuration(for phase: Phase, sound: ChimeSound) -> TimeInterval {
+        let isBreak = phase.isBreak
+        switch resolvedChimeSound(sound) {
+        case .none:
+            return 0
+        case .synthetic, .wood:
+            return isBreak ? Self.breakChimeDuration : Self.focusChimeDuration
+        case .clockAlarm:
+            if let data = chimeDataProvider(.clockAlarm, isBreak),
+               let duration = Self.wavDuration(data) {
+                return duration
+            }
+            return isBreak ? Self.breakChimeDuration : Self.focusChimeDuration
+        }
+    }
+
+    private static func wavDuration(_ data: Data) -> TimeInterval? {
+        guard data.count >= 44,
+              data[0..<4].elementsEqual(Array("RIFF".utf8)),
+              data[8..<12].elementsEqual(Array("WAVE".utf8)) else {
+            return nil
+        }
+        let byteRate = uint32LE(data, at: 28)
+        let dataSize = uint32LE(data, at: 40)
+        guard byteRate > 0 else { return nil }
+        return TimeInterval(dataSize) / TimeInterval(byteRate)
+    }
+
+    private static func uint32LE(_ data: Data, at offset: Int) -> UInt32 {
+        let base = data.startIndex + offset
+        return UInt32(data[base])
+            | UInt32(data[base + 1]) << 8
+            | UInt32(data[base + 2]) << 16
+            | UInt32(data[base + 3]) << 24
+    }
 
     /// Tick voices that can actually play in this build. The Pixabay recording
     /// is only listed when both of its WAV files are inside the app bundle.
@@ -131,6 +169,7 @@ final class SoundPlayer: @unchecked Sendable {
     private let previewScheduler: any SoundPreviewScheduling
     private let previewDelay: TimeInterval
     private let availableTickVoices: [TickSound]
+    private let availableChimeVoices: [ChimeSound]
     private let tickDataProvider: @Sendable (TickSound, Bool) -> Data?
     private let chimeDataProvider: @Sendable (ChimeSound, Bool) -> Data?
     private let stateLock = NSLock()
@@ -147,6 +186,7 @@ final class SoundPlayer: @unchecked Sendable {
         previewScheduler: (any SoundPreviewScheduling)? = nil,
         previewDelay: TimeInterval = 0.5,
         availableTickVoices: [TickSound] = SoundPlayer.availableTickSounds,
+        availableChimeVoices: [ChimeSound] = SoundPlayer.availableChimeSounds,
         tickData: @escaping @Sendable (TickSound, Bool) -> Data? = {
             SoundPlayer.tickData(for: $0, isB: $1)
         },
@@ -163,6 +203,7 @@ final class SoundPlayer: @unchecked Sendable {
         self.previewScheduler = previewScheduler ?? DispatchSoundPreviewScheduler(queue: queue)
         self.previewDelay = previewDelay
         self.availableTickVoices = availableTickVoices
+        self.availableChimeVoices = availableChimeVoices
         self.tickDataProvider = tickData
         self.chimeDataProvider = chimeData
     }
@@ -183,7 +224,7 @@ final class SoundPlayer: @unchecked Sendable {
             self.takePreviewChannel()
             self.stopChimePlayback()
 
-            let resolved = Self.resolvedChimeSound(sound)
+            let resolved = self.resolvedChimeSound(sound)
             guard let data = self.chimeData(for: resolved) else { return }
             if self.chimePlayers[resolved] == nil {
                 self.chimePlayers[resolved] = ChimePlayers()
@@ -536,6 +577,10 @@ final class SoundPlayer: @unchecked Sendable {
 
     private func resolvedTickSound(_ sound: TickSound) -> TickSound {
         availableTickVoices.contains(sound) ? sound : .synthetic
+    }
+
+    private func resolvedChimeSound(_ sound: ChimeSound) -> ChimeSound {
+        availableChimeVoices.contains(sound) ? sound : .synthetic
     }
 
     /// The chime voice that actually plays for a stored selection. A missing
