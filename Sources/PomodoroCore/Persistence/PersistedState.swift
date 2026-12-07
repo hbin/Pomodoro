@@ -102,22 +102,24 @@ public struct PersistedState: Codable, Sendable, Equatable {
             try? container.decodeIfPresent(ChimeSound.self, forKey: .chimeSound)
         ) ?? nil
 
-        // r3 migration: an old file has enabled flags but no voice keys, so
-        // false becomes None and true becomes Synthetic. A present but invalid
-        // value falls back to Synthetic; a valid value wins over the flag.
-        if let decodedTickSound {
+        // r3 migration: an old r2 file can hold a voice with its switch off
+        // (tickSound=wood, tickEnabled=false). Off wins, so that upgrade does
+        // not turn a muted sound back on. When the old flag is on, a valid
+        // voice is kept, a present but invalid value becomes Synthetic, and a
+        // missing voice becomes Synthetic too.
+        if !storedTickEnabled {
+            tickSound = .none
+        } else if let decodedTickSound {
             tickSound = decodedTickSound
-        } else if container.contains(.tickSound) {
+        } else {
             tickSound = .synthetic
-        } else {
-            tickSound = storedTickEnabled ? .synthetic : .none
         }
-        if let decodedChimeSound {
+        if !storedChimeEnabled {
+            chimeSound = .none
+        } else if let decodedChimeSound {
             chimeSound = decodedChimeSound
-        } else if container.contains(.chimeSound) {
-            chimeSound = .synthetic
         } else {
-            chimeSound = storedChimeEnabled ? .synthetic : .none
+            chimeSound = .synthetic
         }
         tickEnabled = tickSound != .none
         chimeEnabled = chimeSound != .none
