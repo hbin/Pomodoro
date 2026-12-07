@@ -77,10 +77,11 @@ private enum TimerModelError: Equatable {
 
 @MainActor
 final class TimerModel: ObservableObject {
-    /// Fixed wait after a completed interval before the next one starts when a
-    /// chime plays. The chime is not cut: the recording may keep ringing into
-    /// the next interval. With no chime the next interval starts immediately.
-    private static let autoStartChimeDelay: TimeInterval = 2.0
+    /// Extra room after the chime for audio-output latency.
+    private static let autoStartChimeBuffer: TimeInterval = 0.15
+    /// Upper bound on the auto-start wait: a long recorded chime is not waited
+    /// for in full, and it keeps ringing into the next interval.
+    private static let autoStartChimeCap: TimeInterval = 2.0
 
     @Published private(set) var snapshot: TimerState
     @Published private(set) var now: Date
@@ -853,31 +854,27 @@ final class TimerModel: ObservableObject {
             }
             if phase == .focus {
                 if autoStartBreak {
-                    if chimeEnabled {
-                        startRecommendedBreak(
-                            after: Self.autoStartChimeDelay
-                        )
-                    } else {
-                        startRecommendedBreak(after: 0)
-                    }
+                    startRecommendedBreak(after: autoStartDelay(after: phase))
                 } else {
                     announce(L10n.format("announcements.focus_complete", recommendedBreakMinutes))
                 }
             } else {
                 if autoStartFocus {
-                    if chimeEnabled {
-                        startAnother(
-                            after: Self.autoStartChimeDelay
-                        )
-                    } else {
-                        startAnother(after: 0)
-                    }
+                    startAnother(after: autoStartDelay(after: phase))
                 } else {
                     announce(L10n.string("announcements.break_complete"))
                 }
             }
         }
         syncTicker()
+    }
+
+    /// Wait before auto-starting the next interval: `min(chime + buffer, cap)`
+    /// when a chime plays, and zero when it is off.
+    private func autoStartDelay(after phase: Phase) -> TimeInterval {
+        guard chimeEnabled else { return 0 }
+        let chime = sounds.chimeDuration(for: phase, sound: chimeSound)
+        return min(chime + Self.autoStartChimeBuffer, Self.autoStartChimeCap)
     }
 
     private func beginFocusSession() {

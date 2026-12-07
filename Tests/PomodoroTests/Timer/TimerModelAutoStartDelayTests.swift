@@ -71,7 +71,7 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
     }
 
     @MainActor
-    func testAutoStartBreakWaitsFixedTwoSecondsWithAChime() throws {
+    func testAutoStartBreakWaitsTheBufferForSynthetic() throws {
         let clock = AutoStartClock()
         let (model, ticker, _) = try makeModel(
             autoStartBreak: true,
@@ -86,14 +86,28 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         let completion = clock.date
         XCTAssertEqual(model.runState, .running)
         XCTAssertEqual(model.phase, .shortBreak)
-        XCTAssertEqual(
-            model.snapshot.endDate,
-            completion.addingTimeInterval(2.0 + 5 * 60)
-        )
+        assertDelay(model, from: completion, is: 1.13 + 5 * 60)
     }
 
     @MainActor
-    func testAutoStartFocusWaitsFixedTwoSecondsWithAChime() throws {
+    func testAutoStartBreakWaitsTheBufferForWood() throws {
+        let clock = AutoStartClock()
+        let (model, ticker, _) = try makeModel(
+            autoStartBreak: true,
+            chimeSound: .wood,
+            clock: clock
+        )
+
+        model.startFocus()
+        clock.advance(25 * 60 + 1)
+        ticker.fire()
+
+        let completion = clock.date
+        assertDelay(model, from: completion, is: 1.13 + 5 * 60)
+    }
+
+    @MainActor
+    func testAutoStartFocusWaitsTheBufferWithAChime() throws {
         let clock = AutoStartClock()
         let (model, ticker, _) = try makeModel(
             autoStartFocus: true,
@@ -108,10 +122,7 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         let completion = clock.date
         XCTAssertEqual(model.runState, .running)
         XCTAssertEqual(model.phase, .focus)
-        XCTAssertEqual(
-            model.snapshot.endDate,
-            completion.addingTimeInterval(2.0 + 25 * 60)
-        )
+        assertDelay(model, from: completion, is: 0.94 + 0.15 + 25 * 60)
     }
 
     @MainActor
@@ -130,18 +141,16 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         let completion = clock.date
         XCTAssertEqual(model.runState, .running)
         XCTAssertEqual(model.phase, .shortBreak)
-        XCTAssertEqual(
-            model.snapshot.endDate,
-            completion.addingTimeInterval(5 * 60)
-        )
+        assertDelay(model, from: completion, is: 5 * 60)
     }
 
     @MainActor
-    func testAutoStartDelayDoesNotDependOnTheSelectedChime() throws {
+    func testClockAlarmIsCappedAtTwoSeconds() throws {
         let clock = AutoStartClock()
         let (model, ticker, _) = try makeModel(
             autoStartBreak: true,
             chimeSound: .clockAlarm,
+            sounds: fullRingSounds(),
             clock: clock
         )
 
@@ -150,16 +159,7 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         ticker.fire()
 
         let completion = clock.date
-        XCTAssertEqual(
-            model.snapshot.endDate,
-            completion.addingTimeInterval(2.0 + 5 * 60)
-        )
-        XCTAssertNotEqual(
-            model.snapshot.endDate,
-            completion.addingTimeInterval(
-                SoundPlayer.focusChimeDuration + 5 * 60
-            )
-        )
+        assertDelay(model, from: completion, is: 2.0 + 5 * 60)
     }
 
     @MainActor
@@ -198,6 +198,66 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
     }
 
     // MARK: - Helpers
+
+    @MainActor
+    private func assertDelay(
+        _ model: TimerModel,
+        from completion: Date,
+        is expected: TimeInterval,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        let endDate = model.snapshot.endDate
+        XCTAssertNotNil(endDate, file: file, line: line)
+        XCTAssertEqual(
+            endDate?.timeIntervalSince(completion) ?? 0,
+            expected,
+            accuracy: 0.001,
+            file: file,
+            line: line
+        )
+    }
+
+    /// A 4.52 s WAV header (no samples): the duration reader only needs the
+    /// declared byte rate and data size, and playback fails harmlessly.
+    private func fullRingSounds() -> SoundPlayer {
+        SoundPlayer(
+            availableChimeVoices: ChimeSound.allCases,
+            chimeData: { sound, _ in
+                sound == .clockAlarm ? Self.wavHeader(duration: 4.52) : nil
+            }
+        )
+    }
+
+    private static func wavHeader(duration: TimeInterval, sampleRate: Int = 44_100) -> Data {
+        let bytesPerSample = 2
+        let dataSize = Int(duration * Double(sampleRate)) * bytesPerSample
+        var data = Data()
+        data.append(contentsOf: Array("RIFF".utf8))
+        appendLE(UInt32(36 + dataSize), to: &data)
+        data.append(contentsOf: Array("WAVE".utf8))
+        data.append(contentsOf: Array("fmt ".utf8))
+        appendLE(UInt32(16), to: &data)
+        appendLE(UInt16(1), to: &data)
+        appendLE(UInt16(1), to: &data)
+        appendLE(UInt32(sampleRate), to: &data)
+        appendLE(UInt32(sampleRate * bytesPerSample), to: &data)
+        appendLE(UInt16(bytesPerSample), to: &data)
+        appendLE(UInt16(16), to: &data)
+        data.append(contentsOf: Array("data".utf8))
+        appendLE(UInt32(dataSize), to: &data)
+        return data
+    }
+
+    private static func appendLE(_ value: UInt16, to data: inout Data) {
+        var value = value.littleEndian
+        withUnsafeBytes(of: &value) { data.append(contentsOf: $0) }
+    }
+
+    private static func appendLE(_ value: UInt32, to data: inout Data) {
+        var value = value.littleEndian
+        withUnsafeBytes(of: &value) { data.append(contentsOf: $0) }
+    }
 
     @MainActor
     private func makeModel(

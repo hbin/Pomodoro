@@ -478,9 +478,10 @@ automated tests.
       points on smaller displays while keeping its rows at full height.
 - [ ] Focus completion plays the rising chime; break completion plays the lower
       descending mirror; the single Completion chime switch mutes both.
-- [ ] With a chime selected, auto-start begins the next interval with a fixed
-      2.0 s delay regardless of the chime's length; the chime keeps playing into
-      the next interval instead of being cut at the switch.
+- [ ] With a chime selected, auto-start waits min(chime length + 0.15 s, 2.0 s):
+      about 1.13 s after a synthesized focus chime, 1.09 s after a synthesized
+      break chime, and 2.0 s for the long recorded alarm. A long chime keeps
+      playing into the next interval instead of being cut at the switch.
 - [ ] With the chime set to None, auto-start has no 2.0 s delay.
 - [ ] Sleep/wake does not cause duplicate completion notifications or sounds.
 
