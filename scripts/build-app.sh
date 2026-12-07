@@ -45,6 +45,12 @@ cp "$BIN_PATH/$APP_NAME" "$APP/Contents/MacOS/$APP_NAME"
 cp "$ROOT/Resources/Info.plist" "$APP/Contents/Info.plist"
 cp "$ROOT/Resources/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
 
+# Optional sound resources ship as one directory so they can be added or
+# removed without touching the default synthesized voices.
+if [[ -d "$ROOT/Resources/Sounds" ]]; then
+    ditto "$ROOT/Resources/Sounds" "$APP/Contents/Resources/Sounds"
+fi
+
 for catalog in "$ROOT"/Resources/Localization/*.xcstrings; do
     xcrun xcstringstool compile "$catalog" \
         --output-directory "$APP/Contents/Resources"

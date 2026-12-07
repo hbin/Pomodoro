@@ -30,10 +30,17 @@ struct PopoverRootView: View {
         showingSettings ? settingsWidth : timerWidth
     }
 
-    static func contentHeight(showingSettings: Bool, settingsContent: CGFloat = 0) -> CGFloat {
+    static func contentHeight(
+        showingSettings: Bool,
+        settingsContent: CGFloat = 0,
+        screenVisibleHeight: CGFloat? = nil
+    ) -> CGFloat {
         guard showingSettings else { return timerHeight }
         let fitted = settingsContent > 0 ? settingsContent + settingsChrome : settingsHeight
-        return min(max(settingsHeight, fitted.rounded(.up)), settingsMaxHeight)
+        let visibleHeight = screenVisibleHeight ?? NSScreen.main?.visibleFrame.height ?? settingsMaxHeight
+        let screenLimit = max(0, visibleHeight - 16)
+        let limit = min(settingsMaxHeight, screenLimit)
+        return min(max(settingsHeight, fitted.rounded(.up)), limit)
     }
 
     /// The mode that owns the ambient light. Idle follows the selector, a

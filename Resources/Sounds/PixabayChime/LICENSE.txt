@@ -1,0 +1,66 @@
+Pixabay Content License notice — Pomodoro chime sound
+=====================================================
+
+Files covered
+-------------
+  chime-focus.wav     0.980 s, 44.1 kHz, mono, 16-bit PCM
+  chime-break.wav     0.940 s, 44.1 kHz, mono, 16-bit PCM
+
+Source
+------
+  Title:      Clock Alarm
+  Author:     Microsammy (Pixabay contributor)
+  Page:       https://pixabay.com/sound-effects/household-clock-alarm-8761/
+  Source file: microsammy-clock-alarm-8761.mp3
+  SHA-256:    fc46f93a385da1e6ff78bdde5ace51e748cc9df430f83867bbcbd3a3b06144e0
+  Format:     5.773 s, 44.1 kHz, stereo, 256 kbps MP3
+  Downloaded: 2026-12-06
+  Rights:     Pixabay Content License
+              https://pixabay.com/service/license-summary/
+
+Modifications
+-------------
+The recording is one continuous alarm ring from about 0.02 s to 4.15 s,
+decaying into silence by 4.55 s; it has no separate beeps to cut. One
+excerpt starting at 0.060 s (the true onset, after the source's own 60 ms
+lead-in) was cut to 0.980 s and 0.940 s, downmixed from stereo to 44.1 kHz
+mono, given a 5 ms fade-in and a 20 ms fade-out, and peak-normalized to
+-9.94 dBFS (focus) and -12.78 dBFS (break) to match the app's existing
+chime levels. No denoising, EQ, compression or pitch change was applied.
+The original MP3 is kept only under
+design/assets/2026-12-06-sound-settings/pixabay-chime/_source/ as evidence
+and is not shipped.
+
+What the Pixabay Content License allows
+---------------------------------------
+  - Free use in commercial and non-commercial projects.
+  - Modification and adaptation.
+  - No attribution is required (credit is given below voluntarily).
+
+What it prohibits
+-----------------
+  - Selling or distributing the audio on a "Standalone" basis. Pixabay
+    defines Standalone as use where no creative effort has been applied and
+    the content remains in substantially the same form as on the website
+    (for example, offering the file, or a merely cropped version, as a
+    downloadable sound or in a sound pack).
+  - Using the content in connection with trademarks, logos or brands in a
+    way that suggests endorsement.
+  - Unlawful, harmful or deceptive use.
+
+How this project uses it
+------------------------
+The two excerpts are embedded as functional interface sounds inside the
+Pomodoro application, alongside the application's own design and code, and
+are not offered as a downloadable audio asset. Under Pixabay's definition
+this is use as part of a larger work, not Standalone distribution. Shipping
+the original MP3, or offering these chimes as a sound pack, would not be
+covered.
+
+This notice records the license and the project's reading of it. It is not
+legal advice; keep the license URL and this notice with any distribution.
+
+Voluntary credit
+----------------
+Clock Alarm by Microsammy, via Pixabay, used under the Pixabay Content
+License.

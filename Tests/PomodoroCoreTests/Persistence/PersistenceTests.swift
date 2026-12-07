@@ -24,7 +24,9 @@ final class PersistenceTests: XCTestCase {
         state.timer.remainingSeconds = 412
         state.timer.completedFocusCount = 3
         state.timer.focusCyclePosition = 2
+        state.tickSound = .synthetic
         state.tickEnabled = true
+        state.chimeSound = .none
         state.chimeEnabled = false
         state.showMenuBarMinutes = false
         state.durations = IntervalDurations(

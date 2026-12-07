@@ -13,6 +13,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
     public var durations: IntervalDurations
     public var chimeEnabled: Bool
     public var tickEnabled: Bool
+    public var tickSound: TickSound
+    public var chimeSound: ChimeSound
     public var showMenuBarMinutes: Bool
     public var autoStartBreak: Bool
     public var autoStartFocus: Bool
@@ -27,6 +29,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
         durations: IntervalDurations = .defaults,
         chimeEnabled: Bool = true,
         tickEnabled: Bool = false,
+        tickSound: TickSound = .none,
+        chimeSound: ChimeSound = .synthetic,
         showMenuBarMinutes: Bool = true,
         autoStartBreak: Bool = false,
         autoStartFocus: Bool = false,
@@ -38,8 +42,19 @@ public struct PersistedState: Codable, Sendable, Equatable {
     ) {
         self.timer = timer
         self.durations = durations
-        self.chimeEnabled = chimeEnabled
-        self.tickEnabled = tickEnabled
+        // r3: the switch state is derived from the selected voice. A caller
+        // that only says "enabled" gets the synthetic voice; a caller that
+        // only says "disabled" gets None.
+        let resolvedChime: ChimeSound = chimeSound == .synthetic
+            ? (chimeEnabled ? .synthetic : .none)
+            : chimeSound
+        let resolvedTick: TickSound = tickSound == .none
+            ? (tickEnabled ? .synthetic : .none)
+            : tickSound
+        self.chimeSound = resolvedChime
+        self.chimeEnabled = resolvedChime != .none
+        self.tickSound = resolvedTick
+        self.tickEnabled = resolvedTick != .none
         self.showMenuBarMinutes = showMenuBarMinutes
         self.autoStartBreak = autoStartBreak
         self.autoStartFocus = autoStartFocus
@@ -55,6 +70,8 @@ public struct PersistedState: Codable, Sendable, Equatable {
         case durations
         case chimeEnabled
         case tickEnabled
+        case tickSound
+        case chimeSound
         case showMenuBarMinutes
         case autoStartBreak
         case autoStartFocus
@@ -70,8 +87,42 @@ public struct PersistedState: Codable, Sendable, Equatable {
         let defaults = PersistedState()
         timer = try container.decodeIfPresent(TimerState.self, forKey: .timer) ?? defaults.timer
         durations = try container.decodeIfPresent(IntervalDurations.self, forKey: .durations) ?? defaults.durations
-        chimeEnabled = try container.decodeIfPresent(Bool.self, forKey: .chimeEnabled) ?? defaults.chimeEnabled
-        tickEnabled = try container.decodeIfPresent(Bool.self, forKey: .tickEnabled) ?? defaults.tickEnabled
+        let storedChimeEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .chimeEnabled
+        ) ?? defaults.chimeEnabled
+        let storedTickEnabled = try container.decodeIfPresent(
+            Bool.self,
+            forKey: .tickEnabled
+        ) ?? defaults.tickEnabled
+        let decodedTickSound: TickSound? = (
+            try? container.decodeIfPresent(TickSound.self, forKey: .tickSound)
+        ) ?? nil
+        let decodedChimeSound: ChimeSound? = (
+            try? container.decodeIfPresent(ChimeSound.self, forKey: .chimeSound)
+        ) ?? nil
+
+        // r3 migration: an old r2 file can hold a voice with its switch off
+        // (tickSound=wood, tickEnabled=false). Off wins, so that upgrade does
+        // not turn a muted sound back on. When the old flag is on, a valid
+        // voice is kept, a present but invalid value becomes Synthetic, and a
+        // missing voice becomes Synthetic too.
+        if !storedTickEnabled {
+            tickSound = .none
+        } else if let decodedTickSound {
+            tickSound = decodedTickSound
+        } else {
+            tickSound = .synthetic
+        }
+        if !storedChimeEnabled {
+            chimeSound = .none
+        } else if let decodedChimeSound {
+            chimeSound = decodedChimeSound
+        } else {
+            chimeSound = .synthetic
+        }
+        tickEnabled = tickSound != .none
+        chimeEnabled = chimeSound != .none
         showMenuBarMinutes = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarMinutes) ?? defaults.showMenuBarMinutes
         autoStartBreak = try container.decodeIfPresent(Bool.self, forKey: .autoStartBreak) ?? defaults.autoStartBreak
         autoStartFocus = try container.decodeIfPresent(Bool.self, forKey: .autoStartFocus) ?? defaults.autoStartFocus
