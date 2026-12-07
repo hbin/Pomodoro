@@ -55,17 +55,17 @@ struct SoundPickerRow<Option: Hashable>: View {
     private var menu: some View {
         Menu {
             ForEach(options, id: \.self) { option in
-                Toggle(
-                    isOn: Binding(
-                        get: { selection == option },
-                        set: { isOn in
-                            if isOn, isOptionEnabled(option) {
-                                onSelect(option)
-                            }
+                Button {
+                    guard isOptionEnabled(option) else { return }
+                    onSelect(option)
+                } label: {
+                    HStack {
+                        Text(label(for: option))
+                        if selection == option {
+                            Spacer(minLength: 12)
+                            Image(systemName: "checkmark")
                         }
-                    )
-                ) {
-                    Text(label(for: option))
+                    }
                 }
                 .disabled(!isOptionEnabled(option))
             }

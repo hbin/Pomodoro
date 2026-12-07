@@ -67,6 +67,23 @@ final class TimerModelSoundSettingsTests: XCTestCase {
     }
 
     @MainActor
+    func testReselectingTheSameVoicePreviewsAgainWithoutChangingState() throws {
+        let store = StateStore(directory: directory)
+        try store.save(PersistedState())
+        let channel = RecordingPreviewChannel()
+        let model = makeModel(store: store, channel: channel)
+
+        model.setChimeSound(.wood)
+        XCTAssertTrue(waitUntil { channel.playCount == 1 })
+        model.setChimeSound(.wood)
+        XCTAssertTrue(waitUntil { channel.playCount == 2 }, "reselect did not preview again")
+
+        let state = store.load().state
+        XCTAssertEqual(state.chimeSound, .wood)
+        XCTAssertTrue(state.chimeEnabled)
+    }
+
+    @MainActor
     func testSelectingNoneDisablesItAndStopsThePreview() throws {
         let store = StateStore(directory: directory)
         try store.save(PersistedState(tickSound: .wood, chimeSound: .wood))
