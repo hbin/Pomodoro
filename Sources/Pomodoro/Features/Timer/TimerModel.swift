@@ -77,9 +77,10 @@ private enum TimerModelError: Equatable {
 
 @MainActor
 final class TimerModel: ObservableObject {
-    /// Extra room after the chime for audio-output latency before the break
-    /// countdown starts.
-    private static let autoStartChimeBuffer: TimeInterval = 0.15
+    /// Fixed wait after a completed interval before the next one starts when a
+    /// chime plays. The chime is not cut: the recording may keep ringing into
+    /// the next interval. With no chime the next interval starts immediately.
+    private static let autoStartChimeDelay: TimeInterval = 2.0
 
     @Published private(set) var snapshot: TimerState
     @Published private(set) var now: Date
@@ -854,7 +855,7 @@ final class TimerModel: ObservableObject {
                 if autoStartBreak {
                     if chimeEnabled {
                         startRecommendedBreak(
-                            after: SoundPlayer.focusChimeDuration + Self.autoStartChimeBuffer
+                            after: Self.autoStartChimeDelay
                         )
                     } else {
                         startRecommendedBreak(after: 0)
@@ -866,7 +867,7 @@ final class TimerModel: ObservableObject {
                 if autoStartFocus {
                     if chimeEnabled {
                         startAnother(
-                            after: SoundPlayer.breakChimeDuration + Self.autoStartChimeBuffer
+                            after: Self.autoStartChimeDelay
                         )
                     } else {
                         startAnother(after: 0)
