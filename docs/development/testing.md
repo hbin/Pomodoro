@@ -11,47 +11,58 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.0
-- Build: 26
+- Version: 0.5.1
+- Build: 27
 - Channel: stable
-- Tester: Joel Embiid (quality PASS at `2d7e4b9`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
-- Date: 2026-12-06
+- Tester: Joel Embiid (quality PASS at `da558ff`, `ebc2ebd`, `146df64` and
+  `10843ec`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
+- Date: 2026-12-07
 - macOS version: 27.2.1 (26B131)
-- Scope: everything since `v0.4.4`: the Current Task row and its persisted focus
-  session ledger (editable task, X cancel, clear and click-away, Shift-Tab
-  focus), the D8 lower deck, the timer readout moved first to the plaque center
-  and then to the Option B optical position (−5.5 pt from Option A, digits about
-  5 pt below the dial center, applied once at the shared plaque geometry in
-  `DialView.swift`), Cmd+A and the standard editing chords in the task editor,
-  the notification reconciler, and ticker lifetime scoped to running intervals.
-  The card stays 340×510 with the D8 geometry and the Current Task row at
-  119–135.
+- Scope: everything since `v0.5.0` (7 commits): tick and completion-chime voice
+  pickers with `None` (tick: Synthetic / Wood / Clock recording; chime:
+  Synthetic / Wood / Clock alarm; defaults unchanged, the choice persisted and
+  auditioned on selection), the auto-start wait `min(chime + 0.15 s, 2.0 s)`
+  with an immediate switch when the chime is `None`, the first tick of an
+  auto-started focus, and the 3.500 s Clock alarm whose 280 ms fade can read
+  into the next phase after the 2.0 s switch. The card stays 340×510 and the
+  popover layout is unchanged.
+  - PR #31 `da558ff` (sound pickers, Embiid PASS and Jaylen visual PASS) merged
+    as `8bee850`.
+  - PR #32 `ebc2ebd` (full ring and `min` timing, Embiid PASS) merged as
+    `5b8134e`.
+  - PR #33 `146df64` (first tick, Embiid PASS) merged as `102508d`.
+  - PR #34 `10843ec` (3.5 s Clock alarm, Embiid PASS) merged as `9e35020`.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: `swift test` passed 143/143 (74 `PomodoroTests` + 69
-  `PomodoroCoreTests`). `./scripts/build-app.sh debug` passed catalog
-  installation, signing, and entitlement checks. `UNIVERSAL=1 CONFIG=release
-  ./scripts/package-dmg.sh` produced a universal build (`x86_64 arm64`);
-  `codesign --verify --deep --strict` passed (ad-hoc), and the ZIP/DMG
-  checksums, `unzip -t`, `hdiutil verify`, and mounted contents all passed.
-- UI gate: Jaylen Brown recorded VISUAL PASS at `2d7e4b9`; Embiid recorded
-  quality PASS at `2d7e4b9`, run fresh at that HEAD. PR #27 merged at `ddefa55`.
-- Post-merge CI: run `47606627004` on `main` `ddefa55` — `test`,
-  `localization`, and `app-bundle` all SUCCESS.
-- Signing exception: the owner approved an ad-hoc stable release on 2026-12-06
-  ("破例，允许 ad-hoc 正式版") because this machine has none of
-  `MACOS_CERTIFICATE`, `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`,
-  `APPLE_TEAM_ID` and `APPLE_APP_PASSWORD`; the policy is recorded in
-  `release-runbook.md`. This build is not Developer ID signed, not notarized and
-  not stapled, and its notes and summary say `Signing: ad-hoc` only. A partial
-  secret set still fails preflight and publish.
-- Carried item (a), popover focus order, observed as the popover's accessibility
-  navigation order (`AXChildrenInNavigationOrder`), **not** as a Tab-key walk:
-  the non-activating popover is not the key window while the app is in the
-  background, so Tab presses do not move focus, and this record does not claim a
-  Tab-verified order. The reading was taken with the display unlocked, from the
-  popover window of a copy of this build with an isolated bundle id and user
-  home:
+- Automated gate: at `9e35020`, `swift test` passed 188/188 (110
+  `PomodoroTests` + 78 `PomodoroCoreTests`). `./scripts/build-app.sh debug`
+  passed catalog installation, signing, and entitlement checks. `UNIVERSAL=1
+  CONFIG=release ./scripts/package-dmg.sh` produced a universal build
+  (`x86_64 arm64`); `codesign --verify --deep --strict` passed (ad-hoc) with
+  `Signature=adhoc`, and the ZIP/DMG checksums, `unzip -t`, `hdiutil verify`,
+  and mounted contents all passed. The packaged bundle contains
+  `Resources/Sounds/PixabayChime/chime-focus.wav` and `chime-break.wav` at
+  3.500 s, 44.1 kHz mono, and the tick recordings `PixabayClock/tick-a.wav`
+  and `tick-b.wav` at 0.080 s.
+- Post-merge CI: run `47755079943` on `main` `9e35020` — `test`,
+  `localization`, and `app-bundle` all SUCCESS. The CI run for the release PR
+  is recorded in the release handoff after merge.
+- Signing exception: the owner approved an ad-hoc stable release on 2026-12-07
+  (chat "可以发 0.5.1", recorded on Orca item 39) under the 2026-12-06 policy
+  in `release-runbook.md`. `gh secret list` on 2026-12-07 showed only
+  `SPARKLE_PRIVATE_KEY`, so all five of `MACOS_CERTIFICATE`,
+  `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and
+  `APPLE_APP_PASSWORD` are absent. This build is not Developer ID signed, not
+  notarized and not stapled, and its notes and summary say `Signing: ad-hoc`
+  only. A partial secret set still fails preflight and publish.
+- Carried item (a), popover focus order, unchanged from the 0.5.0 record and
+  observed as the popover's accessibility navigation order
+  (`AXChildrenInNavigationOrder`), **not** as a Tab-key walk: the
+  non-activating popover is not the key window while the app is in the
+  background, so Tab presses do not move focus, and this record does not claim
+  a Tab-verified order. The reading was taken with the display unlocked, from
+  the popover window of a copy of this build with an isolated bundle id and
+  user home:
   - idle: POMODORO → Settings → "Ready to focus" → task row → Focus timer →
     Next mode → 25-minute focus → Short break · 5 min → Long break · 15 min →
     FOCUS → Start → footer hint. Focusable controls in that order: Settings,
@@ -62,19 +73,31 @@ automated tests.
   - paused: POMODORO → Settings → "Paused" → Current task → Focus timer →
     "Paused · MM:SS remaining" → Start → footer hint. Focusable: Settings,
     Start.
-- Carried item (b), 2× display rendering: NOT MEASURED, and this stays a
-  limitation even though 0.5.0 is a stable release. The host has a single 1×
-  display (1920×1080, "UI Looks like 1920×1080"), so there is no 2× capture and
-  no 2× verification of the Option B number centre.
+- Carried item (b), 2× display rendering: NOT MEASURED. The host has a single
+  1× display (1920×1080, "UI Looks like 1920×1080"), so there is no 2× capture
+  and no 2× verification of the Option B number centre.
 - Carried item (c), pre-existing and out of scope: CJK/ja number centre reads
-  245.5–247.5 because of the caption's 7 px line height, identical at base and at
-  Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1, below
-  the 4.5:1 small-text guideline. Neither is fixed here.
+  245.5–247.5 because of the caption's 7 px line height, identical at base and
+  at Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1,
+  below the 4.5:1 small-text guideline. Neither is fixed here.
+- Carried item (d), PR #32 finding, non-blocking: nothing automated ties the
+  `LICENSE.txt` duration text to the WAV headers; Embiid checked it by hand at
+  `ebc2ebd`, and the packaged files are 3.500 s here.
+- Carried item (e), PR #34 limitation, non-blocking: Embiid's gate did not
+  capture audio for the Clock alarm's last ~1.5 s reading into the next phase,
+  and no test encodes the claimed 3.65 s uncapped negative case. The ring
+  lengths come from the file headers (3.500 s) and the 2.0 s cap; the owner
+  auditioned the 3.5 s ring on 2026-12-07 before approving this release.
+- Carried item (f), PR #31 finding, non-blocking: the 1280×800 clamp is
+  unit-tested (`775 -> 759`), not exercised on a physical 1280×800 display.
 - Screenshots: `docs/assets/readme/light-theme.png` and
   `docs/assets/readme/black-theme.png` were re-captured from the debug build of
-  this candidate with `--open-popover --force-light` / `--force-dark`; both are
-  340×510, show the D8 layout, the Current Task row and the Option B readout, and
-  differ from the beta.7 files.
+  this candidate with `--open-popover --force-light` / `--force-dark`, both
+  340×510. Pixel comparison against the 0.5.0 files gives PSNR 50.9 dB (light)
+  and 39.6 dB (dark), with a mean absolute channel difference of 0.04 / 0.11
+  and differences above 8/255 confined to about 0.1% of channels on antialiased
+  edges; layout and content are identical to 0.5.0, so no new visual PASS is
+  needed for these images.
 - Exceptions: the full historical manual matrix was not repeated for unchanged
   surfaces; localization has no external native-speaker certification; the
   ad-hoc signing exception above.
