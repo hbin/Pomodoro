@@ -8,27 +8,36 @@ VERSION="${VERSION:-}"
 ZIP_PATH="${ZIP_PATH:-}"
 NOTES_PATH="${NOTES_PATH:-}"
 KEY_FILE="${SPARKLE_PRIVATE_KEY_FILE:-}"
+ACCOUNT="${SPARKLE_ACCOUNT:-}"
 OUTPUT_PATH="${OUTPUT_PATH:-}"
-CHANNEL="${CHANNEL:-}"
+# The channel is deliberately NOT read from the environment: the release
+# workflow exports CHANNEL for the build, and an inherited value leaked
+# <sparkle:channel>stable</sparkle:channel> into stable appcasts, which Sparkle
+# filters out for clients that accept only the default channel.
+CHANNEL=""
 DOWNLOAD_PREFIX="${DOWNLOAD_PREFIX:-}"
 
 usage() {
     cat <<'EOF'
-Usage: scripts/make-appcast.sh --version VERSION --key-file PRIVATE_KEY [options]
+Usage: scripts/make-appcast.sh --version VERSION (--key-file PRIVATE_KEY | --account NAME) [options]
 
 Options:
   --version VERSION     Release version, for example 0.1.4 or 0.2.0-beta.1.
   --zip PATH            Update archive (default: dist/Pomodoro-VERSION.zip).
   --notes PATH          Release notes Markdown file (default: dist/Pomodoro-VERSION.md).
-  --key-file PATH       Sparkle EdDSA private key file. Required.
+  --key-file PATH       Sparkle EdDSA private key file, or
+  --account NAME        the keychain account holding the private key.
   --output PATH         Appcast output path (default: dist/appcast.xml).
-  --channel NAME        Sparkle channel for new items, for example beta.
+  --channel NAME        Sparkle channel for new items, for example beta. Only
+                        this flag sets a channel; the environment is ignored so
+                        a stable release stays in the default channel.
   --download-prefix URL Base URL for update downloads
                         (default: .../releases/download/vVERSION/).
   -h, --help            Show this help.
 
 Environment equivalents: VERSION, ZIP_PATH, NOTES_PATH,
-SPARKLE_PRIVATE_KEY_FILE, OUTPUT_PATH, CHANNEL, and DOWNLOAD_PREFIX.
+SPARKLE_PRIVATE_KEY_FILE, SPARKLE_ACCOUNT, OUTPUT_PATH, and DOWNLOAD_PREFIX.
+CHANNEL has no environment equivalent.
 EOF
 }
 
@@ -48,6 +57,10 @@ while (( $# )); do
             ;;
         --key-file)
             KEY_FILE="${2:-}"
+            shift 2
+            ;;
+        --account)
+            ACCOUNT="${2:-}"
             shift 2
             ;;
         --output)
@@ -91,13 +104,18 @@ if [[ "$DOWNLOAD_PREFIX" != */ ]]; then
     DOWNLOAD_PREFIX="$DOWNLOAD_PREFIX/"
 fi
 
-if [[ -z "$KEY_FILE" ]]; then
-    echo "A Sparkle private key file is required (--key-file or SPARKLE_PRIVATE_KEY_FILE)." >&2
+if [[ -z "$KEY_FILE" && -z "$ACCOUNT" ]]; then
+    echo "A Sparkle private key is required (--key-file, --account, SPARKLE_PRIVATE_KEY_FILE or SPARKLE_ACCOUNT)." >&2
     exit 1
 fi
-if [[ ! -s "$KEY_FILE" ]]; then
+if [[ -n "$KEY_FILE" && ! -s "$KEY_FILE" ]]; then
     echo "Sparkle private key file is missing or empty: $KEY_FILE" >&2
     exit 1
+fi
+if [[ -n "$KEY_FILE" ]]; then
+    KEY_ARGS=(--ed-key-file "$KEY_FILE")
+else
+    KEY_ARGS=(--account "$ACCOUNT")
 fi
 if [[ ! -f "$ZIP_PATH" ]]; then
     echo "Update archive not found: $ZIP_PATH" >&2
@@ -118,7 +136,7 @@ cp "$ZIP_PATH" "$STAGED_ZIP"
 cp "$NOTES_PATH" "$STAGED_NOTES"
 
 GENERATE_ARGS=(
-    --ed-key-file "$KEY_FILE"
+    "${KEY_ARGS[@]}"
     --download-url-prefix "$DOWNLOAD_PREFIX"
     --embed-release-notes
     --maximum-deltas 0
@@ -167,13 +185,13 @@ fi
 
 "$SPARKLE_TOOLS/sign_update" \
     --verify \
-    --ed-key-file "$KEY_FILE" \
+    "${KEY_ARGS[@]}" \
     "$STAGED_ZIP" \
     "$ENCLOSURE_SIGNATURE"
 
 "$SPARKLE_TOOLS/sign_update" \
     --verify \
-    --ed-key-file "$KEY_FILE" \
+    "${KEY_ARGS[@]}" \
     "$STAGED_APPCAST"
 
 mkdir -p "$(dirname "$OUTPUT_PATH")"

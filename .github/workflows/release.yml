@@ -311,6 +311,22 @@ jobs:
               --output dist/appcast.xml
           fi
 
+      - name: Check the appcast channel
+        run: |
+          set -euo pipefail
+
+          # A stable appcast must stay in Sparkle's default channel: clients that
+          # accept no extra channels (beta updates off) skip items carrying any
+          # <sparkle:channel>, which silently hides the update. v0.5.1 shipped
+          # with `stable` in that element and had to be re-signed.
+          if [[ "$CHANNEL" == "beta" ]]; then
+            grep -qF "<sparkle:channel>beta</sparkle:channel>" dist/appcast.xml \
+              || { echo "::error::Beta appcast is missing the beta channel marker."; exit 1; }
+          elif grep -qF "<sparkle:channel>" dist/appcast.xml; then
+            echo "::error::Stable appcasts must not carry a Sparkle channel; found $(grep -o '<sparkle:channel>[^<]*</sparkle:channel>' dist/appcast.xml | head -n 1)."
+            exit 1
+          fi
+
       - name: Refresh checksums and write build metadata
         run: |
           set -euo pipefail
