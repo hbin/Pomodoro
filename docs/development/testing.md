@@ -483,6 +483,9 @@ automated tests.
       break chime, and 2.0 s for the long recorded alarm. A long chime keeps
       playing into the next interval instead of being cut at the switch.
 - [ ] With the chime set to None, auto-start has no 2.0 s delay.
+- [ ] An auto-started focus plays its first tick on the 25:00 -> 24:59
+      transition, with no extra tick at 25:00; manual start and pause/resume do
+      the same.
 - [ ] Sleep/wake does not cause duplicate completion notifications or sounds.
 
 ### Updates

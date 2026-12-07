@@ -172,6 +172,9 @@ final class SoundPlayer: @unchecked Sendable {
     private let availableChimeVoices: [ChimeSound]
     private let tickDataProvider: @Sendable (TickSound, Bool) -> Data?
     private let chimeDataProvider: @Sendable (ChimeSound, Bool) -> Data?
+    /// Reports each tick that the timer decided to play. Tests use it to
+    /// observe tick timing without audio hardware; production leaves it nil.
+    private let onTickPlayed: (@Sendable () -> Void)?
     private let stateLock = NSLock()
     private var tickVoices: [TickSound: TickVoices] = [:]
     private var chimePlayers: [ChimeSound: ChimePlayers] = [:]
@@ -192,7 +195,8 @@ final class SoundPlayer: @unchecked Sendable {
         },
         chimeData: @escaping @Sendable (ChimeSound, Bool) -> Data? = {
             SoundPlayer.chimeData(for: $0, isBreak: $1)
-        }
+        },
+        onTickPlayed: (@Sendable () -> Void)? = nil
     ) {
         let queue = DispatchQueue(
             label: "com.hb.pomodoro.sound",
@@ -206,6 +210,7 @@ final class SoundPlayer: @unchecked Sendable {
         self.availableChimeVoices = availableChimeVoices
         self.tickDataProvider = tickData
         self.chimeDataProvider = chimeData
+        self.onTickPlayed = onTickPlayed
     }
 
     // MARK: - Chime
@@ -272,6 +277,7 @@ final class SoundPlayer: @unchecked Sendable {
 
     func playTick(sound: TickSound) {
         guard sound != .none else { return }
+        onTickPlayed?()
         stateLock.lock()
         guard !isTickPending else {
             stateLock.unlock()

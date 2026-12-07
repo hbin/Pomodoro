@@ -455,8 +455,7 @@ final class TimerModel: ObservableObject {
         beginFocusSession()
         snapshot = engine.state
         now = dateProvider()
-        lastTickSecond = nil
-        lastTickDate = nil
+        seedTickClock()
         syncTicker()
         save()
         updateMenuBar(force: true)
@@ -532,8 +531,7 @@ final class TimerModel: ObservableObject {
         }
         snapshot = engine.state
         now = dateProvider()
-        lastTickSecond = nil
-        lastTickDate = nil
+        seedTickClock()
         syncTicker()
         save()
         updateMenuBar(force: true)
@@ -616,6 +614,7 @@ final class TimerModel: ObservableObject {
         now = dateProvider()
         lastTickSecond = nil
         lastTickDate = nil
+        seedTickClock()
         notificationReconciler.cancel()
         if chimeEnabled {
             sounds.playChime(for: endedPhase, sound: chimeSound)
@@ -957,6 +956,20 @@ final class TimerModel: ObservableObject {
         pendingFocusRecords = focusSessionStore.flush(filtered)
     }
 
+    /// Seeds the tick clock for a focus that has just started. The display is
+    /// clamped to the interval length, so during an auto-start chime delay this
+    /// is the full second (e.g. 25:00); the first tick then plays on the first
+    /// real decrement instead of being lost while the clock is seeded.
+    private func seedTickClock() {
+        guard tickEnabled,
+              engine.state.runState == .running,
+              engine.state.phase == .focus else {
+            return
+        }
+        lastTickSecond = engine.displaySeconds(at: now)
+        lastTickDate = now
+    }
+
     private func updateTickSound() {
         guard tickEnabled,
               engine.state.runState == .running,
@@ -970,7 +983,10 @@ final class TimerModel: ObservableObject {
                now.timeIntervalSince(lastTickDate) < 1.6 {
                 sounds.playTick(sound: tickSound)
             }
-            if second > previous {
+            if second >= previous {
+                // Keep the gap guard fresh while the display is held (for
+                // example during the auto-start chime delay), so the first
+                // real decrement still counts as one second.
                 lastTickSecond = second
                 self.lastTickDate = now
                 return
