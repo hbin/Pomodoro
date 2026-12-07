@@ -3,10 +3,8 @@ Pixabay Content License notice — Pomodoro chime sound
 
 Files covered
 -------------
-  chime-focus.wav       4.520 s, 44.1 kHz, mono, 16-bit PCM
-  chime-break.wav       4.520 s, 44.1 kHz, mono, 16-bit PCM
-  full-ring-preview.wav 4.520 s, same bytes as chime-focus.wav
-  overlap-2s-demo.wav   4.720 s, chime-focus plus a synthetic 880 Hz cue at 2.0 s
+  chime-focus.wav     3.500 s, 44.1 kHz, mono, 16-bit PCM
+  chime-break.wav     3.500 s, 44.1 kHz, mono, 16-bit PCM
 
 Source
 ------
@@ -23,20 +21,17 @@ Source
 Modifications
 -------------
 The recording is one continuous alarm ring, not a sequence of separate
-beeps. The complete ring is taken from 0.060 s (the true onset, after the
-source's own lead-in transient) to 4.580 s. The end point is where the
-mono 5 ms RMS envelope last rises above -40 dB relative to the source
-peak; the remaining 1.193 s to the end of the 5.773 s file is the
-near-silent tail and is excluded. The result is 4.520 s long, downmixed
-from stereo to 44.1 kHz mono, given a 5 ms fade-in and a 40 ms fade-out,
-and peak-normalized to -9.94 dBFS (focus) and -12.78 dBFS (break) to
-match the app's existing chime levels. No denoising, EQ, compression or
-pitch change was applied. The two preview files are derived from the
-focus file; overlap-2s-demo.wav adds a synthetic 880 Hz cue at 2.0 s to
-demonstrate the phase switch while the alarm keeps ringing.
-The original MP3 is kept only under
-design/assets/2026-12-06-sound-settings/pixabay-chime/_source/ as evidence
-and is not shipped.
+beeps. The excerpt keeps the source onset at 0.060 s and is cut to
+3.500 s (source 0.060–3.560 s) with a 280 ms raised-cosine fade-out
+starting at source 3.280 s (playback 3.220 s), so the last frame is
+silent. It is downmixed from stereo to 44.1 kHz mono, given a 5 ms
+fade-in, and peak-normalized to -9.94 dBFS (focus) and -12.78 dBFS
+(break) to match the app's existing chime levels. No denoising, EQ,
+compression or pitch change was applied. The original MP3 is kept only
+under design/assets/2026-12-06-sound-settings/pixabay-chime/_source/ as
+evidence and is not shipped. The 4.520 s full ring and the 1.600 / 2.000
+/ 3.000 s candidates stay in the design assets for rollback and
+comparison; they are not part of this build.
 
 What the Pixabay Content License allows
 ---------------------------------------

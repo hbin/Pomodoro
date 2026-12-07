@@ -197,6 +197,20 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         XCTAssertEqual(model.runState, .running)
     }
 
+    func testClockAlarmDurationIsReadFromTheBundledStyleFile() {
+        let sounds = fullRingSounds()
+        XCTAssertEqual(
+            sounds.chimeDuration(for: .focus, sound: .clockAlarm),
+            3.5,
+            accuracy: 0.001
+        )
+        XCTAssertEqual(
+            sounds.chimeDuration(for: .shortBreak, sound: .clockAlarm),
+            3.5,
+            accuracy: 0.001
+        )
+    }
+
     // MARK: - Helpers
 
     @MainActor
@@ -218,13 +232,13 @@ final class TimerModelAutoStartDelayTests: XCTestCase {
         )
     }
 
-    /// A 4.52 s WAV header (no samples): the duration reader only needs the
+    /// A 3.5 s WAV header (no samples): the duration reader only needs the
     /// declared byte rate and data size, and playback fails harmlessly.
     private func fullRingSounds() -> SoundPlayer {
         SoundPlayer(
             availableChimeVoices: ChimeSound.allCases,
             chimeData: { sound, _ in
-                sound == .clockAlarm ? Self.wavHeader(duration: 4.52) : nil
+                sound == .clockAlarm ? Self.wavHeader(duration: 3.5) : nil
             }
         )
     }
