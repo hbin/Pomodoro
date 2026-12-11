@@ -432,6 +432,9 @@ automated tests.
       order (row → editor → cancel) are checked; VoiceOver reports `Cancel
       editing` for X. Light placeholder contrast uses the accepted V1
       `mutedInk` value without changing the shared token.
+- [ ] A focus ledger that cannot be read keeps queued session records in
+      `state.json` and retries them on the next save; a session already in the
+      ledger is never appended twice.
 
 ### Localization
 

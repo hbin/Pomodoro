@@ -64,6 +64,7 @@ private final class FocusSessionTestNotifications: NotificationScheduling {
 private final class FocusSessionRecordingStore: FocusSessionStoring {
     var records: [FocusSessionRecord] = []
     var shouldFailAppends = false
+    var shouldFailLoads = false
     private(set) var appendAttempts = 0
 
     func append(_ record: FocusSessionRecord) throws {
@@ -78,12 +79,16 @@ private final class FocusSessionRecordingStore: FocusSessionStoring {
     }
 
     func load() throws -> [FocusSessionRecord] {
-        records
+        if shouldFailLoads {
+            throw FocusSessionTestError.loadFailed
+        }
+        return records
     }
 }
 
 private enum FocusSessionTestError: Error {
     case appendFailed
+    case loadFailed
 }
 
 final class TimerModelFocusSessionTests: XCTestCase {
@@ -479,6 +484,52 @@ final class TimerModelFocusSessionTests: XCTestCase {
         XCTAssertEqual(focusStore.records, [queued])
         XCTAssertEqual(try loadState().pendingFocusRecords, [])
         XCTAssertEqual(model.runState, .completed)
+    }
+
+    @MainActor
+    func testFailedLedgerReadLeavesQueuedRecordForTheNextSave() throws {
+        let clock = FocusSessionTestClock()
+        let store = StateStore(directory: directory)
+        let focusStore = FocusSessionRecordingStore()
+        focusStore.shouldFailAppends = true
+        let ticker = FocusSessionTestTicker()
+        try store.save(
+            PersistedState(
+                durations: IntervalDurations(
+                    focusMinutes: 1,
+                    shortBreakMinutes: 1,
+                    longBreakMinutes: 1
+                ),
+                chimeEnabled: false
+            )
+        )
+        let model = TimerModel(
+            store: store,
+            focusSessionStore: focusStore,
+            notifications: FocusSessionTestNotifications(),
+            ticker: ticker,
+            now: { clock.date }
+        )
+
+        model.startFocus()
+        clock.advance(61)
+        ticker.fire()
+
+        let queued = try XCTUnwrap(loadState().pendingFocusRecords.first)
+        focusStore.shouldFailAppends = false
+        focusStore.shouldFailLoads = true
+        let attemptsBeforeFailedRead = focusStore.appendAttempts
+        model.saveNow()
+
+        XCTAssertEqual(focusStore.records, [])
+        XCTAssertEqual(focusStore.appendAttempts, attemptsBeforeFailedRead)
+        XCTAssertEqual(try loadState().pendingFocusRecords, [queued])
+
+        focusStore.shouldFailLoads = false
+        model.saveNow()
+
+        XCTAssertEqual(focusStore.records, [queued])
+        XCTAssertEqual(try loadState().pendingFocusRecords, [])
     }
 
     @MainActor
