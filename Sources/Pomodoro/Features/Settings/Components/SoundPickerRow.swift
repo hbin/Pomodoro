@@ -8,17 +8,22 @@ struct SoundPickerRow<Option: Hashable>: View {
     let title: String
     let detail: String
     let selection: Option
-    let selectedName: String
     let options: [Option]
     let name: (Option) -> String
     let isOptionEnabled: (Option) -> Bool
-    /// Full menu-item label for a disabled option, for example
-    /// "Clock recording — Unavailable in this build".
-    let disabledLabel: (Option) -> String?
-    /// A muted line below the row, shown when the stored selection cannot
-    /// play in this build.
-    let note: String?
+    /// Localized notice for a voice this build cannot play. Used as the
+    /// menu-item suffix and, when the stored selection is one of them, as the
+    /// muted line below the row.
+    let unavailableLabel: String
     let onSelect: (Option) -> Void
+
+    private var selectedName: String {
+        name(selection)
+    }
+
+    private var note: String? {
+        isOptionEnabled(selection) ? nil : unavailableLabel
+    }
 
     @Environment(\.colorScheme) private var scheme
 
@@ -95,9 +100,7 @@ struct SoundPickerRow<Option: Hashable>: View {
     }
 
     private func label(for option: Option) -> String {
-        if !isOptionEnabled(option), let text = disabledLabel(option) {
-            return text
-        }
-        return name(option)
+        let text = name(option)
+        return isOptionEnabled(option) ? text : text + " — " + unavailableLabel
     }
 }

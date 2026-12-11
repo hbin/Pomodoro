@@ -371,7 +371,7 @@ final class TimerModel: ObservableObject {
     }
 
     var displaySeconds: Int {
-        Int(ceil(remainingSeconds))
+        engine.displaySeconds(at: now)
     }
 
     var timeText: String {
