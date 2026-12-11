@@ -293,7 +293,7 @@ final class TimerModel: ObservableObject {
     private func prepareForSleep() {
         lastTickSecond = nil
         lastTickDate = nil
-        sounds.prepareForSleep()
+        sounds.resetPlayback()
     }
 
     func recoverAfterWake() {
@@ -302,7 +302,7 @@ final class TimerModel: ObservableObject {
             return
         }
         lastWakeRecovery = date
-        sounds.resumeAfterWake()
+        sounds.resetPlayback()
         lastTickSecond = nil
         lastTickDate = nil
         tick()

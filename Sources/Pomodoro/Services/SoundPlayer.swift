@@ -362,17 +362,7 @@ final class SoundPlayer: @unchecked Sendable {
 
     // MARK: - Sleep and wake
 
-    func prepareForSleep() {
-        stateLock.lock()
-        generation &+= 1
-        stateLock.unlock()
-
-        queue.async { [weak self] in
-            self?.stopPlayers()
-        }
-    }
-
-    func resumeAfterWake() {
+    func resetPlayback() {
         stateLock.lock()
         generation &+= 1
         stateLock.unlock()
