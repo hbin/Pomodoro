@@ -144,39 +144,6 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "지금은 여기까지" } }
       }
     },
-    "completion.action.start_another" : {
-      "comment" : "Button that starts another focus interval. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Start another focus" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始下一次专注" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "開始下一次專注" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "もう一度集中する" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Bắt đầu tập trung tiếp" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "다시 집중 시작" } }
-      }
-    },
-    "completion.action.take_break" : {
-      "comment" : "Primary button that starts the recommended break. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Take a %lld-minute break" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "休息 %lld 分钟" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "休息 %lld 分鐘" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld分間の休憩を取る" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Nghỉ %lld phút" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%lld분 휴식하기" } }
-      }
-    },
-    "completion.a11y.complete" : {
-      "comment" : "Accessibility value for the completed dial. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Complete" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "完成" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hoàn tất" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료" } }
-      }
-    },
     "completion.body.break_ready" : {
       "comment" : "Completion body shown on the focus-ready screen after a break finishes. Native review pending.",
       "localizations" : {
@@ -197,28 +164,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中完了。休憩しますか？" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã xong tập trung. Nghỉ một chút nhé?" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 완료. 잠시 쉴까요?" } }
-      }
-    },
-    "completion.title.break" : {
-      "comment" : "Completion title after a break. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Break complete" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "休息完成" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "休息完成" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩完了" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã nghỉ xong" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "휴식 완료" } }
-      }
-    },
-    "completion.title.focus" : {
-      "comment" : "Completion title after focus. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus complete" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "专注完成" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "專注完成" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中完了" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã xong phiên tập trung" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 완료" } }
       }
     },
     "errors.recovery.backed_up" : {
@@ -1107,17 +1052,6 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "시작" } }
       }
     },
-    "timer.a11y.break_dial" : {
-      "comment" : "Accessibility label for the break dial. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Break timer" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "休息计时器" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "休息計時器" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "休憩タイマー" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đồng hồ nghỉ" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "휴식 타이머" } }
-      }
-    },
     "timer.a11y.long_break_dial" : {
       "comment" : "Accessibility label for the long-break dial. Native review pending.",
       "localizations" : {
@@ -1294,39 +1228,6 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "준비" } }
       }
     },
-    "timer.end.confirm" : {
-      "comment" : "Inline confirmation shown before ending focus. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "End this focus?" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "结束本次专注？" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "結束本次專注？" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "この集中を終了しますか？" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Kết thúc phiên tập trung này?" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 집중을 종료할까요?" } }
-      }
-    },
-    "timer.end.end" : {
-      "comment" : "Confirmation button that ends focus. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "End" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "结束" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "結束" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "終了" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Kết thúc" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "종료" } }
-      }
-    },
-    "timer.end.keep_going" : {
-      "comment" : "Confirmation button that keeps focus running. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Keep going" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续专注" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "繼續專注" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "続ける" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tiếp tục" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "계속" } }
-      }
-    },
     "timer.status.ends_at" : {
       "comment" : "Status line showing when the current interval ends; %@ is a system-formatted time. Native review pending.",
       "localizations" : {
@@ -1457,17 +1358,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中できる時間のリズムを楽しみましょう。" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tận hưởng nhịp tập trung." } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중의 리듬을 즐겨 보세요." } }
-      }
-    },
-    "timer.title.break" : {
-      "comment" : "Popover title during a break. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Step away" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "休息一下" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "休息一下" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "ひと休み" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Nghỉ một chút" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "잠시 쉬기" } }
       }
     },
     "timer.title.idle" : {

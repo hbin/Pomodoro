@@ -888,10 +888,7 @@ final class TimerModel: ObservableObject {
             focusCyclePosition: engine.state.focusCyclePosition
         )
 
-        let isPending = pendingFocusRecords.contains { $0.sessionId == record.sessionId }
-        let isPersisted = ((try? focusSessionStore.load()) ?? [])
-            .contains { $0.sessionId == record.sessionId }
-        if !isPending, !isPersisted {
+        if !pendingFocusRecords.contains(where: { $0.sessionId == record.sessionId }) {
             pendingFocusRecords.append(record)
         }
         flushPendingFocusRecords()
