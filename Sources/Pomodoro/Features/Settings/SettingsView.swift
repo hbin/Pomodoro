@@ -228,42 +228,28 @@ struct SettingsView: View {
 
     private var chimeSoundPickerRow: some View {
         let available = SoundPlayer.availableChimeSounds
-        let storedIsUnavailable = !available.contains(model.chimeSound)
         return SoundPickerRow(
             title: L10n.string("settings.sound.chime.title"),
             detail: L10n.string("settings.sound.chime.detail"),
             selection: model.chimeSound,
-            selectedName: model.chimeSound.displayName,
             options: ChimeSound.allCases,
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
-            disabledLabel: {
-                $0.displayName + " — " + L10n.string("settings.sound.chime_sound.unavailable")
-            },
-            note: storedIsUnavailable
-                ? L10n.string("settings.sound.chime_sound.unavailable")
-                : nil,
+            unavailableLabel: L10n.string("settings.sound.chime_sound.unavailable"),
             onSelect: { model.setChimeSound($0) }
         )
     }
 
     private var tickSoundPickerRow: some View {
         let available = SoundPlayer.availableTickSounds
-        let storedIsUnavailable = !available.contains(model.tickSound)
         return SoundPickerRow(
             title: L10n.string("settings.sound.tick.title"),
             detail: L10n.string("settings.sound.tick.detail"),
             selection: model.tickSound,
-            selectedName: model.tickSound.displayName,
             options: TickSound.allCases,
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
-            disabledLabel: {
-                $0.displayName + " — " + L10n.string("settings.sound.tick_sound.unavailable")
-            },
-            note: storedIsUnavailable
-                ? L10n.string("settings.sound.tick_sound.unavailable")
-                : nil,
+            unavailableLabel: L10n.string("settings.sound.tick_sound.unavailable"),
             onSelect: { model.setTickSound($0) }
         )
     }
