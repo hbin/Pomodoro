@@ -174,26 +174,15 @@ final class SoundPlayer: @unchecked Sendable {
 
             let resolved = self.resolvedChimeSound(sound)
             guard let data = self.chimeData(for: resolved) else { return }
-            if self.chimePlayers[resolved] == nil {
-                self.chimePlayers[resolved] = ChimePlayers()
-            }
-            let player: AVAudioPlayer?
-            if isBreak {
-                if self.chimePlayers[resolved]?.breakTime == nil {
-                    self.chimePlayers[resolved]?.breakTime = try? AVAudioPlayer(data: data.breakTime)
-                }
-                player = self.chimePlayers[resolved]?.breakTime
-            } else {
-                if self.chimePlayers[resolved]?.focus == nil {
-                    self.chimePlayers[resolved]?.focus = try? AVAudioPlayer(data: data.focus)
-                }
-                player = self.chimePlayers[resolved]?.focus
-            }
-
-            guard let player else {
+            guard let player = self.chimePlayer(
+                for: resolved,
+                isBreak: isBreak,
+                data: data
+            ) else {
                 self.chimePlayers[resolved] = nil
                 return
             }
+
             player.currentTime = 0
             player.volume = Self.chimeVolume(for: resolved)
             player.prepareToPlay()
@@ -201,6 +190,27 @@ final class SoundPlayer: @unchecked Sendable {
                 self.chimePlayers[resolved] = nil
             }
         }
+    }
+
+    /// Lazily creates and returns the focus or break player for one chime.
+    private func chimePlayer(
+        for sound: ChimeSound,
+        isBreak: Bool,
+        data: (focus: Data, breakTime: Data)
+    ) -> AVAudioPlayer? {
+        if chimePlayers[sound] == nil {
+            chimePlayers[sound] = ChimePlayers()
+        }
+        if isBreak {
+            if chimePlayers[sound]?.breakTime == nil {
+                chimePlayers[sound]?.breakTime = try? AVAudioPlayer(data: data.breakTime)
+            }
+            return chimePlayers[sound]?.breakTime
+        }
+        if chimePlayers[sound]?.focus == nil {
+            chimePlayers[sound]?.focus = try? AVAudioPlayer(data: data.focus)
+        }
+        return chimePlayers[sound]?.focus
     }
 
     private func chimeData(for sound: ChimeSound) -> (focus: Data, breakTime: Data)? {

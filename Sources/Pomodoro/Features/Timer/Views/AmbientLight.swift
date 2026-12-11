@@ -59,6 +59,12 @@ enum IdleMode: Int, CaseIterable, Identifiable {
         }
     }
 
+    /// The Start action's accessibility hint for this mode.
+    var startHint: String {
+        let key = isBreak ? "timer.a11y.start_break_hint" : "timer.a11y.start_hint"
+        return L10n.string(String.LocalizationValue(key))
+    }
+
     func glowColor(in palette: Palette) -> Color {
         switch self {
         case .focus: palette.tomato

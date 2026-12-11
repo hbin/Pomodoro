@@ -287,18 +287,10 @@ struct SettingsView: View {
 
     private var languageRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 1.5) {
-                Text(L10n.string("settings.language.title"))
-                    .font(Typo.sans(12, weight: "Medium"))
-                    .foregroundStyle(palette.ink.opacity(0.88))
-                    .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
-                Text(model.languagePreference.detail)
-                    .font(Typo.sans(9.7))
-                    .foregroundStyle(palette.mutedInk)
-                    .frame(minHeight: Typo.lineHeight(9.7), alignment: .leading)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            SettingsRowHeading(
+                title: L10n.string("settings.language.title"),
+                detail: model.languagePreference.detail
+            )
             Spacer(minLength: 8)
             languageMenu
         }
@@ -346,23 +338,11 @@ struct SettingsView: View {
             }
             .foregroundStyle(palette.ink.opacity(0.84))
         }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .padding(.horizontal, 9)
-        .frame(height: 28)
-        .background {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(palette.plaque.opacity(0.28))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .strokeBorder(palette.brass.opacity(0.42), lineWidth: 1)
-                }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .help(model.languagePreference.detail)
-        .accessibilityLabel(L10n.string("settings.language.title"))
-        .accessibilityValue(model.languagePreference.title)
-        .accessibilityHint(model.languagePreference.detail)
+        .settingsMenuChrome(
+            label: L10n.string("settings.language.title"),
+            value: model.languagePreference.title,
+            help: model.languagePreference.detail
+        )
     }
 
     private var notificationColor: Color {
@@ -385,33 +365,18 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(height: 1)
                 .padding(.top, 12)
-            sectionLabel(text)
+            Text(text)
+                .font(Typo.label(8.7))
+                .tracking(Typo.tracking(1.9))
+                .foregroundStyle(palette.mutedInk)
+                .frame(minHeight: Typo.lineHeight(8.7), alignment: .leading)
                 .padding(.top, 6)
         }
     }
 
-    private func sectionLabel(_ text: String) -> some View {
-        Text(text)
-            .font(Typo.label(8.7))
-            .tracking(Typo.tracking(1.9))
-            .foregroundStyle(palette.mutedInk)
-            .frame(minHeight: Typo.lineHeight(8.7), alignment: .leading)
-    }
-
     private func settingRow(title: String, detail: String, isOn: Binding<Bool>) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            VStack(alignment: .leading, spacing: 1.5) {
-                Text(title)
-                    .font(Typo.sans(12, weight: "Medium"))
-                    .foregroundStyle(palette.ink.opacity(0.88))
-                    .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
-                Text(detail)
-                    .font(Typo.sans(9.7))
-                    .foregroundStyle(palette.mutedInk)
-                    .frame(minHeight: Typo.lineHeight(9.7), alignment: .leading)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            SettingsRowHeading(title: title, detail: detail)
             Spacer(minLength: 8)
             Toggle("", isOn: isOn)
                 .labelsHidden()

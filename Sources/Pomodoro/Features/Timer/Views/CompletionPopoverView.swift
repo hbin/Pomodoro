@@ -22,22 +22,14 @@ struct CompletionPopoverView: View {
     }
 
     private var actionHint: String {
-        offer.phase == .focus
-            ? L10n.string("timer.a11y.start_hint")
-            : L10n.string("timer.a11y.start_break_hint")
+        offerMode.startHint
     }
 
     var body: some View {
         VStack(spacing: 0) {
             PopoverHeader(accent: accent, onSettings: model.openSettings)
 
-            Text(offerMode.title)
-                .font(Typo.serif(34))
-                .foregroundStyle(palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.68)
-                .frame(height: Typo.lineHeight(34), alignment: .center)
-                .padding(.top, 18)
+            CardTitle(text: offerMode.title)
 
             ReadOnlyTaskLine(taskTitle: model.currentTask?.title, ink: palette.ink)
                 .frame(maxWidth: .infinity)
