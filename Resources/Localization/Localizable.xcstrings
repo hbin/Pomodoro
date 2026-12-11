@@ -1283,28 +1283,6 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "짧은 휴식" } }
       }
     },
-    "timer.caption.complete" : {
-      "comment" : "Dial caption and completion headline when an interval is complete. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "COMPLETE" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "完成" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "完成" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "完了" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "HOÀN TẤT" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "완료" } }
-      }
-    },
-    "timer.caption.paused" : {
-      "comment" : "Dial caption while paused. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "PAUSED" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "暂停" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "暫停" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一時停止" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "TẠM DỪNG" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지" } }
-      }
-    },
     "timer.caption.ready" : {
       "comment" : "Dial caption while idle. Native review pending.",
       "localizations" : {
@@ -1314,17 +1292,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "準備" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "SẴN SÀNG" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "준비" } }
-      }
-    },
-    "timer.caption.remaining" : {
-      "comment" : "Dial caption while running. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "REMAINING" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剩余" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "剩餘" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "残り" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "CÒN LẠI" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "남음" } }
       }
     },
     "timer.end.confirm" : {

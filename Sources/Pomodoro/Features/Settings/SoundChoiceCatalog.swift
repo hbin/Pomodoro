@@ -14,12 +14,7 @@ extension TickSound {
     }
 
     var displayName: String {
-        switch self {
-        case .none: L10n.string("settings.sound.tick_sound.none")
-        case .synthetic: L10n.string("settings.sound.tick_sound.synthetic")
-        case .wood: L10n.string("settings.sound.tick_sound.wood")
-        case .pixabayClock: L10n.string("settings.sound.tick_sound.pixabay")
-        }
+        L10n.string(String.LocalizationValue(localizationKey))
     }
 }
 
@@ -34,11 +29,6 @@ extension ChimeSound {
     }
 
     var displayName: String {
-        switch self {
-        case .none: L10n.string("settings.sound.chime_sound.none")
-        case .synthetic: L10n.string("settings.sound.chime_sound.synthetic")
-        case .wood: L10n.string("settings.sound.chime_sound.wood")
-        case .clockAlarm: L10n.string("settings.sound.chime_sound.clock_alarm")
-        }
+        L10n.string(String.LocalizationValue(localizationKey))
     }
 }

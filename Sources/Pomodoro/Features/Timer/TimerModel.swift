@@ -223,7 +223,10 @@ final class TimerModel: ObservableObject {
         if let restoredCompletion {
             self.restoredCompletion = nil
             needsInitialSave = true
-            finalizeRestoredCompletion(restoredCompletion)
+            finalizeNaturalFocusIfNeeded(
+                event: restoredCompletion.event,
+                scheduledEnd: restoredCompletion.scheduledEnd
+            )
         }
         startObservingPowerEvents()
         tick()
@@ -337,7 +340,6 @@ final class TimerModel: ObservableObject {
     var isBreak: Bool { snapshot.phase.isBreak }
     var recommendedBreakMinutes: Int { engine.recommendedBreak.minutes }
     var recommendedBreakPhase: Phase { engine.recommendedBreak.phase }
-    var completedFocusCount: Int { snapshot.completedFocusCount }
     var activeLanguage: AppLanguage { languagePreference.effectiveLanguage }
     var errorMessage: String? { error?.message }
     var currentTaskRowMode: CurrentTaskRowMode {
@@ -383,15 +385,6 @@ final class TimerModel: ObservableObject {
     var endsAtText: String? {
         guard let endDate = snapshot.endDate else { return nil }
         return endDate.formatted(date: .omitted, time: .shortened)
-    }
-
-    var readoutCaption: String {
-        return switch snapshot.runState {
-        case .idle: L10n.string("timer.caption.ready")
-        case .running: L10n.string("timer.caption.remaining")
-        case .paused: L10n.string("timer.caption.paused")
-        case .completed: L10n.string("timer.caption.complete")
-        }
     }
 
     var notificationStatusText: String {
@@ -453,18 +446,7 @@ final class TimerModel: ObservableObject {
         commitTaskEditIfNeeded()
         guard let endDate = engine.startFocus() else { return }
         beginFocusSession()
-        snapshot = engine.state
-        now = dateProvider()
-        seedTickClock()
-        syncTicker()
-        save()
-        updateMenuBar(force: true)
-        announce(L10n.string("announcements.focus_started"))
-        scheduleNotification(
-            endDate: endDate,
-            phase: .focus,
-            requestingAuthorization: true
-        )
+        publishStartedInterval(endingAt: endDate, isFocus: true)
     }
 
     /// Starts the break offered by the completion screen.
@@ -482,35 +464,13 @@ final class TimerModel: ObservableObject {
         if sweepsOnPresentation {
             completionStartSweepPending = true
         }
-        snapshot = engine.state
-        now = dateProvider()
-        lastTickSecond = nil
-        syncTicker()
-        save()
-        updateMenuBar(force: true)
-        announce(L10n.string("announcements.break_started"))
-        scheduleNotification(
-            endDate: endDate,
-            phase: snapshot.phase,
-            requestingAuthorization: true
-        )
+        publishStartedInterval(endingAt: endDate, isFocus: false)
     }
 
     func startBreak(_ phase: Phase) {
         commitTaskEditIfNeeded()
         guard let endDate = engine.startBreak(phase) else { return }
-        snapshot = engine.state
-        now = dateProvider()
-        lastTickSecond = nil
-        syncTicker()
-        save()
-        updateMenuBar(force: true)
-        announce(L10n.string("announcements.break_started"))
-        scheduleNotification(
-            endDate: endDate,
-            phase: snapshot.phase,
-            requestingAuthorization: true
-        )
+        publishStartedInterval(endingAt: endDate, isFocus: false)
     }
 
     /// Starts the focus offered by the completion screen.
@@ -529,16 +489,24 @@ final class TimerModel: ObservableObject {
         if sweepsOnPresentation {
             completionStartSweepPending = true
         }
+        publishStartedInterval(endingAt: endDate, isFocus: true)
+    }
+
+    private func publishStartedInterval(endingAt endDate: Date, isFocus: Bool) {
         snapshot = engine.state
         now = dateProvider()
-        seedTickClock()
+        if isFocus {
+            seedTickClock()
+        } else {
+            lastTickSecond = nil
+        }
         syncTicker()
         save()
         updateMenuBar(force: true)
-        announce(L10n.string("announcements.focus_started"))
-        scheduleNotification(
-            endDate: endDate,
-            phase: .focus,
+        announce(L10n.string(isFocus ? "announcements.focus_started" : "announcements.break_started"))
+        notificationReconciler.schedule(
+            at: endDate,
+            phase: isFocus ? .focus : snapshot.phase,
             requestingAuthorization: true
         )
     }
@@ -573,8 +541,8 @@ final class TimerModel: ObservableObject {
             save()
             updateMenuBar(force: true)
             announce(L10n.string("announcements.focus_resumed"))
-            scheduleNotification(
-                endDate: endDate,
+            notificationReconciler.schedule(
+                at: endDate,
                 phase: snapshot.phase,
                 requestingAuthorization: true
             )
@@ -629,8 +597,8 @@ final class TimerModel: ObservableObject {
                         : "announcements.focus_started"
                 )
             )
-            scheduleNotification(
-                endDate: endDate,
+            notificationReconciler.schedule(
+                at: endDate,
                 phase: transition.nextPhase,
                 requestingAuthorization: true
             )
@@ -827,16 +795,7 @@ final class TimerModel: ObservableObject {
     // MARK: - Private
 
     private func handle(event: TimerEvent, scheduledEnd: Date?) {
-        if event == .completed(.focus) {
-            let plannedSeconds = activeFocusSession?.plannedSeconds
-                ?? Int(engine.state.totalSeconds)
-            finalizeFocusSession(
-                completion: "natural",
-                endedAt: scheduledEnd ?? dateProvider(),
-                focusedSeconds: plannedSeconds,
-                fallbackPlannedSeconds: plannedSeconds
-            )
-        }
+        finalizeNaturalFocusIfNeeded(event: event, scheduledEnd: scheduledEnd)
         snapshot = engine.state
         now = dateProvider()
         lastTickSecond = nil
@@ -886,15 +845,13 @@ final class TimerModel: ObservableObject {
         )
     }
 
-    private func finalizeRestoredCompletion(
-        _ completion: (event: TimerEvent, scheduledEnd: Date?)
-    ) {
-        guard completion.event == .completed(.focus) else { return }
+    private func finalizeNaturalFocusIfNeeded(event: TimerEvent, scheduledEnd: Date?) {
+        guard event == .completed(.focus) else { return }
         let plannedSeconds = activeFocusSession?.plannedSeconds
             ?? Int(engine.state.totalSeconds)
         finalizeFocusSession(
             completion: "natural",
-            endedAt: completion.scheduledEnd ?? dateProvider(),
+            endedAt: scheduledEnd ?? dateProvider(),
             focusedSeconds: plannedSeconds,
             fallbackPlannedSeconds: plannedSeconds
         )
@@ -1004,18 +961,6 @@ final class TimerModel: ObservableObject {
             lastMenuBarDescriptor = descriptor
             onMenuBarChange?(descriptor)
         }
-    }
-
-    private func scheduleNotification(
-        endDate: Date,
-        phase: Phase,
-        requestingAuthorization: Bool
-    ) {
-        notificationReconciler.schedule(
-            at: endDate,
-            phase: phase,
-            requestingAuthorization: requestingAuthorization
-        )
     }
 
     private func scheduleNotificationForCurrentInterval() {
