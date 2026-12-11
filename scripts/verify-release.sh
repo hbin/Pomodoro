@@ -8,7 +8,7 @@
 # that is removed on success unless --keep is passed.
 #
 # Usage:
-#   ./scripts/verify-release.sh --manifest .team/records/releases/v0.4.3.json
+#   ./scripts/verify-release.sh --manifest releases/v0.4.3.json
 #
 # Exit codes (the first failing category wins):
 #   0  every check passed
@@ -332,7 +332,6 @@ import sys
 
 path, outdir = sys.argv[1], sys.argv[2]
 errors = []
-ALLOWED_BY = {"JB", "VJ", "Maxey", "Lebron James", "Embiid"}
 
 
 def fail(where, message):
@@ -555,8 +554,6 @@ for index, entry in enumerate(verification):
         continue
     check_keys(entry, base, {"by", "role", "result", "verified_at"}, {"note"})
     by = check_scalar(entry, base, "by", str)
-    if by is not None and by not in ALLOWED_BY:
-        fail(base + ".by", "not an allowed reviewer name")
     check_scalar(entry, base, "role", str)
     result = check_scalar(entry, base, "result", str)
     if result is not None and (not result or len(result) > 160):

@@ -31,7 +31,7 @@
 
 ### Task 1: Core target layout
 
-**Owner:** JB
+**Owner:** Core
 
 **Files:**
 - Move: `Sources/PomodoroCore/IntervalDurations.swift` to `Sources/PomodoroCore/Timer/IntervalDurations.swift`
@@ -75,7 +75,7 @@ git commit -m "refactor(core): organize by timer and persistence"
 
 ### Task 2: UI and design-system layout
 
-**Owner:** VJ
+**Owner:** UI
 
 **Files:**
 - Move: `Sources/Pomodoro/Model/TimerModel.swift` to `Sources/Pomodoro/Features/Timer/TimerModel.swift`
@@ -135,7 +135,7 @@ git commit -m "refactor(ui): group timer settings and design system"
 
 ### Task 3: App, services, localization, and path references
 
-**Owner:** Maxey
+**Owner:** App/CI
 
 **Files:**
 - Move: `Sources/Pomodoro/PomodoroMain.swift` to `Sources/Pomodoro/App/PomodoroMain.swift`
@@ -205,7 +205,7 @@ git commit -m "refactor(app): separate lifecycle services and localization"
 
 ### Task 4: Integration review and Phase 1 gate
 
-**Owner:** Lebron
+**Owner:** Tech Lead
 
 **Files:**
 - Review: all Phase 1 changes.
@@ -214,8 +214,8 @@ git commit -m "refactor(app): separate lifecycle services and localization"
 - [ ] **Step 1: Merge owner branches sequentially into `codex/standard-project-layout`**
 
 Run: `git merge --ff-only codex/layout-core`
-Then: require VJ to rebase `codex/layout-ui` onto the updated `codex/standard-project-layout`, and merge it with `git merge --ff-only codex/layout-ui`.
-Then: require Maxey to rebase `codex/layout-app` onto the updated `codex/standard-project-layout`, and merge it with `git merge --ff-only codex/layout-app`.
+Then: require the UI owner to rebase `codex/layout-ui` onto the updated `codex/standard-project-layout`, and merge it with `git merge --ff-only codex/layout-ui`.
+Then: require the App/CI owner to rebase `codex/layout-app` onto the updated `codex/standard-project-layout`, and merge it with `git merge --ff-only codex/layout-app`.
 
 Expected: all Phase 1 commits form a linear history. If an owner branch cannot fast-forward, return it to the owner for rebase; do not create a merge commit.
 

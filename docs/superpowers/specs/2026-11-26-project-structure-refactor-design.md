@@ -1,7 +1,7 @@
 # Pomodoro Project Structure Refactor Design
 
 Status: proposed for product-owner approval
-Owner: Lebron James
+Owner: Tech Lead
 Date: 2026-11-26
 Branch: `codex/standard-project-layout`
 Parent commit: `bb5421d` (`codex/docs-reorg`)
@@ -195,16 +195,16 @@ single app-layer bridge, but lives with the Timer feature it primarily serves.
 
 ## Ownership and Work Split
 
-- JB: `PomodoroCore` value-type splits, test mirrors, `TimerModel` relocation.
-- VJ: Timer/Settings/Updates feature views, `DesignSystem`, visual regression
+- Core: `PomodoroCore` value-type splits, test mirrors, `TimerModel` relocation.
+- UI: Timer/Settings/Updates feature views, `DesignSystem`, visual regression
   inspection.
-- Maxey: `App`, `Services`, `Localization`, contributor docs, build/CI path
+- App/CI: `App`, `Services`, `Localization`, contributor docs, build/CI path
   audit, packaging verification.
-- Lebron: interface decisions, review, `swift test`, debug app build, Light /
+- Tech Lead: interface decisions, review, `swift test`, debug app build, Light /
   Black and six-language UI verification, final merge decision.
 
 No two owners edit the same file within one phase. `Resources/` remains owned by
-Maxey for path-audit purposes but is not moved.
+the App/CI lane for path-audit purposes but is not moved.
 
 ## Constraints
 
