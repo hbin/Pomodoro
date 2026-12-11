@@ -2,28 +2,8 @@ import AppKit
 import SwiftUI
 
 enum Typo {
-    private enum InterfaceLanguage {
-        case english
-        case simplifiedChinese
-        case traditionalChinese
-        case japanese
-        case vietnamese
-        case korean
-    }
-
-    private static var interfaceLanguage: InterfaceLanguage {
-        switch L10n.activeLanguage {
-        case .english: .english
-        case .simplifiedChinese: .simplifiedChinese
-        case .traditionalChinese: .traditionalChinese
-        case .japanese: .japanese
-        case .vietnamese: .vietnamese
-        case .korean: .korean
-        }
-    }
-
     private static var isCJK: Bool {
-        switch interfaceLanguage {
+        switch L10n.activeLanguage {
         case .simplifiedChinese, .traditionalChinese, .japanese, .korean: true
         case .english, .vietnamese: false
         }
@@ -43,7 +23,7 @@ enum Typo {
     }
 
     static func serif(_ size: CGFloat) -> Font {
-        let name = switch interfaceLanguage {
+        let name = switch L10n.activeLanguage {
         case .english: "IowanOldStyle-Roman"
         case .simplifiedChinese: "STSongti-SC-Regular"
         case .traditionalChinese: "STSongti-TC-Regular"
@@ -80,15 +60,8 @@ enum Typo {
     }
 
     private static func sansStyle(weight: String) -> (name: String, fallback: Font.Weight) {
-        switch interfaceLanguage {
-        case .english:
-            switch weight {
-            case "Medium": ("AvenirNext-Medium", .medium)
-            case "DemiBold": ("AvenirNext-DemiBold", .semibold)
-            case "Bold": ("AvenirNext-Bold", .bold)
-            default: ("AvenirNext-Regular", .regular)
-            }
-        case .vietnamese:
+        switch L10n.activeLanguage {
+        case .english, .vietnamese:
             switch weight {
             case "Medium": ("AvenirNext-Medium", .medium)
             case "DemiBold": ("AvenirNext-DemiBold", .semibold)

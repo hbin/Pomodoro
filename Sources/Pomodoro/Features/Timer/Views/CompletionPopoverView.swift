@@ -39,19 +39,10 @@ struct CompletionPopoverView: View {
                 .frame(height: Typo.lineHeight(34), alignment: .center)
                 .padding(.top, 18)
 
-            CurrentTaskLine(
-                mode: .readOnly,
-                taskTitle: model.currentTask?.title,
-                isEditing: false,
-                draft: "",
-                accent: accent,
-                onBeginEdit: {},
-                onDraftChange: { _ in },
-                onCommit: {},
-                onCommitImplicit: {},
-                onCancel: {}
-            )
-            .padding(.top, 6)
+            ReadOnlyTaskLine(taskTitle: model.currentTask?.title, ink: palette.ink)
+                .frame(maxWidth: .infinity)
+                .frame(height: CurrentTaskLine.slotHeight)
+                .padding(.top, 6)
 
             DialView(
                 timeText: offer.timeText,

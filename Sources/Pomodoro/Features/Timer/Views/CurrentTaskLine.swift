@@ -50,6 +50,8 @@ enum TaskFieldCaretPlacement {
 }
 
 struct CurrentTaskLine: View {
+    static let slotHeight: CGFloat = 16
+
     let mode: CurrentTaskRowMode
     let taskTitle: String?
     let isEditing: Bool
@@ -87,13 +89,13 @@ struct CurrentTaskLine: View {
             case .hidden:
                 hiddenRow
             case .readOnly:
-                readOnlyRow
+                ReadOnlyTaskLine(taskTitle: taskTitle, ink: palette.ink)
             case .editable:
                 editableRow
             }
         }
         .frame(maxWidth: .infinity)
-        .frame(height: 16)
+        .frame(height: Self.slotHeight)
         .background {
             pointerRegionReader
         }
@@ -108,28 +110,6 @@ struct CurrentTaskLine: View {
         Color.clear
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
-    }
-
-    @ViewBuilder
-    private var readOnlyRow: some View {
-        if let taskTitle, !taskTitle.isEmpty {
-            Text(taskTitle)
-                .font(Typo.sans(12.5))
-                .foregroundStyle(palette.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
-                .help(taskTitle)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(
-                    Text(L10n.format("timer.task.a11y.current", taskTitle))
-                )
-                .accessibilityValue(Text(taskTitle))
-        } else {
-            Color.clear
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-        }
     }
 
     @ViewBuilder
@@ -489,6 +469,32 @@ struct CurrentTaskLine: View {
     private enum CaretPlacement {
         case start
         case end
+    }
+}
+
+struct ReadOnlyTaskLine: View {
+    let taskTitle: String?
+    let ink: Color
+
+    var body: some View {
+        if let taskTitle, !taskTitle.isEmpty {
+            Text(taskTitle)
+                .font(Typo.sans(12.5))
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity)
+                .help(taskTitle)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(
+                    Text(L10n.format("timer.task.a11y.current", taskTitle))
+                )
+                .accessibilityValue(Text(taskTitle))
+        } else {
+            Color.clear
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+        }
     }
 }
 
