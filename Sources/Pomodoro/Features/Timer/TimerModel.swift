@@ -897,9 +897,15 @@ final class TimerModel: ObservableObject {
 
     private func flushPendingFocusRecords() {
         guard !pendingFocusRecords.isEmpty else { return }
-        let persistedSessionIds = Set(
-            ((try? focusSessionStore.load()) ?? []).map(\.sessionId)
-        )
+        let persistedSessionIds: Set<UUID>
+        do {
+            persistedSessionIds = Set(try focusSessionStore.load().map(\.sessionId))
+        } catch {
+            // Without the ledger there is no way to tell whether a queued
+            // session is already recorded, so keep the queue for the next save
+            // instead of risking a duplicate line.
+            return
+        }
         let filtered = pendingFocusRecords.filter {
             !persistedSessionIds.contains($0.sessionId)
         }
