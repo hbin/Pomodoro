@@ -578,21 +578,29 @@ final class SoundPlayer: @unchecked Sendable {
     /// The tick voice that actually plays for a stored selection. A missing
     /// recording falls back to the synthesized tick instead of going silent.
     static func resolvedTickSound(_ sound: TickSound) -> TickSound {
-        availableTickSounds.contains(sound) ? sound : .synthetic
-    }
-
-    private func resolvedTickSound(_ sound: TickSound) -> TickSound {
-        availableTickVoices.contains(sound) ? sound : .synthetic
-    }
-
-    private func resolvedChimeSound(_ sound: ChimeSound) -> ChimeSound {
-        availableChimeVoices.contains(sound) ? sound : .synthetic
+        resolve(sound, available: availableTickSounds, fallback: .synthetic)
     }
 
     /// The chime voice that actually plays for a stored selection. A missing
     /// alarm falls back to the synthesized chime instead of going silent.
     static func resolvedChimeSound(_ sound: ChimeSound) -> ChimeSound {
-        isChimeSoundPlayable(sound) ? sound : .synthetic
+        resolve(sound, available: availableChimeSounds, fallback: .synthetic)
+    }
+
+    private func resolvedTickSound(_ sound: TickSound) -> TickSound {
+        Self.resolve(sound, available: availableTickVoices, fallback: .synthetic)
+    }
+
+    private func resolvedChimeSound(_ sound: ChimeSound) -> ChimeSound {
+        Self.resolve(sound, available: availableChimeVoices, fallback: .synthetic)
+    }
+
+    private static func resolve<Sound: Equatable>(
+        _ sound: Sound,
+        available: [Sound],
+        fallback: Sound
+    ) -> Sound {
+        available.contains(sound) ? sound : fallback
     }
 
     private static func pixabayClockURL(for name: String) -> URL? {

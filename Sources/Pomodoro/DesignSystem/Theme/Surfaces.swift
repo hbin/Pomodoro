@@ -45,64 +45,6 @@ private struct SplitMix64 {
     }
 }
 
-struct InstrumentFace: View {
-    var accent: Color
-    var cornerRadius: CGFloat
-    @Environment(\.colorScheme) private var scheme
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-
-    var body: some View {
-        let palette = Palette.forScheme(scheme)
-        ZStack {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [palette.boneTop, palette.bone, palette.paper.opacity(0.94)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-
-            if !reduceTransparency {
-                RadialGradient(
-                    colors: [accent.opacity(0.075), .clear],
-                    center: UnitPoint(x: 0.18, y: 0.08),
-                    startRadius: 4,
-                    endRadius: 340
-                )
-            }
-
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [.white.opacity(scheme == .dark ? 0.018 : 0.30), .clear],
-                        startPoint: .top,
-                        endPoint: .init(x: 0.5, y: 0.42)
-                    )
-                )
-
-            PaperGrain()
-                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                .strokeBorder(
-                    LinearGradient(
-                        colors: [palette.lightBrass, palette.brass, palette.brass.opacity(0.75)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    ),
-                    lineWidth: 1.15
-                )
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius - 5, style: .continuous)
-                .strokeBorder(palette.lightBrass.opacity(0.32), lineWidth: 0.7)
-                .padding(5.5)
-        }
-    }
-}
-
 struct PopoverBackground: View {
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
