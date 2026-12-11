@@ -27,14 +27,6 @@ protocol NotificationScheduling: AnyObject {
     func cancel()
 }
 
-extension NotificationScheduling {
-    /// Schedules without a freshness check. Callers that can be invalidated by
-    /// a newer request must use the `ifCurrent` variant.
-    func schedule(at date: Date, phase: Phase) async {
-        _ = await schedule(at: date, phase: phase, ifCurrent: { true })
-    }
-}
-
 @MainActor
 final class NotificationService: NSObject, UNUserNotificationCenterDelegate, NotificationScheduling {
     private let center = UNUserNotificationCenter.current()
@@ -56,10 +48,6 @@ final class NotificationService: NSObject, UNUserNotificationCenterDelegate, Not
     func authorizationStatus() async -> UNAuthorizationStatus {
         let settings = await center.notificationSettings()
         return settings.authorizationStatus
-    }
-
-    func schedule(at date: Date, phase: Phase) async {
-        _ = await schedule(at: date, phase: phase, ifCurrent: { true })
     }
 
     @discardableResult

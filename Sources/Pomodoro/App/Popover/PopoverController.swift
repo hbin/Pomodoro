@@ -6,9 +6,7 @@ import SwiftUI
 @MainActor
 final class PopoverController: NSObject {
     private let model: TimerModel
-    private let updates: UpdateController
     private let taskPointerRegions = TaskPointerRegions()
-    private let host: NSHostingController<PopoverRootView>
     private let panel: TimerPanel
     private let reopenDelay: TimeInterval = 0.25
     private static let menuBarAnchorWidth: CGFloat = 32
@@ -23,12 +21,9 @@ final class PopoverController: NSObject {
     private var localMouseMonitor: Any?
     private var localMouseUpMonitor: Any?
     private var isCancelPressBegan = false
-    var onWillShow: (() -> Void)?
-    var onDidClose: (() -> Void)?
 
     init(model: TimerModel, updates: UpdateController) {
         self.model = model
-        self.updates = updates
         let host = NSHostingController(
             rootView: PopoverRootView(
                 model: model,
@@ -36,7 +31,6 @@ final class PopoverController: NSObject {
                 taskPointerRegions: taskPointerRegions
             )
         )
-        self.host = host
         let initialWidth = PopoverRootView.contentWidth(
             showingSettings: model.isShowingSettings
         )
@@ -224,7 +218,7 @@ final class PopoverController: NSObject {
             NSRect(x: x, y: y, width: width, height: height),
             display: true
         )
-        onWillShow?()
+        model.refreshNotificationStatus()
         panel.makeKeyAndOrderFront(nil)
         panel.invalidateShadow()
     }
@@ -235,7 +229,7 @@ final class PopoverController: NSObject {
         model.commitTaskEditIfNeeded()
         lastCloseDate = Date()
         panel.orderOut(nil)
-        onDidClose?()
+        model.closeSettings()
     }
 
     private func handleMouseDown(_ event: NSEvent) -> NSEvent? {

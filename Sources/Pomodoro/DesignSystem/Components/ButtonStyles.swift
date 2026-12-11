@@ -32,28 +32,6 @@ struct PrimaryCTAButtonStyle: ButtonStyle {
     }
 }
 
-struct InkButtonStyle: ButtonStyle {
-    @Environment(\.colorScheme) private var scheme
-    var height: CGFloat = 48
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        let palette = Palette.forScheme(scheme)
-        configuration.label
-            .font(Typo.sans(13.5, weight: "DemiBold"))
-            .foregroundStyle(palette.boneTop)
-            .frame(maxWidth: .infinity, minHeight: height)
-            .background {
-                RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(palette.ink)
-                    .shadow(color: .black.opacity(0.16), radius: 7, y: 3)
-            }
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.986 : 1)
-            .brightness(configuration.isPressed ? 0.06 : 0)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
 struct QuietTextButtonStyle: ButtonStyle {
     @Environment(\.colorScheme) private var scheme
     var color: Color?

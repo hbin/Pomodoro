@@ -32,12 +32,6 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
         model.onLanguageChange = { [weak self] in
             self?.buildMainMenu()
         }
-        popover.onWillShow = { [weak self] in
-            self?.model.refreshNotificationStatus()
-        }
-        popover.onDidClose = { [weak self] in
-            self?.model.closeSettings()
-        }
     }
 
     func start() {
@@ -46,7 +40,6 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
         }
         buildMainMenu()
         model.activate()
-        statusItem.update(model.menuBarDescriptor)
 
         let shouldOpenSettings = CommandLine.arguments.contains("--open-settings")
         if shouldOpenSettings {
@@ -102,32 +95,13 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
         about.target = NSApp
         appMenu.addItem(about)
 
-        let checkForUpdates = NSMenuItem(
-            title: L10n.string("menu.check_for_updates"),
-            action: #selector(checkForUpdatesFromMenu(_:)),
-            keyEquivalent: ""
-        )
-        checkForUpdates.target = self
-        checkForUpdates.isEnabled = updates.canCheckForUpdates
-        appMenu.addItem(checkForUpdates)
+        appMenu.addItem(makeCheckForUpdatesMenuItem())
         appMenu.addItem(.separator())
 
-        let settingsItem = NSMenuItem(
-            title: L10n.string("menu.settings"),
-            action: #selector(openSettingsFromMenu),
-            keyEquivalent: ","
-        )
-        settingsItem.target = self
-        appMenu.addItem(settingsItem)
+        appMenu.addItem(makeSettingsMenuItem())
         appMenu.addItem(.separator())
 
-        let quit = NSMenuItem(
-            title: L10n.string("menu.quit"),
-            action: #selector(NSApplication.terminate(_:)),
-            keyEquivalent: "q"
-        )
-        quit.target = NSApp
-        appMenu.addItem(quit)
+        appMenu.addItem(makeQuitMenuItem())
 
         NSApp.mainMenu = mainMenu
     }
@@ -135,32 +109,44 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
     private func makeStatusMenu() -> NSMenu {
         let menu = NSMenu()
 
-        let settingsItem = NSMenuItem(
+        menu.addItem(makeSettingsMenuItem())
+
+        menu.addItem(makeCheckForUpdatesMenuItem())
+        menu.addItem(.separator())
+
+        menu.addItem(makeQuitMenuItem())
+        return menu
+    }
+
+    private func makeSettingsMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(
             title: L10n.string("menu.settings"),
             action: #selector(openSettingsFromMenu),
             keyEquivalent: ","
         )
-        settingsItem.target = self
-        menu.addItem(settingsItem)
+        item.target = self
+        return item
+    }
 
-        let checkForUpdates = NSMenuItem(
+    private func makeCheckForUpdatesMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(
             title: L10n.string("menu.check_for_updates"),
             action: #selector(checkForUpdatesFromMenu(_:)),
             keyEquivalent: ""
         )
-        checkForUpdates.target = self
-        checkForUpdates.isEnabled = updates.canCheckForUpdates
-        menu.addItem(checkForUpdates)
-        menu.addItem(.separator())
+        item.target = self
+        item.isEnabled = updates.canCheckForUpdates
+        return item
+    }
 
-        let quit = NSMenuItem(
+    private func makeQuitMenuItem() -> NSMenuItem {
+        let item = NSMenuItem(
             title: L10n.string("menu.quit"),
             action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"
         )
-        quit.target = NSApp
-        menu.addItem(quit)
-        return menu
+        item.target = NSApp
+        return item
     }
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
