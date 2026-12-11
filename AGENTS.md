@@ -5,9 +5,6 @@ repository. Keep it focused on how to develop and verify this project. Put
 user-facing documentation in `README.md` and detailed workflow notes in
 `DEVELOP.md`.
 
-If you are a named member of the app team, read
-`team/TEAM.md` first.
-
 ## Interaction mode
 
 - Ideas, questions, and exploratory requests are discussion, not consent to

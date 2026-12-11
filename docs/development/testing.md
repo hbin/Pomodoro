@@ -14,8 +14,8 @@ automated tests.
 - Version: 0.5.1
 - Build: 27
 - Channel: stable
-- Tester: Joel Embiid (quality PASS at `da558ff`, `ebc2ebd`, `146df64` and
-  `10843ec`); release preparation Tacko Fall (Ops/CI); visual Jaylen Brown
+- Tester: quality PASS at `da558ff`, `ebc2ebd`, `146df64` and
+  `10843ec`; release preparation Ops/CI; visual review
 - Date: 2026-12-07
 - macOS version: 27.2.1 (26B131)
 - Scope: everything since `v0.5.0` (7 commits): tick and completion-chime voice
@@ -26,12 +26,12 @@ automated tests.
   auto-started focus, and the 3.500 s Clock alarm whose 280 ms fade can read
   into the next phase after the 2.0 s switch. The card stays 340×510 and the
   popover layout is unchanged.
-  - PR #31 `da558ff` (sound pickers, Embiid PASS and Jaylen visual PASS) merged
+  - PR #31 `da558ff` (sound pickers, quality PASS and visual PASS) merged
     as `8bee850`.
-  - PR #32 `ebc2ebd` (full ring and `min` timing, Embiid PASS) merged as
+  - PR #32 `ebc2ebd` (full ring and `min` timing, quality PASS) merged as
     `5b8134e`.
-  - PR #33 `146df64` (first tick, Embiid PASS) merged as `102508d`.
-  - PR #34 `10843ec` (3.5 s Clock alarm, Embiid PASS) merged as `9e35020`.
+  - PR #33 `146df64` (first tick, quality PASS) merged as `102508d`.
+  - PR #34 `10843ec` (3.5 s Clock alarm, quality PASS) merged as `9e35020`.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
 - Automated gate: at `9e35020`, `swift test` passed 188/188 (110
@@ -81,9 +81,9 @@ automated tests.
   at Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1,
   below the 4.5:1 small-text guideline. Neither is fixed here.
 - Carried item (d), PR #32 finding, non-blocking: nothing automated ties the
-  `LICENSE.txt` duration text to the WAV headers; Embiid checked it by hand at
-  `ebc2ebd`, and the packaged files are 3.500 s here.
-- Carried item (e), PR #34 limitation, non-blocking: Embiid's gate did not
+  `LICENSE.txt` duration text to the WAV headers; quality review checked it
+  by hand at `ebc2ebd`, and the packaged files are 3.500 s here.
+- Carried item (e), PR #34 limitation, non-blocking: the quality gate did not
   capture audio for the Clock alarm's last ~1.5 s reading into the next phase,
   and no test encodes the claimed 3.65 s uncapped negative case. The ring
   lengths come from the file headers (3.500 s) and the 2.0 s cap; the owner

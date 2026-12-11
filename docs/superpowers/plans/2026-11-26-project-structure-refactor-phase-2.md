@@ -32,7 +32,7 @@
 
 ### Task 1: Core and test file splits
 
-**Owner:** JB
+**Owner:** Core
 
 **Files:**
 - Split: `Sources/PomodoroCore/Timer/TimerState.swift`
@@ -100,7 +100,7 @@ git commit -m "refactor(core): split value types and persistence tests"
 
 ### Task 2: UI and design-system file splits
 
-**Owner:** VJ
+**Owner:** UI
 
 **Files:**
 - Split: `Sources/Pomodoro/Features/Settings/SettingsView.swift`
@@ -179,7 +179,7 @@ git commit -m "refactor(ui): split feature views and design system"
 
 ### Task 3: Localization split and contributor paths
 
-**Owner:** Maxey
+**Owner:** App/CI
 
 **Files:**
 - Split: `Sources/Pomodoro/Localization/Localization.swift`
@@ -226,13 +226,13 @@ git commit -m "refactor(localization): split language and string lookup"
 
 ### Task 4: Integration and Phase 2 gate
 
-**Owner:** James（集成与签字）/ Embiid（独立 QA）
+**Owner:** Tech Lead（集成与签字）/ QA（独立评审）
 
 - [ ] Merge/rebase owner branches in Core -> UI -> Localization order.
 - [ ] Verify `git diff --check`, final tree, old file absence, declaration uniqueness.
 - [ ] Record the final candidate SHA; do not run `swift test` / build / 13-case smoke (PROCESS §5).
-- [ ] Embiid: cold build or CI on the final SHA; run the full 13-case smoke; inspect timer and Settings in Light and Black; write the QA report with PASS / SKIP / FAIL, state hash, uncovered items.
-- [ ] James: review diff, QA report and hashes; sign; dispatch failures to the owning developer; do not re-run QA.
+- [ ] QA: cold build or CI on the final SHA; run the full 13-case smoke; inspect timer and Settings in Light and Black; write the QA report with PASS / SKIP / FAIL, state hash, uncovered items.
+- [ ] Tech Lead: review diff, QA report and hashes; sign; dispatch failures to the owning developer; do not re-run QA.
 - [ ] Record evidence, time/token estimate, and known exceptions.
 
-Expected: 58/58 tests and 0 smoke failures evidenced by CI or Embiid; no UI/layout changes, state restored.
+Expected: 58/58 tests and 0 smoke failures evidenced by CI or QA; no UI/layout changes, state restored.
