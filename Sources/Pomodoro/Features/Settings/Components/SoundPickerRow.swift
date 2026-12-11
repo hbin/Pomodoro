@@ -32,18 +32,7 @@ struct SoundPickerRow<Option: Hashable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 1.5) {
-                    Text(title)
-                        .font(Typo.sans(12, weight: "Medium"))
-                        .foregroundStyle(palette.ink.opacity(0.88))
-                        .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
-                    Text(detail)
-                        .font(Typo.sans(9.7))
-                        .foregroundStyle(palette.mutedInk)
-                        .frame(minHeight: Typo.lineHeight(9.7), alignment: .leading)
-                        .lineLimit(2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                SettingsRowHeading(title: title, detail: detail)
                 Spacer(minLength: 8)
                 menu
             }
@@ -80,23 +69,7 @@ struct SoundPickerRow<Option: Hashable>: View {
                 .lineLimit(1)
                 .foregroundStyle(palette.ink.opacity(0.84))
         }
-        .menuStyle(.borderlessButton)
-        .fixedSize()
-        .padding(.horizontal, 9)
-        .frame(height: 28)
-        .background {
-            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                .fill(palette.plaque.opacity(0.28))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .strokeBorder(palette.brass.opacity(0.42), lineWidth: 1)
-                }
-        }
-        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-        .help(detail)
-        .accessibilityLabel(title)
-        .accessibilityValue(selectedName)
-        .accessibilityHint(detail)
+        .settingsMenuChrome(label: title, value: selectedName, help: detail)
     }
 
     private func label(for option: Option) -> String {

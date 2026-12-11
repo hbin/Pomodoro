@@ -57,13 +57,7 @@ struct TimerPopoverView: View {
                     model.commitTaskEditIfNeeded()
                 }
 
-            Text(title)
-                .font(Typo.serif(34))
-                .foregroundStyle(palette.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.68)
-                .frame(height: Typo.lineHeight(34), alignment: .center)
-                .padding(.top, 18)
+            CardTitle(text: title)
                 .onTapGesture {
                     model.commitTaskEditIfNeeded()
                 }
@@ -364,12 +358,7 @@ struct TimerPopoverView: View {
         if model.isRunning {
             return L10n.string("timer.a11y.pause_hint")
         }
-        let mode = model.isIdle ? idleMode : IdleMode(phase: model.phase)
-        return L10n.string(
-            mode.isBreak
-                ? "timer.a11y.start_break_hint"
-                : "timer.a11y.start_hint"
-        )
+        return (model.isIdle ? idleMode : IdleMode(phase: model.phase)).startHint
     }
 }
 
