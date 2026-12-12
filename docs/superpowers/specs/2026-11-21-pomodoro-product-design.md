@@ -535,7 +535,7 @@ The dial is a session gauge on a clock-like face:
 - The plaque is a raised disc with a hairline brass edge.
 - The channel arc uses the mode accent: brick for Focus, deep sage for Short
   break, and deeper sage for Long break.
-- The brass pivot appears only in the app icon.
+- The brass pivot appears only in the app icon and its popover header mark.
 - The dial remains legible at the popover's supported size.
 
 Break intervals use the same geometry with their mode accent.
@@ -588,10 +588,9 @@ both surfaces are full at the start and empty at the end.
   to the 25-minute mark, with a brass pivot.
 - Menu-bar icon: grand monochrome dial that fills the 22-point canvas, with a
   readable resting outline and bold remaining-time arc.
-- Focus menu bar: the same dial and minutes with a monochrome outline flame at
-  the center in idle, running, and completed states. The flame is a template
-  glyph that takes the menu bar's own label color; it never fills, uses a mode
-  color, or animates.
+- Focus menu bar: the same dial with a monochrome outline flame at its center
+  in idle, running, and completed states. The template glyph takes the menu
+  bar's own label color; it never fills, uses a mode color, or animates.
 - Active menu bar: icon plus remaining whole minutes.
 - Break menu bar: the same progress dial and minutes with a cup in place of the
   focus flame.

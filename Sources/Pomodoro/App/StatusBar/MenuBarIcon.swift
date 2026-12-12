@@ -124,7 +124,7 @@ enum MenuBarIconFactory {
         } else if isBreak {
             drawCenterSymbol(named: "cup.and.saucer", pointSize: 8, centeredAt: center)
         } else {
-            drawCenterSymbol(named: "flame", pointSize: 9, centeredAt: center)
+            drawCenterSymbol(named: "flame", pointSize: 11, centeredAt: center)
         }
     }
 

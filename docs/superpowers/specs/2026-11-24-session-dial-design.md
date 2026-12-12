@@ -95,7 +95,7 @@ at its center, and shows the same remaining-session fraction in miniature.
   and no minute labels are added.
 - The channel uses the active mode accent, and the running/paused caption names
   the mode.
-- The menu-bar icon, its flame, cup, pause glyph, and progress arc are unchanged.
+- The menu-bar icon's dial, cup, pause glyph, and progress arc are unchanged.
 - Light, Black, System, and reduced-transparency states remain legible; Reduce
   Motion removes interpolation.
 - `swift test` and `./scripts/build-app.sh debug` pass; the built app is

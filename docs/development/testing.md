@@ -389,15 +389,13 @@ verifies it closed, and name that release.
       `Long break timer`; VoiceOver does not announce every second.
 - [ ] The completion screen has no hand and an empty channel; its readout shows
       the offered duration, and its primary uses the offered mode fill.
-- [ ] The menu-bar icon keeps its outline flame, cup, pause glyph, and
-      remaining-time arc.
 - [ ] The menu-bar Focus glyph is the SF Symbols outline `flame`, drawn as a
       template image: it takes the menu bar's own label color in Light and
       Dark, never fills, never takes the mode accent, and never animates.
-      Idle, running, and completed Focus show it; pausing replaces it with
-      the pause mark and resuming brings it back. Short and Long break keep
-      the cup unchanged, and VoiceOver still reads the status item's label
-      and value rather than a glyph name.
+      Idle, running, and completed Focus show it; pausing replaces it with the
+      pause mark and resuming brings it back. The remaining-time arc, minute
+      label, and cup for Short and Long break are unchanged, and VoiceOver
+      still reads the status item's label and value rather than a glyph name.
 - [ ] A paused interval shows the paused status line and the paused footer tip.
 - [ ] Idle mode labels and footer tips reach 4.5:1 against the popover in both
       themes; light mode uses the deeper mode accents.
