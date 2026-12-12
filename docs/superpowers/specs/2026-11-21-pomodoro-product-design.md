@@ -187,6 +187,13 @@ without improving the timer experience.
   to its starting position, and the resting ring turns gray.
 - No launch-at-login item is installed.
 
+> **Amended 2026-12-12 (PR #45):** The menu-bar center glyph is now the SF
+> Symbols outline `flame`, 11 pt semibold, drawn as a template image, in idle,
+> running, and completed Focus; Short break and Long break keep the cup. The
+> hand described here and in §9.4 and §9.7 is the historical design.
+> Verification: the menu-bar Focus glyph entry in
+> [`docs/development/testing.md`](../../development/testing.md).
+
 ### 7.2 First run
 
 On first launch:

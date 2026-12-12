@@ -360,8 +360,8 @@ verifies it closed, and name that release.
 - [ ] The idle ambient light follows the selected mode dot: Focus upper left,
       Short break overhead, Long break upper right.
 - [ ] In Ready, the menu-bar glyph follows the selected mode immediately: Focus
-      shows the hand, Short break and Long break show the cup. Ready never shows
-      remaining minutes or a progress arc.
+      shows the outline flame, Short break and Long break show the cup. Ready
+      never shows remaining minutes or a progress arc.
 - [ ] The idle dial has no hand and an empty recessed channel between thin
       brass edges; the readout shows the selected configured duration.
 - [ ] Starting a focus or break from every Ready path (manually selected Focus,
@@ -389,7 +389,17 @@ verifies it closed, and name that release.
       `Long break timer`; VoiceOver does not announce every second.
 - [ ] The completion screen has no hand and an empty channel; its readout shows
       the offered duration, and its primary uses the offered mode fill.
-- [ ] The menu-bar icon keeps its hand, cup, pause glyph, and remaining-time arc.
+- [ ] The menu-bar Focus glyph is the SF Symbols `flame` symbol rather than
+      `flame.fill`, drawn as a template image: it takes the menu bar's own
+      label color in Light and Dark, never switches to a filled variant, never
+      takes the mode accent, and never animates. This symbol keeps a filled
+      shape inside the outline that reads as a bright stroke at 11 pt; that is
+      expected and is not a filled variant, and only the outer outline has to
+      stay readable. Idle, running, and completed Focus show it; pausing
+      replaces it with the pause mark and resuming brings it back. The
+      remaining-time arc, minute label, and cup for Short and Long break are
+      unchanged, and VoiceOver still reads the status item's label and value
+      rather than a glyph name.
 - [ ] A paused interval shows the paused status line and the paused footer tip.
 - [ ] Idle mode labels and footer tips reach 4.5:1 against the popover in both
       themes; light mode uses the deeper mode accents.

@@ -122,38 +122,22 @@ enum MenuBarIconFactory {
                 bar.fill()
             }
         } else if isBreak {
-            drawBreakGlyph(centeredAt: center)
+            drawCenterSymbol(named: "cup.and.saucer", pointSize: 8, centeredAt: center)
         } else {
-            let degrees = showsRemainingTime
-                ? startAngle + CGFloat(elapsedProgress) * 360
-                : startAngle - CGFloat(elapsedProgress) * 360
-            let angle = degrees * .pi / 180
-            let hand = NSBezierPath()
-            hand.move(to: center)
-            hand.line(to: CGPoint(
-                x: center.x + cos(angle) * radius * 0.74,
-                y: center.y + sin(angle) * radius * 0.74
-            ))
-            hand.lineWidth = 2.15
-            hand.lineCapStyle = .round
-            darkInk.setStroke()
-            hand.stroke()
-
-            let pivot = NSBezierPath(ovalIn: NSRect(
-                x: center.x - 1.35,
-                y: center.y - 1.35,
-                width: 2.7,
-                height: 2.7
-            ))
-            NSColor.black.withAlphaComponent(0.98).setFill()
-            pivot.fill()
+            drawCenterSymbol(named: "flame", pointSize: 11, centeredAt: center)
         }
     }
 
-    private static func drawBreakGlyph(centeredAt center: CGPoint) {
-        let configuration = NSImage.SymbolConfiguration(pointSize: 8, weight: .semibold)
+    /// Draws a monochrome SF Symbol as the dial's center glyph. The symbol stays
+    /// a template image so the menu bar tints it with its own label color.
+    private static func drawCenterSymbol(
+        named name: String,
+        pointSize: CGFloat,
+        centeredAt center: CGPoint
+    ) {
+        let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
         guard let source = NSImage(
-            systemSymbolName: "cup.and.saucer",
+            systemSymbolName: name,
             accessibilityDescription: nil
         ), let symbol = source.withSymbolConfiguration(configuration) else {
             return

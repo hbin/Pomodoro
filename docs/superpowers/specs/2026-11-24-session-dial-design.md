@@ -23,6 +23,13 @@ The idle and completed dials have an empty channel but keep the fixed 60-tick
 face. The menu-bar icon keeps its compact hand and shows the same
 remaining-session fraction in miniature.
 
+> **Amended 2026-12-12 (PR #45):** The menu-bar center glyph is now the SF
+> Symbols outline `flame`, 11 pt semibold, drawn as a template image, in idle,
+> running, and completed Focus; Short break and Long break keep the cup. The
+> menu-bar hand described here and in §3 is the historical design.
+> Verification: the menu-bar Focus glyph entry in
+> [`docs/development/testing.md`](../../development/testing.md).
+
 ## 2. Why this change
 
 - Durations are configurable from 1 to 180 minutes. A 60-minute hand and arc
