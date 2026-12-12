@@ -177,16 +177,22 @@ without improving the timer experience.
   it again.
 - The status item uses a large monochrome dial that fills the 22-point canvas.
   Its resting outline stays legible beside system menu-bar icons.
-- The dial's outline becomes a bold remaining-time arc that starts full at 12
-  o'clock and drains counterclockwise as the interval counts down; an outline
-  flame sits at the center of the dial.
-- During a break, a cup replaces the flame inside the same progress dial.
+- The dial's outline becomes a bold remaining-time arc that starts at 12
+  o'clock, while the hand moves counterclockwise as the interval counts down.
+- During a break, a cup replaces the hand inside the same progress dial.
 - While running, it also shows the remaining whole minutes, for example `18m`.
-- While paused, the center glyph becomes a centered pause mark, the remaining
-  time stays visible, and the item keeps a fixed width.
-- When the interval completes, the remaining-time arc empties, the flame stays
-  at rest, and the resting ring turns gray.
+- While paused, the hand becomes a centered pause mark, the remaining time
+  stays visible, and the item keeps a fixed width.
+- When the interval completes, the remaining-time arc empties, the hand returns
+  to its starting position, and the resting ring turns gray.
 - No launch-at-login item is installed.
+
+> **Amended 2026-12-12 (PR #45):** The menu-bar center glyph is now the SF
+> Symbols outline `flame`, 11 pt semibold, drawn as a template image, in idle,
+> running, and completed Focus; Short break and Long break keep the cup. The
+> hand described here and in §9.4 and §9.7 is the historical design.
+> Verification: the menu-bar Focus glyph entry in
+> [`docs/development/testing.md`](../../development/testing.md).
 
 ### 7.2 First run
 
@@ -535,14 +541,14 @@ The dial is a session gauge on a clock-like face:
 - The plaque is a raised disc with a hairline brass edge.
 - The channel arc uses the mode accent: brick for Focus, deep sage for Short
   break, and deeper sage for Long break.
-- The brass pivot appears only in the app icon and its popover header mark.
+- The brass pivot appears only in the app and menu-bar icons.
 - The dial remains legible at the popover's supported size.
 
 Break intervals use the same geometry with their mode accent.
 
 The menu-bar icon is a session gauge rather than a clock: its arc starts full
-and empties counterclockwise as the interval runs, around a monochrome outline
-flame. The popover ring uses the same session fraction without a center glyph;
+and empties counterclockwise as the interval runs, with the hand riding the
+emptying edge. The popover ring uses the same session fraction without a hand;
 both surfaces are full at the start and empty at the end.
 
 ### 9.5 Motion
@@ -588,15 +594,12 @@ both surfaces are full at the start and empty at the end.
   to the 25-minute mark, with a brass pivot.
 - Menu-bar icon: grand monochrome dial that fills the 22-point canvas, with a
   readable resting outline and bold remaining-time arc.
-- Focus menu bar: the same dial with a monochrome outline flame at its center
-  in idle, running, and completed states. The template glyph takes the menu
-  bar's own label color; it never fills, uses a mode color, or animates.
 - Active menu bar: icon plus remaining whole minutes.
 - Break menu bar: the same progress dial and minutes with a cup in place of the
-  focus flame.
+  focus hand.
 - Paused menu bar: same time plus a centered pause mark inside the dial.
-- Completed menu bar: the resting flame, a gray resting ring, and no minute
-  label.
+- Completed menu bar: the hand at its starting position, a gray resting ring,
+  and no minute label.
 - No red badge, exclamation mark, or alarm-style iconography.
 
 ## 10. Accessibility
@@ -799,7 +802,7 @@ No task, project, note, or session-history data is stored.
 
 - Versioned JSON state rather than a database.
 - A full-circle session gauge in both surfaces: the popover uses the ring and
-  digital readout, and the menu-bar icon keeps its compact center glyph.
+  digital readout, and the menu-bar icon keeps its compact hand.
 - Notification suppressed in the foreground because the popover is already
   visible.
 - Completion chime and tick sound are separate preferences.
