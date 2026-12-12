@@ -20,8 +20,8 @@ to full at 12 o'clock when an interval starts, then drains counterclockwise to
 empty. The central `MM:SS` readout remains authoritative.
 
 The idle and completed dials have an empty channel but keep the fixed 60-tick
-face. The menu-bar icon keeps its compact hand and shows the same
-remaining-session fraction in miniature.
+face. The menu-bar icon keeps its compact dial, with a monochrome outline flame
+at its center, and shows the same remaining-session fraction in miniature.
 
 ## 2. Why this change
 
@@ -32,14 +32,14 @@ remaining-session fraction in miniature.
 - Without a hand, a 60-minute arc has no reference for why it starts at a
   particular angle. Full and empty are self-explanatory.
 - Both surfaces now use one remaining-proportion rule. The menu bar keeps its
-  hand because the 22-point icon needs a compact directional cue; the popover
+  compact center glyph because the 22-point icon needs a state cue; the popover
   uses the larger channel instead.
 
 ## 3. Visual rules
 
 - The popover dial has no hand or visible pivot in idle, running, paused, and
-  completed states. The app icon, menu-bar icon, and tiny header mark keep their
-  hands.
+  completed states. The app icon and tiny header mark keep their hands; the
+  menu-bar icon carries an outline flame for focus and a cup for breaks.
 - The empty recessed channel occupies the bezel lane: outside the 60 fixed
   ticks, between thin brass outer and inner edges. It is not a brass fill track
   and it has no separate thin progress ring.
@@ -58,7 +58,7 @@ remaining-session fraction in miniature.
   labelled. All remain visible; only the 12, 3, 6 and 9 o'clock marks are larger.
   One full revolution is the selected interval, not an hour.
 - The plaque remains a raised disc with a hairline brass edge. The brass pivot
-  appears only in the icons.
+  appears only in the app icon.
 - The running and paused caption names the mode; idle and completion keep
   `READY`.
 
@@ -95,7 +95,7 @@ remaining-session fraction in miniature.
   and no minute labels are added.
 - The channel uses the active mode accent, and the running/paused caption names
   the mode.
-- The menu-bar icon, its hand, cup, pause glyph, and progress arc are unchanged.
+- The menu-bar icon, its flame, cup, pause glyph, and progress arc are unchanged.
 - Light, Black, System, and reduced-transparency states remain legible; Reduce
   Motion removes interpolation.
 - `swift test` and `./scripts/build-app.sh debug` pass; the built app is
@@ -103,7 +103,7 @@ remaining-session fraction in miniature.
 
 ## 7. Out of scope
 
-- Removing the hand from the menu-bar icon, app icon, or header mark.
+- Removing the hand from the app icon or header mark.
 - Further changes to the channel width or fixed-tick geometry beyond the
   accepted three-mode color system.
 - Adding labels, numbers, or a new progress track.
