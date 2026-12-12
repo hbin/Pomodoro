@@ -233,7 +233,11 @@ automated tests.
       duration control, and VoiceOver announces that all three lengths were
       restored.
 - [ ] Reset to default works in all six languages and both themes, and moves
-      under the heading instead of clipping when text is enlarged.
+      under the heading instead of clipping when text is enlarged. In that
+      two-line fallback, hiding the control after reset still reserves the
+      second line, so Focus, Auto-start break and the footer do not move; the
+      hidden slot is not focusable, is not in the accessibility tree, and has
+      no empty label read out.
 
 ### Restoration and wake recovery
 

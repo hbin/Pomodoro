@@ -411,27 +411,38 @@ struct SettingsView: View {
             .frame(minHeight: Typo.lineHeight(10.5), alignment: .leading)
     }
 
-    /// Smaller secondary text that sits on the heading's line and keeps the
-    /// heading on the leading edge. It only exists while a length differs from
-    /// its default; every branch reserves the same line height so showing or
-    /// hiding it does not move the surrounding layout.
-    @ViewBuilder
+    /// The reset label always occupies its slot, even when no length differs
+    /// from its default. The hidden state is an inert text placeholder: it keeps
+    /// the horizontal branch from re-fitting and reserves the fallback branch's
+    /// second line, but it has no button, no hit target, and no accessibility
+    /// element.
     private var durationResetControl: some View {
-        if !model.durations.isDefault {
-            Button {
-                resetDurations()
-            } label: {
-                Text(L10n.string("settings.durations.reset"))
-                    .font(Typo.sans(9.5, weight: "Medium"))
-                    .foregroundStyle(palette.mutedInk)
-                    .frame(minHeight: Typo.lineHeight(10.5), alignment: .center)
-                    .contentShape(Rectangle())
+        Group {
+            if !model.durations.isDefault {
+                Button {
+                    resetDurations()
+                } label: {
+                    durationResetLabel
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .help(L10n.string("settings.durations.reset_help"))
+                .accessibilityLabel(L10n.string("settings.durations.reset"))
+                .accessibilityHint(L10n.string("settings.durations.reset_a11y_hint"))
+            } else {
+                durationResetLabel
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .allowsHitTesting(false)
             }
-            .buttonStyle(.plain)
-            .help(L10n.string("settings.durations.reset_help"))
-            .accessibilityLabel(L10n.string("settings.durations.reset"))
-            .accessibilityHint(L10n.string("settings.durations.reset_a11y_hint"))
         }
+    }
+
+    private var durationResetLabel: some View {
+        Text(L10n.string("settings.durations.reset"))
+            .font(Typo.sans(9.5, weight: "Medium"))
+            .foregroundStyle(palette.mutedInk)
+            .frame(minHeight: Typo.lineHeight(10.5), alignment: .center)
     }
 
     private var durationColumns: some View {
