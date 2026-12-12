@@ -11,96 +11,99 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.1
-- Build: 27
+- Version: 0.5.2
+- Build: 28
 - Channel: stable
-- Tester: quality PASS at `da558ff`, `ebc2ebd`, `146df64` and
-  `10843ec`; release preparation Ops/CI; visual review
-- Date: 2026-12-07
+- Tester: design review Jaylen and independent acceptance VJ at `42cd2f8`
+  (PR #42); release preparation Ops/CI (Embiid)
+- Date: 2026-12-12
 - macOS version: 27.2.1 (26B131)
-- Scope: everything since `v0.5.0` (7 commits): tick and completion-chime voice
-  pickers with `None` (tick: Synthetic / Wood / Clock recording; chime:
-  Synthetic / Wood / Clock alarm; defaults unchanged, the choice persisted and
-  auditioned on selection), the auto-start wait `min(chime + 0.15 s, 2.0 s)`
-  with an immediate switch when the chime is `None`, the first tick of an
-  auto-started focus, and the 3.500 s Clock alarm whose 280 ms fade can read
-  into the next phase after the 2.0 s switch. The card stays 340×510 and the
-  popover layout is unchanged.
-  - PR #31 `da558ff` (sound pickers, quality PASS and visual PASS) merged
-    as `8bee850`.
-  - PR #32 `ebc2ebd` (full ring and `min` timing, quality PASS) merged as
-    `5b8134e`.
-  - PR #33 `146df64` (first tick, quality PASS) merged as `102508d`.
-  - PR #34 `10843ec` (3.5 s Clock alarm, quality PASS) merged as `9e35020`.
+- Scope: everything since `v0.5.1` (9 commits): the Settings **Reset to
+  default** control, the queued-focus-record fix for an unreadable ledger, five
+  internal refactors, a repository-hygiene cleanup, and the Sparkle appcast
+  channel fix.
+  - PR #42 `42cd2f8` (reset the three duration settings to default; design
+    review PASS, independent acceptance PASS) merged as `64552ad`.
+  - `92cc6a2` fix: keep queued focus records when the ledger cannot be read.
+  - `322b661`, `852050f`, `67855ec`, `5d95b53`, `3a50947` — internal refactors
+    and dead-string removal, no user-facing change.
+  - `7b8f2bf` chore: remove unused agent skills and team identities —
+    repository hygiene only, nothing shipped in the bundle.
+  - `912ba44` fix(release): keep stable appcasts in Sparkle's default
+    channel — first stable release to exercise it; the appcast ships with no
+    `<sparkle:channel>` element.
+- Release bump: `./scripts/bump-version.sh patch` (0.5.1/27 -> 0.5.2/28). The
+  owner chose a patch release for a completed feature cycle; see the 0.5.2
+  exception in [`release-runbook.md`](release-runbook.md).
+- Release PR: #43 `release: prepare 0.5.2 (28)`, CI run `48960127631` — `test`
+  and `localization` SUCCESS, `app-bundle` skipped on a pull request. Squash
+  merged as `0e3dddb`, whose tree hash equals the locally verified commit
+  (`844867910fe5d65dbf6b25e0562346b9b974249d`).
+- Tag: annotated `v0.5.2`, tag object
+  `cb4bf3af4578088d1d7b5524e736712c2fda5cc3`, peeling to
+  `0e3dddb5b196b4fbbe344e975ca499bbc05937d8` — the merged bump commit, on
+  `main`.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: at `9e35020`, `swift test` passed 188/188 (110
-  `PomodoroTests` + 78 `PomodoroCoreTests`). `./scripts/build-app.sh debug`
+- Automated gate: at `0e3dddb`, `swift test` passed 200/200 (118
+  `PomodoroTests` + 82 `PomodoroCoreTests`). `./scripts/build-app.sh debug`
   passed catalog installation, signing, and entitlement checks. `UNIVERSAL=1
-  CONFIG=release ./scripts/package-dmg.sh` produced a universal build
-  (`x86_64 arm64`); `codesign --verify --deep --strict` passed (ad-hoc) with
-  `Signature=adhoc`, and the ZIP/DMG checksums, `unzip -t`, `hdiutil verify`,
-  and mounted contents all passed. The packaged bundle contains
-  `Resources/Sounds/PixabayChime/chime-focus.wav` and `chime-break.wav` at
-  3.500 s, 44.1 kHz mono, and the tick recordings `PixabayClock/tick-a.wav`
-  and `tick-b.wav` at 0.080 s.
-- Post-merge CI: run `47755079943` on `main` `9e35020` — `test`,
-  `localization`, and `app-bundle` all SUCCESS. The CI run for the release PR
-  is recorded in the release handoff after merge.
-- Signing exception: the owner approved an ad-hoc stable release on 2026-12-07
-  (chat "可以发 0.5.1", recorded on Orca item 39) under the 2026-12-06 policy
-  in `release-runbook.md`. `gh secret list` on 2026-12-07 showed only
-  `SPARKLE_PRIVATE_KEY`, so all five of `MACOS_CERTIFICATE`,
-  `MACOS_CERTIFICATE_PASSWORD`, `APPLE_ID`, `APPLE_TEAM_ID` and
-  `APPLE_APP_PASSWORD` are absent. This build is not Developer ID signed, not
-  notarized and not stapled, and its notes and summary say `Signing: ad-hoc`
-  only. A partial secret set still fails preflight and publish.
-- Carried item (a), popover focus order, unchanged from the 0.5.0 record and
-  observed as the popover's accessibility navigation order
-  (`AXChildrenInNavigationOrder`), **not** as a Tab-key walk: the
-  non-activating popover is not the key window while the app is in the
-  background, so Tab presses do not move focus, and this record does not claim
-  a Tab-verified order. The reading was taken with the display unlocked, from
-  the popover window of a copy of this build with an isolated bundle id and
-  user home:
-  - idle: POMODORO → Settings → "Ready to focus" → task row → Focus timer →
-    Next mode → 25-minute focus → Short break · 5 min → Long break · 15 min →
-    FOCUS → Start → footer hint. Focusable controls in that order: Settings,
-    task row, Next mode, the three mode buttons, Start.
-  - running: POMODORO → Settings → "Focus in progress" → Current task → Focus
-    timer → "Ends at HH:MM" → Pause → End focus interval → footer hint.
-    Focusable: Settings, Pause, End focus interval.
-  - paused: POMODORO → Settings → "Paused" → Current task → Focus timer →
-    "Paused · MM:SS remaining" → Start → footer hint. Focusable: Settings,
-    Start.
-- Carried item (b), 2× display rendering: NOT MEASURED. The host has a single
-  1× display (1920×1080, "UI Looks like 1920×1080"), so there is no 2× capture
-  and no 2× verification of the Option B number centre.
-- Carried item (c), pre-existing and out of scope: CJK/ja number centre reads
-  245.5–247.5 because of the caption's 7 px line height, identical at base and
-  at Option A, and Light `READY` contrast is about 4.16:1 versus base 4.13:1,
-  below the 4.5:1 small-text guideline. Neither is fixed here.
-- Carried item (d), PR #32 finding, non-blocking: nothing automated ties the
-  `LICENSE.txt` duration text to the WAV headers; quality review checked it
-  by hand at `ebc2ebd`, and the packaged files are 3.500 s here.
-- Carried item (e), PR #34 limitation, non-blocking: the quality gate did not
-  capture audio for the Clock alarm's last ~1.5 s reading into the next phase,
-  and no test encodes the claimed 3.65 s uncapped negative case. The ring
-  lengths come from the file headers (3.500 s) and the 2.0 s cap; the owner
-  auditioned the 3.5 s ring on 2026-12-07 before approving this release.
-- Carried item (f), PR #31 finding, non-blocking: the 1280×800 clamp is
-  unit-tested (`775 -> 759`), not exercised on a physical 1280×800 display.
-- Screenshots: `docs/assets/readme/light-theme.png` and
-  `docs/assets/readme/black-theme.png` were re-captured from the debug build of
-  this candidate with `--open-popover --force-light` / `--force-dark`, both
-  340×510. Pixel comparison against the 0.5.0 files gives PSNR 50.9 dB (light)
-  and 39.6 dB (dark), with a mean absolute channel difference of 0.04 / 0.11
-  and differences above 8/255 confined to about 0.1% of channels on antialiased
-  edges; layout and content are identical to 0.5.0, so no new visual PASS is
-  needed for these images.
-- Exceptions: the full historical manual matrix was not repeated for unchanged
-  surfaces; localization has no external native-speaker certification; the
-  ad-hoc signing exception above.
+  CONFIG=release ./scripts/package-dmg.sh` produced `Version 0.5.2 (28)`,
+  universal (`x86_64 arm64`); `codesign --verify --deep --strict` passed
+  (ad-hoc); both SHA-256 checks, `unzip -t`, and `hdiutil verify` passed.
+  `check-localizations.swift` reported 934 values across 6 locales, and the
+  bundle carries all 12 `.strings` tables.
+- `spctl` on the ad-hoc path, measured: `rejected` for the app (exit 3) and
+  `rejected, source=no usable signature` for the DMG. That is the expected
+  result for an ad-hoc, non-notarized build; `release.yml` only runs `spctl` on
+  the Developer ID path, and nothing in this release claims Gatekeeper
+  acceptance.
+- Post-merge CI: run `48960265303` on `main` `0e3dddb` — `test`,
+  `localization`, and `app-bundle` all SUCCESS.
+- Release run `48960598311`: `preflight` and `build` SUCCESS. The first
+  `publish` attempt failed at the digest gate
+  (`RELEASE_APPROVED_DIGEST does not match the DMG digest.`) because the run
+  snapshot predated the variable update; `RELEASE_APPROVED_DIGEST` was set to
+  the build's DMG digest, only the `publish` job was rerun, and attempt 2
+  published. `build` was never rerun.
+- Published artifacts, all public URLs 200: `Pomodoro.dmg`
+  `dba2b03547464803bed9999bb7d853708058cb849cde9c05d7dd35825f45717f`,
+  `Pomodoro-0.5.2.zip`
+  `db56d693079da67a44b8f9e8386d826c92df650fe95f924366c2dd0473edcbd4`,
+  `appcast.xml`
+  `d95408dd7eda1efa22ec9987901968cccb41865204c73e50593bba8e997eef02`. The DMG
+  digest equals `RELEASE_APPROVED_DIGEST`; both EdDSA signatures verify against
+  `SUPublicEDKey` (the enclosure over the ZIP, the feed signature over the
+  appcast prefix); `build-info.txt` records tag object `cb4bf3a…`, peeled
+  `0e3dddb…`, main snapshot `0e3dddb…`, and `SIGNING_KIND=adhoc`. The
+  appcast is version 28 / 0.5.2 with no `<sparkle:channel>` element,
+  `releases/latest` serves it byte-identically, and the rolling `beta` release
+  was updated to the same appcast.
+- Signing exception: ad-hoc stable release under the 2026-12-06 owner-approved
+  policy, re-confirmed by the owner for this release on 2026-12-12. `gh secret
+  list` shows only `SPARKLE_PRIVATE_KEY`, so all five Developer ID/notary values
+  are absent; the app and the disk image are neither notarized nor stapled, and
+  the notes and workflow summary say `Signing: ad-hoc` only.
+- Carried item (a), keyboard navigation: VJ measured Tab/Space activation and
+  the post-reset focus handoff under normal keyboard navigation. The standalone
+  Full Keyboard Access path was not measured.
+- Carried item (b), VoiceOver: activation and the exactly-once announcement were
+  verified in a real window; speech audibility was not, because no loopback
+  recording environment exists.
+- Carried item (c), GUI matrix: the manual sections of this checklist were not
+  re-executed for 0.5.2 because the host session was locked
+  (`CGSSessionScreenIsLocked = true`) throughout release preparation. Behaviour
+  rests on the automated tests plus VJ's acceptance and Jaylen's review at
+  `42cd2f8`.
+- Carried item (d), from PR #42: the enlarged-text captures are a local
+  font-size simulation, not a reachable state in the fixed-type UI.
+- Screenshots: `docs/assets/readme/light-theme.png` and `black-theme.png` were
+  not re-captured. They show the 340x510 popover in its default state; PR #42
+  changes only the Settings card and its control is hidden at 25/5/15, and the
+  popover-touching commits are output-neutral by source diff (identical fonts,
+  frames, and strings). This is a source-level analysis, not a rendered check.
+- Exceptions: the feature shipped as a patch release by owner decision; no
+  external native-speaker certification; the GUI exceptions above.
 
 ## Before tagging
 

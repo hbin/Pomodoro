@@ -562,14 +562,26 @@ including a `-beta.N` suffix. The release must retain the asset name
 
 ### Publishing a stable release
 
+`main` is ruleset-protected: the bump lands through a pull request, and the tag
+points at the merged bump commit. Steps 3 and 4 of
+[`docs/development/release-runbook.md`](docs/development/release-runbook.md) are
+the authority; the short form is:
+
 ```sh
 ./scripts/bump-version.sh patch
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
 git add Resources/Info.plist
 git commit -m "Bump version to $VERSION"
+git push -u origin "release/$VERSION"
+gh pr create --base main --head "release/$VERSION" \
+  --title "release: prepare $VERSION" --body-file <release-notes-draft>
+# merge once the required `test` and `localization` checks pass, then:
+git fetch origin
 git tag -a "v$VERSION" -m "Describe this release in one concise sentence."
-git push origin main "v$VERSION"
+git push origin "v$VERSION"
 ```
+
+A direct `git push origin main` is rejected by the `main-protection` ruleset.
 
 ### Publishing a beta
 
@@ -578,8 +590,13 @@ git push origin main "v$VERSION"
 VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)
 git add Resources/Info.plist
 git commit -m "Bump version to $VERSION"
+git push -u origin "release/$VERSION"
+gh pr create --base main --head "release/$VERSION" \
+  --title "release: prepare $VERSION" --body-file <release-notes-draft>
+# merge once the required checks pass, then:
+git fetch origin
 git tag -a "v$VERSION" -m "Describe this beta in one concise sentence."
-git push origin main "v$VERSION"
+git push origin "v$VERSION"
 ```
 
 A `-beta.N` tag publishes a GitHub pre-release with the DMG, update ZIP,
@@ -589,9 +606,10 @@ rolling `beta` release that serves
 The `beta` tag and release are permanent infrastructure for the channel: do not
 delete them, because the download URL would stop resolving.
 
-To promote a beta to a release, run `./scripts/bump-version.sh final`, commit,
-and tag `vX.Y.Z` without the suffix. The workflow publishes a normal release and
-points the beta feed at the new stable appcast.
+To promote a beta to a release, run `./scripts/bump-version.sh final`, land the
+bump through the same pull request flow, and tag the merged commit `vX.Y.Z`
+without the suffix. The workflow publishes a normal release and points the beta
+feed at the new stable appcast.
 
 ## Code signing and notarization
 
