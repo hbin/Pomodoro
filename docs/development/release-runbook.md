@@ -35,6 +35,15 @@ Stop and ask before proceeding when any of these is true:
 - The annotated tag subject is one concise, user-facing release summary. The
   workflow copies it into the GitHub release.
 
+### Recorded decision exceptions
+
+- **0.5.2 (2026-12-12): a completed feature cycle shipped as a patch.** The
+  owner chose "Ship as patch 0.5.2 instead" on the release item, so the Reset to
+  default feature went out as `0.5.2` rather than the minor `0.6.0` this section
+  prescribes. Record the exception in the release record, the handoff, and the
+  `ACTION_LOG` row, and state it as an owner decision. Every future deviation
+  from the rules above needs the same explicit decision and the same record.
+
 ## Procedure
 
 ### 1. Preflight
@@ -110,7 +119,7 @@ Done when:
 - The DMG and ZIP pass checksum and archive validation.
 - Release screenshots and release-only documentation are current.
 
-### 3. Create the release commit
+### 3. Land the release bump through a pull request
 
 Run the semantic bump:
 
@@ -130,21 +139,65 @@ git commit -m "Bump version to X.Y.Z"
 
 Do not include `.build/`, `build/`, or `dist/`.
 
-Done when the commit contains the intended version, build number, and release
-assets, and the worktree is clean.
+`main` carries the `main-protection` ruleset (active since 2026-11-28), so the
+bump cannot be pushed straight to `main`: the ruleset requires a pull request,
+requires the `test` and `localization` status checks with the strict
+up-to-date policy, blocks force pushes and deletions, and merge commits are
+disabled at repository level. A direct push fails with
+`push declined due to repository rule violations`. Push a branch and open the
+release pull request instead:
+
+```sh
+git push -u origin release/X.Y.Z
+gh pr create --base main --head release/X.Y.Z \
+  --title "release: prepare X.Y.Z (BUILD)" --body-file <release-notes-draft>
+```
+
+Releases through `0.5.1` committed the bump directly to `main`, which is why
+their records and `ACTION_LOG` rows show no release PR. That path no longer
+exists; treat any instruction to commit the bump to `main` as outdated.
+
+Done when:
+
+- the pull request changes only release-owned files,
+- both required checks pass,
+- the merged commit's tree hash equals the tree verified locally
+  (`git rev-parse <verified-commit>^{tree}` versus
+  `git rev-parse origin/main^{tree}`), so the local evidence applies to the
+  exact commit that will be tagged, and
+- `git diff --stat <candidate> origin/main` shows only the version bump and any
+  refreshed release assets.
 
 ### 4. Tag and start the protected build
 
+Tag the **merged bump commit on `origin/main`**, never the local bump commit
+and never the feature candidate:
+
 ```sh
-git tag -a vX.Y.Z -m "<one-sentence user-facing summary>"
-git push origin main
+git fetch origin
+git tag -a vX.Y.Z -m "<one-sentence user-facing summary>" origin/main
 git push origin vX.Y.Z
 ```
 
-The tag must be annotated. Its peeled commit must be reachable from
-`origin/main`. The tag push runs read-only `preflight` and `build` jobs; neither
-uses the protected environment, so the build can complete and expose the exact
-artifact digest. Do not create a GitHub release manually.
+A squash or rebase merge creates a new commit object even when the tree is
+identical, so the commit you built and verified locally is not the commit on
+`main` — for 0.5.2 the local bump commit was `d14fab9` and the merged one
+`0e3dddb`, same tree. Tag the merged object. If `origin/main` has moved past the
+release merge, tag the merge commit by SHA and confirm it with
+`git rev-parse vX.Y.Z^{}` before pushing.
+
+The tag must be annotated, and `git rev-parse vX.Y.Z^{}` must equal the commit
+that carries the new `Resources/Info.plist`. That commit must already be on
+`origin/main`: `preflight` exits 1 with `... is not reachable from origin/main`
+for a tag on the local bump commit, so merge the release pull request and fetch
+before tagging. Tagging the feature candidate instead fails the same preflight
+step with `tag vX.Y.Z does not match Resources/Info.plist version v...`, because
+the candidate still carries the previous version.
+
+The tag push is the only trigger for the Release workflow; it runs read-only
+`preflight` and `build` jobs, neither of which uses the protected environment,
+so the build can complete and expose the exact artifact digest. Do not create a
+GitHub release manually.
 
 Stable builds are Developer ID signed and notarized. They may use the ad-hoc
 path only under the owner-approved exception below: when **all five** secret
