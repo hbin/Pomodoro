@@ -722,6 +722,18 @@ final class TimerModel: ObservableObject {
     func setDurationMinutes(_ minutes: Int, for phase: Phase) {
         var updated = durations
         updated.setMinutes(minutes, for: phase)
+        applyDurations(updated)
+    }
+
+    /// Restores all three lengths in one save. A running or paused interval
+    /// keeps the length it captured; the next interval reads the defaults.
+    func resetDurationsToDefaults() {
+        guard !durations.isDefault else { return }
+        applyDurations(.defaults)
+        announce(L10n.string("announcements.durations_reset"))
+    }
+
+    private func applyDurations(_ updated: IntervalDurations) {
         guard updated != durations else { return }
         durations = updated
         engine.applyDurations(updated)

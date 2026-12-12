@@ -12,6 +12,7 @@ struct SettingsView: View {
     let onContentHeight: (CGFloat) -> Void
     @Environment(\.colorScheme) private var scheme
     @State private var editingDuration: Phase?
+    @FocusState private var focusedDuration: Phase?
     @State private var scrolledHeight: CGFloat = 0
     @State private var footerHeight: CGFloat = 0
 
@@ -389,10 +390,48 @@ struct SettingsView: View {
     }
 
     private var durationHeader: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                durationHeaderTitle
+                durationResetControl
+                Spacer(minLength: 0)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                durationHeaderTitle
+                durationResetControl
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var durationHeaderTitle: some View {
         Text(L10n.string("settings.durations.time_header"))
             .font(Typo.sans(10.5, weight: "Medium"))
             .foregroundStyle(palette.ink.opacity(0.84))
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: Typo.lineHeight(10.5), alignment: .leading)
+    }
+
+    /// Smaller secondary text that sits on the heading's line and keeps the
+    /// heading on the leading edge. It only exists while a length differs from
+    /// its default; every branch reserves the same line height so showing or
+    /// hiding it does not move the surrounding layout.
+    @ViewBuilder
+    private var durationResetControl: some View {
+        if !model.durations.isDefault {
+            Button {
+                resetDurations()
+            } label: {
+                Text(L10n.string("settings.durations.reset"))
+                    .font(Typo.sans(9.5, weight: "Medium"))
+                    .foregroundStyle(palette.mutedInk)
+                    .frame(minHeight: Typo.lineHeight(10.5), alignment: .center)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .help(L10n.string("settings.durations.reset_help"))
+            .accessibilityLabel(L10n.string("settings.durations.reset"))
+            .accessibilityHint(L10n.string("settings.durations.reset_a11y_hint"))
+        }
     }
 
     private var durationColumns: some View {
@@ -405,10 +444,12 @@ struct SettingsView: View {
 
     private func durationColumn(_ phase: Phase, title: String) -> some View {
         DurationColumn(
+            phase: phase,
             title: title,
             minutes: model.durations.minutes(for: phase),
             isEditing: editingDuration == phase,
             range: IntervalDurations.allowedMinutes,
+            focus: $focusedDuration,
             onBeginEditing: { editingDuration = phase },
             onEndEditing: {
                 if editingDuration == phase {
@@ -417,5 +458,15 @@ struct SettingsView: View {
             },
             onChange: { model.setDurationMinutes($0, for: phase) }
         )
+    }
+
+    /// Ends any active edit first so its draft cannot land after the reset,
+    /// then restores and moves keyboard focus to the focus duration.
+    private func resetDurations() {
+        editingDuration = nil
+        DispatchQueue.main.async {
+            model.resetDurationsToDefaults()
+            focusedDuration = .focus
+        }
     }
 }
