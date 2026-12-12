@@ -84,19 +84,19 @@ automated tests.
   list` shows only `SPARKLE_PRIVATE_KEY`, so all five Developer ID/notary values
   are absent; the app and the disk image are neither notarized nor stapled, and
   the notes and workflow summary say `Signing: ad-hoc` only.
-- Carried item (a), keyboard navigation: VJ measured Tab/Space activation and
-  the post-reset focus handoff under normal keyboard navigation. The standalone
-  Full Keyboard Access path was not measured.
-- Carried item (b), VoiceOver: activation and the exactly-once announcement were
-  verified in a real window; speech audibility was not, because no loopback
-  recording environment exists.
-- Carried item (c), GUI matrix: the manual sections of this checklist were not
+- Carried items: this release closed none of the items in
+  [Open carried items](#open-carried-items) below, and added two — the
+  standalone Full Keyboard Access path and VoiceOver speech audibility. The
+  keyboard evidence recorded here covers the Reset control under ordinary
+  keyboard navigation (Tab/Space activation and the post-reset focus handoff);
+  it does not verify the popover's Tab order.
+- Carried item, GUI matrix: the manual sections of this checklist were not
   re-executed for 0.5.2 because the host session was locked
   (`CGSSessionScreenIsLocked = true`) throughout release preparation. Behaviour
   rests on the automated tests plus VJ's acceptance and Jaylen's review at
   `42cd2f8`.
-- Carried item (d), from PR #42: the enlarged-text captures are a local
-  font-size simulation, not a reachable state in the fixed-type UI.
+- Carried item, enlarged text (from PR #42): the enlarged-text captures are a
+  local font-size simulation, not a reachable state in the fixed-type UI.
 - Screenshots: `docs/assets/readme/light-theme.png` and `black-theme.png` were
   not re-captured. They show the 340x510 popover in its default state; PR #42
   changes only the Settings card and its control is hidden at 25/5/15, and the
@@ -104,6 +104,34 @@ automated tests.
   frames, and strings). This is a source-level analysis, not a rendered check.
 - Exceptions: the feature shipped as a patch release by owner decision; no
   external native-speaker certification; the GUI exceptions above.
+
+## Open carried items
+
+Items raised by earlier releases that are still open. Carry this list forward
+when the release record is rewritten; remove an item only when a release
+verifies it closed, and name that release.
+
+- 2x display rendering not measured; the host has a single 1x display. (0.5.1)
+- CJK and Japanese dial number centre reads 245.5-247.5 px because of the
+  caption's 7 px line height, and Light `READY` contrast is about 4.16:1 against
+  the 4.5:1 small-text guideline; both are pre-existing and out of scope so far.
+  (0.5.1)
+- Nothing automatically ties the `LICENSE.txt` duration text to the WAV headers;
+  the packaged files were checked by hand. (0.5.1, PR #32)
+- The Clock alarm's last ~1.5 s reading into the next phase was not captured,
+  and no test encodes the 3.65 s uncapped negative case; the ring length comes
+  from the file headers and the 2.0 s cap. (0.5.1, PR #34)
+- The 1280x800 clamp is unit-tested (775 -> 759) but was not exercised on a
+  physical 1280x800 display. (0.5.1, PR #31)
+- Popover focus order is recorded as accessibility navigation order
+  (`AXChildrenInNavigationOrder`), not as a Tab-key walk; the non-activating
+  popover is not the key window while the app is in the background. (0.5.1)
+- The standalone Full Keyboard Access path is not measured; Tab/Space was
+  measured only for the Reset control under ordinary keyboard navigation.
+  (0.5.2)
+- VoiceOver speech audibility is not measured because there is no loopback
+  recording environment; activation and the exactly-once announcement are
+  verified in a real window. (0.5.2)
 
 ## Before tagging
 

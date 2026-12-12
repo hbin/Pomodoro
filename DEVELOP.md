@@ -575,9 +575,12 @@ git commit -m "Bump version to $VERSION"
 git push -u origin "release/$VERSION"
 gh pr create --base main --head "release/$VERSION" \
   --title "release: prepare $VERSION" --body-file <release-notes-draft>
-# merge once the required `test` and `localization` checks pass, then:
+# merge once the required `test` and `localization` checks pass, then tag the
+# merged commit on main: the squash merge creates a new commit object, and a tag
+# on the local bump commit fails preflight as not reachable from origin/main.
+TAG_MESSAGE="Describe this release in one concise sentence."
 git fetch origin
-git tag -a "v$VERSION" -m "Describe this release in one concise sentence."
+git tag -a "v$VERSION" -m "$TAG_MESSAGE" origin/main
 git push origin "v$VERSION"
 ```
 
@@ -593,9 +596,10 @@ git commit -m "Bump version to $VERSION"
 git push -u origin "release/$VERSION"
 gh pr create --base main --head "release/$VERSION" \
   --title "release: prepare $VERSION" --body-file <release-notes-draft>
-# merge once the required checks pass, then:
+# merge once the required checks pass, then tag the merged commit on main:
+TAG_MESSAGE="Describe this beta in one concise sentence."
 git fetch origin
-git tag -a "v$VERSION" -m "Describe this beta in one concise sentence."
+git tag -a "v$VERSION" -m "$TAG_MESSAGE" origin/main
 git push origin "v$VERSION"
 ```
 

@@ -170,21 +170,29 @@ Done when:
 
 ### 4. Tag and start the protected build
 
-Tag the **merged bump commit**, not the feature candidate:
+Tag the **merged bump commit on `origin/main`**, never the local bump commit
+and never the feature candidate:
 
 ```sh
 git fetch origin
-git tag -a vX.Y.Z -m "<one-sentence user-facing summary>" <merged-bump-commit>
+git tag -a vX.Y.Z -m "<one-sentence user-facing summary>" origin/main
 git push origin vX.Y.Z
 ```
+
+A squash or rebase merge creates a new commit object even when the tree is
+identical, so the commit you built and verified locally is not the commit on
+`main` — for 0.5.2 the local bump commit was `d14fab9` and the merged one
+`0e3dddb`, same tree. Tag the merged object. If `origin/main` has moved past the
+release merge, tag the merge commit by SHA and confirm it with
+`git rev-parse vX.Y.Z^{}` before pushing.
 
 The tag must be annotated, and `git rev-parse vX.Y.Z^{}` must equal the commit
 that carries the new `Resources/Info.plist`. That commit must already be on
 `origin/main`: `preflight` exits 1 with `... is not reachable from origin/main`
-when the bump commit has not landed yet, so merge the release pull request
-first and push the tag second. Tagging the feature candidate instead fails the
-same preflight step with `tag vX.Y.Z does not match Resources/Info.plist version
-v...`, because the candidate still carries the previous version.
+for a tag on the local bump commit, so merge the release pull request and fetch
+before tagging. Tagging the feature candidate instead fails the same preflight
+step with `tag vX.Y.Z does not match Resources/Info.plist version v...`, because
+the candidate still carries the previous version.
 
 The tag push is the only trigger for the Release workflow; it runs read-only
 `preflight` and `build` jobs, neither of which uses the protected environment,
