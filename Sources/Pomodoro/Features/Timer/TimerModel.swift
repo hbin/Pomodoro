@@ -128,6 +128,7 @@ final class TimerModel: ObservableObject {
     private let sounds: SoundPlayer
     private let ticker: any TickerScheduling
     private let dateProvider: @Sendable () -> Date
+    private let announceHandler: @MainActor (String) -> Void
     private var engine: TimerEngine
     private var powerObservers: [NSObjectProtocol] = []
     private var timerActivity: NSObjectProtocol?
@@ -146,7 +147,8 @@ final class TimerModel: ObservableObject {
         notifications: any NotificationScheduling = NotificationService(),
         sounds: SoundPlayer = SoundPlayer(),
         ticker: any TickerScheduling = RunLoopTicker(),
-        now: @escaping @Sendable () -> Date = { Date() }
+        now: @escaping @Sendable () -> Date = { Date() },
+        announce: @escaping @MainActor (String) -> Void = TimerModel.postAnnouncement
     ) {
         let languagePreference = LanguagePreferenceStore.load()
         L10n.setActiveLanguage(languagePreference.effectiveLanguage)
@@ -160,6 +162,7 @@ final class TimerModel: ObservableObject {
         self.sounds = sounds
         self.ticker = ticker
         self.dateProvider = now
+        self.announceHandler = announce
 
         let loaded = store.load()
         let restoredEndDate = loaded.state.timer.endDate
@@ -989,6 +992,10 @@ final class TimerModel: ObservableObject {
     }
 
     private func announce(_ message: String) {
+        announceHandler(message)
+    }
+
+    private static func postAnnouncement(_ message: String) {
         NSAccessibility.post(
             element: NSApp as Any,
             notification: .announcementRequested,

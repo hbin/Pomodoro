@@ -53,6 +53,15 @@ private final class DurationResetFocusStore: FocusSessionStoring {
     func load() throws -> [FocusSessionRecord] { [] }
 }
 
+@MainActor
+private final class DurationResetAnnouncements {
+    private(set) var messages: [String] = []
+
+    func record(_ message: String) {
+        messages.append(message)
+    }
+}
+
 final class TimerModelDurationResetTests: XCTestCase {
     private var directory: URL!
 
@@ -190,9 +199,53 @@ final class TimerModelDurationResetTests: XCTestCase {
     }
 
     @MainActor
+    func testSuccessfulResetAnnouncesOnceAndRepeatedResetDoesNot() throws {
+        let clock = DurationResetClock()
+        let announcements = DurationResetAnnouncements()
+        let (model, _, _) = try makeModel(
+            clock: clock,
+            durations: IntervalDurations(
+                focusMinutes: 40,
+                shortBreakMinutes: 12,
+                longBreakMinutes: 30
+            ),
+            announcements: announcements
+        )
+
+        model.resetDurationsToDefaults()
+
+        XCTAssertEqual(announcements.messages.count, 1)
+        XCTAssertEqual(
+            announcements.messages,
+            [L10n.string("announcements.durations_reset")]
+        )
+
+        model.resetDurationsToDefaults()
+
+        XCTAssertEqual(announcements.messages.count, 1)
+    }
+
+    @MainActor
+    func testResetWhenAlreadyAtDefaultsDoesNotAnnounce() throws {
+        let clock = DurationResetClock()
+        let announcements = DurationResetAnnouncements()
+        let (model, _, store) = try makeModel(
+            clock: clock,
+            announcements: announcements
+        )
+
+        model.resetDurationsToDefaults()
+
+        XCTAssertTrue(announcements.messages.isEmpty)
+        XCTAssertEqual(model.durations, .defaults)
+        XCTAssertEqual(store.load().state.durations, .defaults)
+    }
+
+    @MainActor
     private func makeModel(
         clock: DurationResetClock,
-        durations: IntervalDurations = .defaults
+        durations: IntervalDurations = .defaults,
+        announcements: DurationResetAnnouncements? = nil
     ) throws -> (TimerModel, DurationResetTicker, StateStore) {
         let store = StateStore(directory: directory)
         try store.save(
@@ -208,7 +261,10 @@ final class TimerModelDurationResetTests: XCTestCase {
             notifications: DurationResetNotifications(),
             sounds: SoundPlayer(chimeData: { _, _ in nil }),
             ticker: ticker,
-            now: { clock.date }
+            now: { clock.date },
+            announce: { message in
+                announcements?.record(message)
+            }
         )
         return (model, ticker, store)
     }
