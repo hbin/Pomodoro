@@ -1,11 +1,14 @@
 import AppKit
+import PomodoroCore
 import SwiftUI
 
 struct DurationColumn: View {
+    let phase: Phase
     let title: String
     let minutes: Int
     let isEditing: Bool
     let range: ClosedRange<Int>
+    let focus: FocusState<Phase?>.Binding
     let onBeginEditing: () -> Void
     let onEndEditing: () -> Void
     let onChange: (Int) -> Void
@@ -17,18 +20,22 @@ struct DurationColumn: View {
     @FocusState private var isFocused: Bool
 
     init(
+        phase: Phase,
         title: String,
         minutes: Int,
         isEditing: Bool,
         range: ClosedRange<Int>,
+        focus: FocusState<Phase?>.Binding,
         onBeginEditing: @escaping () -> Void,
         onEndEditing: @escaping () -> Void,
         onChange: @escaping (Int) -> Void
     ) {
+        self.phase = phase
         self.title = title
         self.minutes = minutes
         self.isEditing = isEditing
         self.range = range
+        self.focus = focus
         self.onBeginEditing = onBeginEditing
         self.onEndEditing = onEndEditing
         self.onChange = onChange
@@ -138,6 +145,7 @@ struct DurationColumn: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focused(focus, equals: phase)
         .help(helpText)
         .accessibilityLabel(title)
         .accessibilityValue(valueText)

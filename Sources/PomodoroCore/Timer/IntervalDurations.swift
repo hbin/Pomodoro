@@ -6,21 +6,37 @@ import Foundation
 public struct IntervalDurations: Codable, Sendable, Equatable {
     public static let allowedMinutes = 1...180
 
-    public static let defaults = IntervalDurations()
+    /// The shipped defaults. Every starting value, decoded fallback, and the
+    /// reset action read these constants so 25 / 5 / 15 live in one place.
+    public enum DefaultMinutes {
+        public static let focus = 25
+        public static let shortBreak = 5
+        public static let longBreak = 15
+    }
+
+    public static let defaults = IntervalDurations(
+        focusMinutes: DefaultMinutes.focus,
+        shortBreakMinutes: DefaultMinutes.shortBreak,
+        longBreakMinutes: DefaultMinutes.longBreak
+    )
 
     public var focusMinutes: Int
     public var shortBreakMinutes: Int
     public var longBreakMinutes: Int
 
     public init(
-        focusMinutes: Int = 25,
-        shortBreakMinutes: Int = 5,
-        longBreakMinutes: Int = 15
+        focusMinutes: Int = DefaultMinutes.focus,
+        shortBreakMinutes: Int = DefaultMinutes.shortBreak,
+        longBreakMinutes: Int = DefaultMinutes.longBreak
     ) {
         self.focusMinutes = Self.clamped(focusMinutes)
         self.shortBreakMinutes = Self.clamped(shortBreakMinutes)
         self.longBreakMinutes = Self.clamped(longBreakMinutes)
     }
+
+    /// Whether all three lengths already match the shipped defaults. The
+    /// Settings reset control is only offered when this is false.
+    public var isDefault: Bool { self == Self.defaults }
 
     public func minutes(for phase: Phase) -> Int {
         switch phase {

@@ -219,6 +219,25 @@ automated tests.
       interval untouched; the next interval uses the new length.
 - [ ] The menu-bar countdown reflects the actual active interval after a
       duration change.
+- [ ] With any of the three lengths changed, Reset to default appears about 12
+      points after the Time (minutes) heading in smaller secondary type; with
+      all three at default it is absent and the header row keeps the same
+      height, so nothing below it moves.
+- [ ] Reset to default restores 25/5/15 in one save, hides itself, and the
+      restored values survive relaunch. A second activation, or a launch that
+      already loads the defaults, does nothing and never flashes the control.
+- [ ] Reset to default while an interval runs or is paused leaves that
+      interval's remaining time and end date intact; the next interval uses the
+      restored defaults.
+- [ ] Keyboard activation of Reset to default moves focus to the Focus
+      duration control, and VoiceOver announces that all three lengths were
+      restored.
+- [ ] Reset to default works in all six languages and both themes, and moves
+      under the heading instead of clipping when text is enlarged. In that
+      two-line fallback, hiding the control after reset still reserves the
+      second line, so Focus, Auto-start break and the footer do not move; the
+      hidden slot is not focusable, is not in the accessibility tree, and has
+      no empty label read out.
 
 ### Restoration and wake recovery
 

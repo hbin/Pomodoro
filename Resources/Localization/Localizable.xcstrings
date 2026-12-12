@@ -56,6 +56,17 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "휴식을 시작했습니다" } }
       }
     },
+    "announcements.durations_reset" : {
+      "comment" : "VoiceOver announcement after Reset to default restores all three interval lengths. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus, short break, and long break restored to default." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "专注、短休息和长休息的时长已恢复为默认值。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "專注、短休息和長休息的時長已恢復為預設值。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中、短い休憩、長い休憩の時間を既定値に戻しました。" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã khôi phục thời lượng tập trung, nghỉ ngắn và nghỉ dài về mặc định." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중, 짧은 휴식, 긴 휴식 시간을 기본값으로 복원했습니다." } }
+      }
+    },
     "announcements.focus_complete" : {
       "comment" : "VoiceOver announcement after focus completes, including the recommended break length. Native review pending.",
       "localizations" : {
@@ -428,6 +439,39 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "%@を増やす" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tăng %@" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 늘리기" } }
+      }
+    },
+    "settings.durations.reset" : {
+      "comment" : "Secondary action beside the Time (minutes) heading that restores all three interval lengths. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset to default" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "恢复默认" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "恢復預設" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "既定値に戻す" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đặt lại mặc định" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "기본값으로 재설정" } }
+      }
+    },
+    "settings.durations.reset_a11y_hint" : {
+      "comment" : "VoiceOver hint for Reset to default. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restores the focus, short break, and long break lengths to their defaults." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将专注、短休息和长休息的时长恢复为默认值。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "將專注、短休息和長休息的時長恢復為預設值。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中、短い休憩、長い休憩の時間を既定値に戻します。" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Khôi phục thời lượng tập trung, nghỉ ngắn và nghỉ dài về mặc định." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중, 짧은 휴식, 긴 휴식 시간을 기본값으로 복원합니다." } }
+      }
+    },
+    "settings.durations.reset_help" : {
+      "comment" : "Tooltip for Reset to default. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restores the focus, short break, and long break lengths to their defaults." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "将专注、短休息和长休息的时长恢复为默认值。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "將專注、短休息和長休息的時長恢復為預設值。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中、短い休憩、長い休憩の時間を既定値に戻します。" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Khôi phục thời lượng tập trung, nghỉ ngắn và nghỉ dài về mặc định." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중, 짧은 휴식, 긴 휴식 시간을 기본값으로 복원합니다." } }
       }
     },
     "settings.durations.time_header" : {

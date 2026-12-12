@@ -21,11 +21,15 @@ public struct TimerState: Codable, Sendable, Equatable {
 
     public init(
         version: Int = TimerState.currentVersion,
-        selectedFocusMinutes: Int = 25,
+        selectedFocusMinutes: Int = IntervalDurations.DefaultMinutes.focus,
         phase: Phase = .focus,
         runState: RunState = .idle,
-        totalSeconds: TimeInterval = 25 * 60,
-        remainingSeconds: TimeInterval = 25 * 60,
+        totalSeconds: TimeInterval = TimeInterval(
+            IntervalDurations.DefaultMinutes.focus * 60
+        ),
+        remainingSeconds: TimeInterval = TimeInterval(
+            IntervalDurations.DefaultMinutes.focus * 60
+        ),
         endDate: Date? = nil,
         completedFocusCount: Int = 0,
         focusCyclePosition: Int? = nil
