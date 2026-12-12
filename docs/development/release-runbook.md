@@ -37,6 +37,9 @@ Stop and ask before proceeding when any of these is true:
 
 ### Recorded decision exceptions
 
+- **0.5.3 (2026-12-12): a completed feature change shipped as a patch.** The
+  owner chose 0.5.3 for the menu-bar Focus glyph change (PR #45) rather than a
+  minor bump, and the record is kept in `testing.md` the same way.
 - **0.5.2 (2026-12-12): a completed feature cycle shipped as a patch.** The
   owner chose "Ship as patch 0.5.2 instead" on the release item, so the Reset to
   default feature went out as `0.5.2` rather than the minor `0.6.0` this section

@@ -11,99 +11,80 @@ automated tests.
 
 ## Release record
 
-- Version: 0.5.2
-- Build: 28
+- Version: 0.5.3
+- Build: 29
 - Channel: stable
-- Tester: design review Jaylen and independent acceptance VJ at `42cd2f8`
-  (PR #42); release preparation Ops/CI (Embiid)
+- Tester: design review Jaylen for the flame glyph at 11 pt semibold;
+  independent acceptance VJ at `8f55dcc` (PR #45), including real menu-bar
+  captures on a 1x display; release preparation Ops/CI (Embiid)
 - Date: 2026-12-12
 - macOS version: 27.2.1 (26B131)
-- Scope: everything since `v0.5.1` (9 commits): the Settings **Reset to
-  default** control, the queued-focus-record fix for an unreadable ledger, five
-  internal refactors, a repository-hygiene cleanup, and the Sparkle appcast
-  channel fix.
-  - PR #42 `42cd2f8` (reset the three duration settings to default; design
-    review PASS, independent acceptance PASS) merged as `64552ad`.
-  - `92cc6a2` fix: keep queued focus records when the ledger cannot be read.
-  - `322b661`, `852050f`, `67855ec`, `5d95b53`, `3a50947` — internal refactors
-    and dead-string removal, no user-facing change.
-  - `7b8f2bf` chore: remove unused agent skills and team identities —
-    repository hygiene only, nothing shipped in the bundle.
-  - `912ba44` fix(release): keep stable appcasts in Sparkle's default
-    channel — first stable release to exercise it; the appcast ships with no
-    `<sparkle:channel>` element.
-- Release bump: `./scripts/bump-version.sh patch` (0.5.1/27 -> 0.5.2/28). The
-  owner chose a patch release for a completed feature cycle; see the 0.5.2
-  exception in [`release-runbook.md`](release-runbook.md).
-- Release PR: #43 `release: prepare 0.5.2 (28)`, CI run `48960127631` — `test`
+- Scope: everything since `v0.5.2` (2 commits).
+  - PR #45 `8f55dcc` (use the outline flame as the Focus glyph; design review
+    PASS, independent acceptance PASS) merged as `c0ddbda`. The Focus center
+    glyph in the menu-bar dial becomes the SF Symbols `flame` outline at 11 pt
+    semibold; both break glyphs stay `cup.and.saucer`, and the arc, the minutes
+    label, pause/resume, and the accessibility label/value are unchanged.
+  - PR #44 `b9cbb4b` docs(release): record 0.5.2 and the pull-request bump flow.
+- Release bump: `./scripts/bump-version.sh patch` (0.5.2/28 -> 0.5.3/29). This
+  is a patch release for a completed feature change; see the recorded decision
+  exceptions in [`release-runbook.md`](release-runbook.md).
+- Release PR: #46 `release: prepare 0.5.3 (29)`, CI run `48993790281` — `test`
   and `localization` SUCCESS, `app-bundle` skipped on a pull request. Squash
-  merged as `0e3dddb`, whose tree hash equals the locally verified commit
-  (`844867910fe5d65dbf6b25e0562346b9b974249d`).
-- Tag: annotated `v0.5.2`, tag object
-  `cb4bf3af4578088d1d7b5524e736712c2fda5cc3`, peeling to
-  `0e3dddb5b196b4fbbe344e975ca499bbc05937d8` — the merged bump commit, on
+  merged as `2ae57c1`, whose tree hash equals the locally verified commit
+  `afcf36d` (`98e531f1770262fe35c9eb10aadf68dbf7493710`).
+- Candidate CI: PR #45 run `48989684889` at `8f55dcc` — `test` and
+  `localization` SUCCESS, `app-bundle` skipped. Post-merge run `48993663637` on
+  `c0ddbda`: `test`, `localization`, `app-bundle` all SUCCESS.
+- Tag: annotated `v0.5.3`, tag object
+  `67c14c1e2b1e85793e37de4fe203f36bd50e56e7`, peeling to
+  `2ae57c1765d62d4f533943b924cfecdb198cd3d8` — the merged bump commit, on
   `main`.
 - Localization review: team internal cross-review, no external native-speaker
   certification.
-- Automated gate: at `0e3dddb`, `swift test` passed 200/200 (118
+- Automated gate: at the bump commit, `swift test` passed 200/200 (118
   `PomodoroTests` + 82 `PomodoroCoreTests`). `./scripts/build-app.sh debug`
   passed catalog installation, signing, and entitlement checks. `UNIVERSAL=1
-  CONFIG=release ./scripts/package-dmg.sh` produced `Version 0.5.2 (28)`,
+  CONFIG=release ./scripts/package-dmg.sh` produced `Version 0.5.3 (29)`,
   universal (`x86_64 arm64`); `codesign --verify --deep --strict` passed
   (ad-hoc); both SHA-256 checks, `unzip -t`, and `hdiutil verify` passed.
-  `check-localizations.swift` reported 934 values across 6 locales, and the
-  bundle carries all 12 `.strings` tables.
-- `spctl` on the ad-hoc path, measured: `rejected` for the app (exit 3) and
-  `rejected, source=no usable signature` for the DMG. That is the expected
-  result for an ad-hoc, non-notarized build; `release.yml` only runs `spctl` on
-  the Developer ID path, and nothing in this release claims Gatekeeper
-  acceptance.
-- Post-merge CI: run `48960265303` on `main` `0e3dddb` — `test`,
-  `localization`, and `app-bundle` all SUCCESS.
-- Release run `48960598311`: `preflight` and `build` SUCCESS. The first
-  `publish` attempt failed at the digest gate
-  (`RELEASE_APPROVED_DIGEST does not match the DMG digest.`) because the run
-  snapshot predated the variable update; `RELEASE_APPROVED_DIGEST` was set to
-  the build's DMG digest, only the `publish` job was rerun, and attempt 2
-  published. `build` was never rerun.
+  `check-localizations.swift` reported 934 values across 6 locales.
+- Release run `48994396448`: `preflight` 9 s and `build` 1 m 39 s SUCCESS. The
+  first `publish` attempt was approved at 15:59:33, never received a macOS
+  runner, and was cancelled at 16:14:33 with the deployment in `error`; GitHub
+  annotated the run with "Due to capacity constraints, jobs targeting macOS
+  arm64 runners may experience longer queue times." Only the `publish` job was
+  rerun, the owner approved the new attempt, and it published at 16:17:10.
+  `build` was never rerun, so the artifact and digests are the recorded ones.
 - Published artifacts, all public URLs 200: `Pomodoro.dmg`
-  `dba2b03547464803bed9999bb7d853708058cb849cde9c05d7dd35825f45717f`,
-  `Pomodoro-0.5.2.zip`
-  `db56d693079da67a44b8f9e8386d826c92df650fe95f924366c2dd0473edcbd4`,
+  `1ab9c9830a602ddbfe6b82803106c66b751c46bdb509b611a667665b69cb05fe`,
+  `Pomodoro-0.5.3.zip`
+  `867bed9a841f260b4b38e93319ab77cb8248787ff1d444cfa46c459987423c11`,
   `appcast.xml`
-  `d95408dd7eda1efa22ec9987901968cccb41865204c73e50593bba8e997eef02`. The DMG
+  `44ba219fd58603986c10b1843da97e3344b1da44e1e1ecdf7437ecc68a70c4f6`. The DMG
   digest equals `RELEASE_APPROVED_DIGEST`; both EdDSA signatures verify against
   `SUPublicEDKey` (the enclosure over the ZIP, the feed signature over the
-  appcast prefix); `build-info.txt` records tag object `cb4bf3a…`, peeled
-  `0e3dddb…`, main snapshot `0e3dddb…`, and `SIGNING_KIND=adhoc`. The
-  appcast is version 28 / 0.5.2 with no `<sparkle:channel>` element,
+  appcast prefix); `build-info.txt` records tag object `67c14c1…`, peeled
+  `2ae57c1…`, main snapshot `2ae57c1…`, and `SIGNING_KIND=adhoc`. The
+  appcast is version 29 / 0.5.3 with no `<sparkle:channel>` element,
   `releases/latest` serves it byte-identically, and the rolling `beta` release
   was updated to the same appcast.
 - Signing exception: ad-hoc stable release under the 2026-12-06 owner-approved
-  policy, re-confirmed by the owner for this release on 2026-12-12. `gh secret
-  list` shows only `SPARKLE_PRIVATE_KEY`, so all five Developer ID/notary values
-  are absent; the app and the disk image are neither notarized nor stapled, and
-  the notes and workflow summary say `Signing: ad-hoc` only.
+  policy, restated for this release by the owner through the release handoff.
+  `gh secret list` shows only `SPARKLE_PRIVATE_KEY`; the app and the disk image
+  are neither notarized nor stapled, and the notes and workflow summary say
+  `Signing: ad-hoc` only.
 - Carried items: this release closed none of the items in
-  [Open carried items](#open-carried-items) below, and added two — the
-  standalone Full Keyboard Access path and VoiceOver speech audibility. The
-  keyboard evidence recorded here covers the Reset control under ordinary
-  keyboard navigation (Tab/Space activation and the post-reset focus handoff);
-  it does not verify the popover's Tab order.
-- Carried item, GUI matrix: the manual sections of this checklist were not
-  re-executed for 0.5.2 because the host session was locked
-  (`CGSSessionScreenIsLocked = true`) throughout release preparation. Behaviour
-  rests on the automated tests plus VJ's acceptance and Jaylen's review at
-  `42cd2f8`.
-- Carried item, enlarged text (from PR #42): the enlarged-text captures are a
-  local font-size simulation, not a reachable state in the fixed-type UI.
-- Screenshots: `docs/assets/readme/light-theme.png` and `black-theme.png` were
-  not re-captured. They show the 340x510 popover in its default state; PR #42
-  changes only the Settings card and its control is hidden at 25/5/15, and the
-  popover-touching commits are output-neutral by source diff (identical fonts,
-  frames, and strings). This is a source-level analysis, not a rendered check.
+  [Open carried items](#open-carried-items) below and added none. The manual
+  checklist sections were not re-executed by release preparation; the behaviour
+  evidence is VJ's acceptance at `8f55dcc` (real menu-bar captures in idle,
+  running, paused, resumed, completed, and both break states, in an isolated
+  copy with bundle id `com.hb.pomodoro.focusflame`) plus the automated tests.
+- Screenshots: `docs/assets/readme` was not touched. The menu-bar glyph is not
+  part of the popover captures, and the popover rendering did not change in this
+  release.
 - Exceptions: the feature shipped as a patch release by owner decision; no
-  external native-speaker certification; the GUI exceptions above.
+  external native-speaker certification; the carried items above.
 
 ## Open carried items
 
