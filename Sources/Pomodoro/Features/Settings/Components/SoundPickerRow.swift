@@ -27,11 +27,11 @@ struct SoundPickerRow<Option: Hashable>: View {
     private var palette: Palette { Palette.forScheme(scheme) }
 
     var body: some View {
-        HStack(spacing: 0) {
-            SettingsRowHeading(title: title, detail: selectionDetail)
-            // Fit replay in the existing 32-point gap before the menu.
+        HStack(spacing: 8) {
+            SettingsRowHeading(title: title, detail: isOptionEnabled(selection) ? nil : unavailableLabel)
+                .help(selectionDetail)
+            Spacer(minLength: 0)
             if let onPreview, isOptionEnabled(selection) {
-                Spacer(minLength: 4)
                 Button(action: onPreview) {
                     Image(systemName: "play.circle")
                         .font(.system(size: 15, weight: .medium))
@@ -43,8 +43,6 @@ struct SoundPickerRow<Option: Hashable>: View {
                 .accessibilityLabel(previewLabel)
                 .accessibilityValue(selectedName)
                 .help(previewLabel)
-            } else {
-                Spacer(minLength: 32)
             }
             menu
         }

@@ -540,6 +540,11 @@ verifies it closed, and name that release.
       tooltip and footer with these messages in all six languages.
 - [ ] Replay each selected sound twice without changing the saved voice. None
       and unavailable recordings have no replay action.
+- [ ] Both sound menus and the language menu share a column. Verify that the
+      two replay buttons line up for short and long voice names, and that the
+      menu edges stay put when replay is hidden. Check switch and picker hints
+      with hover and VoiceOver. Continuous cycling, unavailable voices and
+      denied notifications keep visible explanations.
 - [ ] The focus-completion notification reads `Time for a break.` and fits both
       a waiting break and an auto-started break.
 - [ ] The break-completion notification reads `Time to focus.`, fits both a
@@ -557,8 +562,8 @@ verifies it closed, and name that release.
       stale notification is installed, authorization is requested at most once,
       and auto-start never creates a second ticker.
 - [ ] Chime and ticking settings behave as labeled.
-- [ ] Completion chime and Tick sound are each one row with a title, detail
-      and one voice menu: None, Synthetic, Wood, and Clock alarm / Clock
+- [ ] Completion chime and Tick sound each have a title, hover help and one
+      voice menu. Choices include None, Synthetic, Wood, and Clock alarm / Clock
       recording. A fresh install starts with chime Synthetic and tick None; an
       old state file with chimeEnabled true / tickEnabled false maps to
       Synthetic / None.

@@ -653,12 +653,12 @@
     "settings.menu_bar.minutes.detail" : {
       "comment" : "Detail for the menu-bar remaining-minutes toggle. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Clock time stays hidden when this is off." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "关闭后隐藏时钟时间。" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "關閉後隱藏時鐘時間。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "オフにすると時刻は表示されません。" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Ẩn giờ trên thanh menu khi tắt." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "끄면 시계 시간이 숨겨집니다." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show the minutes left beside the timer icon." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "在计时器图标旁显示剩余分钟数。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在計時器圖示旁顯示剩餘分鐘數。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タイマーの横に残り時間を分単位で表示します。" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hiển thị số phút còn lại bên cạnh biểu tượng hẹn giờ." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "타이머 아이콘 옆에 남은 시간을 분 단위로 표시합니다." } }
       }
     },
     "settings.menu_bar.minutes.title" : {
@@ -945,17 +945,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "このビルドでは利用できません" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không có trong bản này" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 빌드에서 사용할 수 없음" } }
-      }
-    },
-    "settings.subtitle" : {
-      "comment" : "Subtitle under the Settings heading. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "A quiet timer, nothing to manage." } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "安静的计时器，无需操心。" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "安靜的計時器，無需操心。" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "静かなタイマー。管理するものはありません。" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Một chiếc đồng hồ tĩnh lặng, không cần quản lý." } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "관리할 것 없는 조용한 타이머." } }
       }
     },
     "settings.title" : {
