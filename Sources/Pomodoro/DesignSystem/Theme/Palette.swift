@@ -15,6 +15,7 @@ struct Palette {
     let plaque: Color
     let ink: Color
     let mutedInk: Color
+    var secondaryText: Color { mutedInk.mix(with: ink, by: 0.2) }
     let tomato: Color
     let deepTomato: Color
     let brass: Color
@@ -24,7 +25,7 @@ struct Palette {
     let sage: Color
     let deepSage: Color
     /// Accent and primary fill for each mode. The accent is tuned for the
-    /// 9-point mode label and the channel arc; the fill is tuned for the
+    /// mode label and the channel arc; the fill is tuned for the
     /// 13.5-point primary label.
     let modeFocus: ModeColors
     let modeShort: ModeColors

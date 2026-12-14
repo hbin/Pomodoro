@@ -38,8 +38,8 @@ struct SoundPickerRow<Option: Hashable>: View {
             }
             if let note {
                 Text(note)
-                    .font(Typo.sans(9.7))
-                    .foregroundStyle(palette.mutedInk)
+                    .font(Typo.sans(11))
+                    .foregroundStyle(palette.secondaryText)
                     .lineLimit(1)
                     .fixedSize(horizontal: false, vertical: true)
             }

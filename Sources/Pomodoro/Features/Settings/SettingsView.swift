@@ -48,9 +48,9 @@ struct SettingsView: View {
                             .accessibilityLabel(L10n.string("settings.back"))
                         }
                         Text(L10n.string("settings.subtitle"))
-                            .font(Typo.sans(10.7))
-                            .foregroundStyle(palette.mutedInk)
-                            .frame(minHeight: Typo.lineHeight(10.7), alignment: .leading)
+                            .font(Typo.sans(11))
+                            .foregroundStyle(palette.secondaryText)
+                            .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
                             .padding(.top, 2)
 
                         sectionHeader(L10n.string("settings.section.timer"))
@@ -69,7 +69,6 @@ struct SettingsView: View {
                                 set: { model.setAutoStartBreak($0) }
                             )
                         )
-                        .padding(.top, 7)
 
                         settingRow(
                             title: L10n.string("settings.focus.auto_pomodoro.title"),
@@ -79,7 +78,6 @@ struct SettingsView: View {
                                 set: { model.setAutoStartFocus($0) }
                             )
                         )
-                        .padding(.top, 5)
 
                         sectionHeader(L10n.string("settings.section.sound"))
 
@@ -128,9 +126,9 @@ struct SettingsView: View {
 
                         if model.notificationStatus == .denied {
                             Text(L10n.string("settings.notifications.denied_detail"))
-                                .font(Typo.sans(10))
-                                .foregroundStyle(palette.mutedInk)
-                                .frame(minHeight: Typo.lineHeight(10), alignment: .leading)
+                                .font(Typo.sans(11))
+                                .foregroundStyle(palette.secondaryText)
+                                .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
                                 .padding(.top, 1)
                         }
                     }
@@ -155,8 +153,8 @@ struct SettingsView: View {
                 HStack(spacing: 6) {
                     HStack(spacing: 4) {
                         Text(versionText)
-                            .font(Typo.sans(9.5))
-                            .foregroundStyle(palette.mutedInk.opacity(0.8))
+                            .font(Typo.sans(10))
+                            .foregroundStyle(palette.secondaryText)
                         UpdateDot(
                             hasUpdate: updates.hasUpdate,
                             isExpanded: showsUpdatePanel,
@@ -365,7 +363,7 @@ struct SettingsView: View {
     private func sectionHeader(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(height: 1)
-                .padding(.top, 12)
+                .padding(.top, 10)
             Text(text)
                 .font(Typo.label(8.7))
                 .tracking(Typo.tracking(1.9))

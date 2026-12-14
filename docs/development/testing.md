@@ -308,15 +308,19 @@ verifies it closed, and name that release.
 - [ ] Rapid mode changes leave no stuck or duplicated readout: each swap
       replaces the previous one, and the duration always settles centered.
 - [ ] All three mode dots use the mode accent at full opacity; only the active
-      dot is wider. A single current-mode label below the dots names the mode;
-      the 32-point arrows expose hover help and announce the current mode.
+      dot is wider. A single current-mode label below the dots names the mode.
+- [ ] The visible dots stay 6 points apart in all three modes. Each target is
+      20 points tall and covers its half of each gap. Clicking either side of
+      the midpoint selects the nearer dot. Hovering a dot or arrow shows its destination
+      and configured minutes, including after duration or language changes.
+      VoiceOver still announces the selected dot and current mode on arrows.
 - [ ] The primary uses the active mode fill in every state: Focus brick,
       Short break leaf, Long break deep sage. Start, Pause, and completion share
       the fill; labels pass 4.5:1 and there is no second ink-key or rail style.
-- [ ] The primary exposes exactly two labels in every mode: `Start` while idle
-      or paused and `Pause` while running. Focus, Short break, and Long break
-      do not add mode or duration text to the button, and the completion screen
-      also uses `Start`.
+- [ ] In all six languages, Focus and both breaks show `Start` while idle,
+      `Pause` while running, and `Resume` while paused. VoiceOver describes
+      resuming the remaining time. Resume continues the same interval and
+      the completion screen still offers `Start`.
 - [ ] The timer primary is fixed at 190×49 and centered in the 300-point row
       in idle, running, and paused states. Start, Pause, resume, and pause keep
       its width, edges, and centerline fixed. The completion primary remains
@@ -382,8 +386,11 @@ verifies it closed, and name that release.
       unchanged, and VoiceOver still reads the status item's label and value
       rather than a glyph name.
 - [ ] A paused interval shows the paused status line and the paused footer tip.
-- [ ] Idle mode labels and footer tips reach 4.5:1 against the popover in both
-      themes; light mode uses the deeper mode accents.
+- [ ] In both themes with Reduce Transparency on and off, the mode name,
+      timer status, completion prompt, and footer tips stay readable on one
+      line at 4.5:1 contrast or better. Check editing tips and paused text
+      in all six languages. Settings descriptions, notification details and
+      the version stay legible without truncation or scrolling.
 - [ ] Settings uses the plain card background; no ambient rim, glow, or shade
       is visible there.
 - [ ] The Settings back control returns to the timer without closing the popover.

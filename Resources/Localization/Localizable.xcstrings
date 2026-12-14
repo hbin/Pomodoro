@@ -1085,8 +1085,19 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "이전 모드" } }
       }
     },
+    "timer.action.resume" : {
+      "comment" : "Primary button title for resuming a paused focus or break. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resume" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "继续" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "繼續" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "再開" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tiếp tục" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "재개" } }
+      }
+    },
     "timer.action.start" : {
-      "comment" : "Primary button title when idle, paused, or starting the offered interval. Native review pending.",
+      "comment" : "Primary button title when idle or starting the offered interval. Native review pending.",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Start" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始" } },
@@ -1171,6 +1182,17 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld分、準備完了" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "%lld phút, sẵn sàng" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "%lld분, 준비 완료" } }
+      }
+    },
+    "timer.a11y.resume_hint" : {
+      "comment" : "Accessibility hint for continuing the paused interval. Native review pending.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Resumes the timer from where it paused" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "从暂停处继续计时" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "從暫停處繼續計時" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一時停止したところからタイマーを再開します" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tiếp tục đếm giờ từ lúc tạm dừng" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지한 지점부터 타이머를 재개합니다" } }
       }
     },
     "timer.a11y.running_value" : {
