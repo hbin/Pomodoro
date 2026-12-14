@@ -188,6 +188,23 @@ final class TimerModelFocusSessionTests: XCTestCase {
     }
 
     @MainActor
+    func testEndingWhilePausedExcludesPauseAndStartsOneBreak() throws {
+        let clock = FocusSessionTestClock()
+        let (model, ticker, ledger) = try makeModel(autoStartBreak: true, clock: clock)
+        model.startFocus()
+        clock.advance(12)
+        model.togglePause()
+        clock.advance(240)
+        model.endInterval()
+        XCTAssertEqual(ledger.records.map(\.focusedSeconds), [12])
+        XCTAssertEqual(ledger.records.first?.completion, "endedEarly")
+        XCTAssertEqual(model.phase, .shortBreak)
+        XCTAssertEqual(model.snapshot.completedFocusCount, 0)
+        XCTAssertTrue(ticker.isRunning)
+        XCTAssertNil(try loadState().activeFocusSession)
+    }
+
+    @MainActor
     func testEarlyEndRecordsActualFocusedTimeExcludingPause() throws {
         let clock = FocusSessionTestClock()
         let durations = IntervalDurations(

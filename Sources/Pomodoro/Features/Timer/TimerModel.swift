@@ -36,8 +36,11 @@ struct MenuBarDescriptor: Equatable {
     var isActive: Bool
     var isPaused: Bool
     var isCompleted: Bool
-    var isBreak: Bool
+    var isBreak: Bool { phase.isBreak }
     var remainingMinutes: Int
+    var idleMinutes: Int
+    var endDate: Date?
+    var phase: Phase
     var progress: Double
 }
 
@@ -111,6 +114,7 @@ final class TimerModel: ObservableObject {
     /// Set when the completion screen starts its offered interval. The next
     /// timer presentation consumes it to sweep the ring from empty.
     @Published private(set) var completionStartSweepPending = false
+    @Published private(set) var completionPulse = 0
     @Published private(set) var currentTask: TaskIdentity?
     @Published private(set) var isEditingTask = false
     @Published private(set) var taskDraft = ""
@@ -352,8 +356,21 @@ final class TimerModel: ObservableObject {
         case .running, .paused:
             return snapshot.phase.isBreak ? .hidden : .readOnly
         case .completed:
-            return .readOnly
+            return isBreak ? .editable : .readOnly
         }
+    }
+
+    var taskEditingHint: String {
+        let empty = taskDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return L10n.string(empty ? "timer.task.hint.clear" : "timer.task.hint.editing")
+    }
+
+    var focusRhythmText: String {
+        let round = engine.currentFocusRound
+        return L10n.format(
+            round == TimerEngine.cycleLength ? "timer.tip.long_next" : "timer.tip.short_next",
+            round
+        )
     }
 
     /// The next interval shown by the completion screen. While a completed
@@ -421,8 +438,10 @@ final class TimerModel: ObservableObject {
             isActive: active,
             isPaused: snapshot.runState == .paused,
             isCompleted: completed,
-            isBreak: menuBarPhase.isBreak,
             remainingMinutes: remainingMinutes,
+            idleMinutes: durations.minutes(for: idlePhase),
+            endDate: snapshot.endDate,
+            phase: menuBarPhase,
             progress: progress
         )
     }
@@ -434,6 +453,15 @@ final class TimerModel: ObservableObject {
         guard isIdle, phase != idlePhase else { return }
         idlePhase = phase
         updateMenuBar(force: true)
+    }
+
+    func performPrimaryAction() {
+        switch runState {
+        case .idle: startIdleInterval()
+        case .paused, .running: togglePause()
+        case .completed:
+            if isBreak { startAnother() } else { takeBreak() }
+        }
     }
 
     func startIdleInterval() {
@@ -478,6 +506,7 @@ final class TimerModel: ObservableObject {
 
     /// Starts the focus offered by the completion screen.
     func startAnother() {
+        commitTaskEditIfNeeded()
         startAnother(after: 0, sweepsOnPresentation: true)
     }
 
@@ -553,7 +582,7 @@ final class TimerModel: ObservableObject {
     }
 
     func endInterval() {
-        guard engine.state.runState == .running else { return }
+        guard isRunning || isPaused else { return }
         let endedPhase = engine.state.phase
         let endedAt = dateProvider()
         let plannedSeconds = Int(engine.state.totalSeconds)
@@ -618,6 +647,7 @@ final class TimerModel: ObservableObject {
     }
 
     func doneForNow() {
+        commitTaskEditIfNeeded()
         engine.doneForNow()
         finishToIdle()
     }
@@ -695,13 +725,21 @@ final class TimerModel: ObservableObject {
         return true
     }
 
+    func previewTickSound() {
+        sounds.previewTick(tickSound)
+    }
+
+    func previewChimeSound() {
+        sounds.previewChime(chimeSound)
+    }
+
     func setTickSound(_ sound: TickSound) {
         tickSound = sound
         if sound == .none {
             lastTickSecond = nil
             sounds.stopPreview()
         } else {
-            sounds.previewTick(sound)
+            previewTickSound()
         }
         save()
     }
@@ -711,7 +749,7 @@ final class TimerModel: ObservableObject {
         if sound == .none {
             sounds.stopPreview()
         } else {
-            sounds.previewChime(sound)
+            previewChimeSound()
         }
         save()
     }
@@ -741,6 +779,7 @@ final class TimerModel: ObservableObject {
         durations = updated
         engine.applyDurations(updated)
         snapshot = engine.state
+        if isIdle { updateMenuBar() }
         save()
     }
 
@@ -790,6 +829,11 @@ final class TimerModel: ObservableObject {
         }
     }
 
+    func requestNotificationAuthorization() {
+        guard notificationStatus == .notDetermined else { return }
+        notificationReconciler.requestAuthorization()
+    }
+
     func openNotificationSettings() {
         let candidates = [
             "x-apple.systempreferences:com.apple.Notifications-Settings.extension?id=com.hb.pomodoro",
@@ -822,6 +866,7 @@ final class TimerModel: ObservableObject {
 
         switch event {
         case .completed(let phase):
+            completionPulse &+= 1
             if chimeEnabled {
                 sounds.playChime(for: phase, sound: chimeSound)
             }

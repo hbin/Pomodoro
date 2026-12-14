@@ -316,6 +316,25 @@ final class TimerModelNotificationTests: XCTestCase {
     }
 
     @MainActor
+    func testSettingsRequestDuringRestoredCountdownCannotReinstallAfterPause() async throws {
+        let clock = NotificationClock()
+        let (model, _, notifications) = try makeModel(timer: runningState(at: clock.date), clock: clock)
+        notifications.authorizationStatusResult = .notDetermined
+        let gate = NotificationSuspension()
+        notifications.authorizationGate = gate
+        model.activate()
+        await model.settleNotifications()
+        model.requestNotificationAuthorization()
+        await gate.waitUntilEntered()
+        model.requestNotificationAuthorization()
+        model.togglePause()
+        gate.release()
+        await model.settleNotifications()
+        XCTAssertNil(notifications.pending)
+        XCTAssertEqual(notifications.authorizationRequests, 1)
+    }
+
+    @MainActor
     func testRestoredRunningIntervalSchedulesWithoutRequestingAuthorization() async throws {
         let clock = NotificationClock()
         let timer = runningState(at: clock.date)

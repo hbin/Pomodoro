@@ -1,5 +1,9 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    @Entry var showsCompletionGlow = false
+}
+
 struct DialView: View {
     let timeText: String
     let caption: String
@@ -11,9 +15,7 @@ struct DialView: View {
     /// Whether an interval is active. The ring is empty otherwise; the readout
     /// uses the countdown transition only while true.
     var showsCountdown = false
-    /// Which way the readout travels when the value changes: `-1` to the left,
-    /// `1` to the right, `0` for no horizontal motion.
-    var readoutFlow = 0.0
+    @Environment(\.showsCompletionGlow) private var showsCompletionGlow
     /// Changes when the user selects another idle mode, so a mode change still
     /// runs the readout transition when both modes share the same duration.
     var readoutIdentity = 0
@@ -50,7 +52,6 @@ struct DialView: View {
         accent: Color,
         size: CGFloat,
         showsCountdown: Bool = false,
-        readoutFlow: Double = 0,
         readoutIdentity: Int = 0,
         accessibilityLabel: String,
         accessibilityValue: String,
@@ -63,7 +64,6 @@ struct DialView: View {
         self.accent = accent
         self.size = size
         self.showsCountdown = showsCountdown
-        self.readoutFlow = readoutFlow
         self.readoutIdentity = readoutIdentity
         self.accessibilityLabel = accessibilityLabel
         self.accessibilityValue = accessibilityValue
@@ -201,6 +201,14 @@ struct DialView: View {
             plaque(diameter: plaqueDiameter)
         }
         .frame(width: size, height: size)
+        .background {
+            if showsCompletionGlow {
+                Circle()
+                    .stroke(accent.opacity(0.55), lineWidth: 9)
+                    .blur(radius: 9)
+                    .transition(.opacity)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(accessibilityLabel))
         .accessibilityValue(Text(accessibilityValue))
@@ -264,6 +272,9 @@ struct DialView: View {
 
             VStack(spacing: diameter * 0.045) {
                 timeReadout(diameter: diameter)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(width: diameter * 0.94)
                 Text(caption)
                     .font(Typo.label(max(7.4, diameter * 0.047)))
                     .tracking(Typo.tracking(diameter * 0.011))
@@ -308,8 +319,10 @@ struct DialView: View {
             .clipped()
             .onChange(
                 of: ReadoutTransition(text: timeText, identity: readoutIdentity)
-            ) { old, _ in
-                swapReadout(from: old.text, window: diameter)
+            ) { old, new in
+                guard old.identity != new.identity else { return }
+                let direction: CGFloat = new.identity > old.identity ? -1 : 1
+                swapReadout(from: old.text, window: diameter, direction: direction)
             }
         }
     }
@@ -319,15 +332,13 @@ struct DialView: View {
     private static let entryStart = 0.15
     private static let swapEnd = 0.38
 
-    private func swapReadout(from old: String, window: CGFloat) {
-        // A readout with no direction to travel, as on the completion screen,
-        // swaps at once rather than sliding two values through one spot.
-        guard !reduceMotion, readoutFlow != 0, !showsCountdown else { return }
+    private func swapReadout(from old: String, window: CGFloat, direction: CGFloat) {
+        guard !reduceMotion, !showsCountdown else { return }
         swapGeneration += 1
         let generation = swapGeneration
         // A little more than the readout's own width, so a value clears the
         // window instead of leaving a sliver behind.
-        let travel = window * 0.86 * readoutFlow
+        let travel = window * 0.86 * direction
 
         // Park the outgoing value at rest and the incoming one offstage
         // before the strip starts to move.

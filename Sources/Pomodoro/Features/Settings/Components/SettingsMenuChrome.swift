@@ -13,9 +13,8 @@ private struct SettingsMenuChrome: ViewModifier {
     func body(content: Content) -> some View {
         content
             .menuStyle(.borderlessButton)
-            .fixedSize()
             .padding(.horizontal, 9)
-            .frame(height: 28)
+            .frame(width: 136, height: 28)
             .background {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(palette.plaque.opacity(0.28))

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The title/detail stack shared by every Settings row.
+/// Keep the second line for information that needs attention.
 struct SettingsRowHeading: View {
     let title: String
-    let detail: String
+    var detail: String? = nil
 
     @Environment(\.colorScheme) private var scheme
 
@@ -15,12 +15,12 @@ struct SettingsRowHeading: View {
                 .font(Typo.sans(12, weight: "Medium"))
                 .foregroundStyle(palette.ink.opacity(0.88))
                 .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
-            Text(detail)
-                .font(Typo.sans(11))
-                .foregroundStyle(palette.secondaryText)
-                .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
+            if let detail {
+                Text(detail)
+                    .font(Typo.sans(11))
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 }

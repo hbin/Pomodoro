@@ -146,7 +146,7 @@ final class TimerModelCurrentTaskTests: XCTestCase {
         clock.advance(61)
         ticker.fire()
         XCTAssertEqual(model.runState, .completed)
-        XCTAssertEqual(model.currentTaskRowMode, .readOnly)
+        XCTAssertEqual(model.currentTaskRowMode, .editable)
 
         model.startAnother()
         XCTAssertEqual(model.phase, .focus)
@@ -325,7 +325,47 @@ final class TimerModelCurrentTaskTests: XCTestCase {
     }
 
     @MainActor
-    func testEditingIsRejectedOutsideFocusIdleOrWhileSettingsAreShown() throws {
+    func testBreakOfferEditsAffectOnlyTheNextFocusSnapshot() throws {
+        let clock = CurrentTaskTestClock()
+        let (model, ticker, ledger) = try makeModel(currentTask: TaskIdentity(title: "First"), clock: clock)
+        model.startFocus()
+        clock.advance(60)
+        ticker.fire()
+        model.beginTaskEdit()
+        XCTAssertFalse(model.isEditingTask)
+        model.performPrimaryAction()
+        clock.advance(60)
+        ticker.fire()
+        model.beginTaskEdit()
+        model.updateTaskDraft("Next")
+        model.performPrimaryAction()
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(try loadState().activeFocusSession?.taskTitleSnapshot, "Next")
+        XCTAssertEqual(ledger.records.map(\.taskTitleSnapshot), ["First"])
+    }
+
+    @MainActor
+    func testLeavingLongBreakOfferKeepsEmptyDraftImplicitAndSavesRename() throws {
+        let clock = CurrentTaskTestClock()
+        let (model, ticker, _) = try makeModel(currentTask: TaskIdentity(title: "Original"), clock: clock)
+        model.startBreak(.longBreak)
+        clock.advance(60)
+        ticker.fire()
+        model.beginTaskEdit()
+        model.updateTaskDraft("")
+        model.openSettings()
+        XCTAssertEqual(model.currentTask?.title, "Original")
+        model.closeSettings()
+        model.beginTaskEdit()
+        model.updateTaskDraft("Later")
+        model.doneForNow()
+        XCTAssertFalse(model.isEditingTask)
+        XCTAssertEqual(try loadState().currentTask?.title, "Later")
+        XCTAssertNil(try loadState().activeFocusSession)
+    }
+
+    @MainActor
+    func testEditingIsRejectedDuringBreakIdleRunningFocusAndSettings() throws {
         let clock = CurrentTaskTestClock()
         let (model, _, _) = try makeModel(clock: clock)
 

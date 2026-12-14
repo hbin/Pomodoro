@@ -1,4 +1,5 @@
 import AppKit
+import PomodoroCore
 
 @MainActor
 final class StatusItemController: NSObject {
@@ -52,31 +53,42 @@ final class StatusItemController: NSObject {
             : ""
         button.font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .medium)
 
-        let value: String
-        if descriptor.isActive {
-            if descriptor.isBreak {
-                value = descriptor.isPaused
-                    ? L10n.count("status_bar.a11y.break_paused", descriptor.remainingMinutes)
-                    : L10n.count("status_bar.a11y.break_running", descriptor.remainingMinutes)
-            } else {
-                value = descriptor.isPaused
-                    ? L10n.count("status_bar.a11y.focus_paused", descriptor.remainingMinutes)
-                    : L10n.count("status_bar.a11y.focus_running", descriptor.remainingMinutes)
-            }
-        } else if descriptor.isCompleted {
-            value = descriptor.isBreak
-                ? L10n.string("status_bar.a11y.break_complete")
-                : L10n.string("status_bar.a11y.focus_complete")
-        } else {
-            value = L10n.string("status_bar.a11y.ready")
-        }
+        let value = descriptor.statusText
         button.setAccessibilityValue(value)
-        button.toolTip = descriptor.isActive || descriptor.isCompleted
-            ? L10n.format("status_bar.tooltip", value)
-            : L10n.string("status_bar.tooltip.ready")
+        var tooltip = L10n.format("status_bar.tooltip", value)
+        if descriptor.isActive, !descriptor.isPaused, let endDate = descriptor.endDate {
+            let time = endDate.formatted(date: .omitted, time: .shortened)
+            tooltip += "\n" + L10n.format("timer.status.ends_at", time)
+        }
+        button.toolTip = tooltip
     }
 
     var anchorButton: NSStatusBarButton? {
         statusItem.button
+    }
+}
+
+extension MenuBarDescriptor {
+    var statusText: String {
+        if isActive {
+            if isBreak {
+                return isPaused
+                    ? L10n.count("status_bar.a11y.break_paused", remainingMinutes)
+                    : L10n.count("status_bar.a11y.break_running", remainingMinutes)
+            }
+            return isPaused
+                ? L10n.count("status_bar.a11y.focus_paused", remainingMinutes)
+                : L10n.count("status_bar.a11y.focus_running", remainingMinutes)
+        }
+        if isCompleted {
+            return isBreak
+                ? L10n.string("status_bar.a11y.break_complete")
+                : L10n.string("status_bar.a11y.focus_complete")
+        }
+        switch phase {
+        case .focus: return L10n.count("timer.focus.with_minutes", idleMinutes)
+        case .shortBreak: return L10n.count("timer.break.short_with_minutes", idleMinutes)
+        case .longBreak: return L10n.count("timer.break.long_with_minutes", idleMinutes)
+        }
     }
 }

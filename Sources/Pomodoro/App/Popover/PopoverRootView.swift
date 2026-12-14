@@ -7,6 +7,8 @@ struct PopoverRootView: View {
     let taskPointerRegions: TaskPointerRegions
     @Environment(\.colorScheme) private var scheme
     @State private var showsUpdatePanel = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var showsCompletionGlow = false
 
     /// The timer card is a 2:3 portrait. Settings uses the same width but
     /// keeps its own content-measured height.
@@ -90,6 +92,7 @@ struct PopoverRootView: View {
                     )
                 } else {
                     content
+                        .environment(\.showsCompletionGlow, showsCompletionGlow && !reduceMotion)
                 }
             }
             .padding(.horizontal, SettingsCardMetrics.horizontalInset)
@@ -111,6 +114,14 @@ struct PopoverRootView: View {
         )
         .coordinateSpace(name: TaskPointerRegions.coordinateSpaceName)
         .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .onChange(of: model.completionPulse) { _, _ in
+            guard !reduceMotion, !model.isShowingSettings else { return }
+            withAnimation(.easeOut(duration: 0.18)) {
+                showsCompletionGlow = true
+            } completion: {
+                withAnimation(.easeInOut(duration: 0.55)) { showsCompletionGlow = false }
+            }
+        }
         .onChange(of: model.isShowingSettings) { _, isShowing in
             if !isShowing {
                 showsUpdatePanel = false
@@ -121,7 +132,7 @@ struct PopoverRootView: View {
     @ViewBuilder
     private var content: some View {
         if model.isCompleted {
-            CompletionPopoverView(model: model, ambient: ambient)
+            CompletionPopoverView(model: model, ambient: ambient, taskPointerRegions: taskPointerRegions)
         } else {
             TimerPopoverView(
                 model: model,

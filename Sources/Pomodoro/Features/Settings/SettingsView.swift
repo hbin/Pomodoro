@@ -46,20 +46,22 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(L10n.string("settings.back"))
+                            .help(L10n.string("settings.back"))
                         }
-                        Text(L10n.string("settings.subtitle"))
-                            .font(Typo.sans(11))
-                            .foregroundStyle(palette.secondaryText)
-                            .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
-                            .padding(.top, 2)
+                        if model.isRunning || model.isPaused {
+                            Text(L10n.string("settings.durations.next_interval"))
+                                .font(Typo.sans(11))
+                                .foregroundStyle(palette.secondaryText)
+                                .padding(.top, 4)
+                        }
 
                         sectionHeader(L10n.string("settings.section.timer"))
 
                         durationHeader
-                            .padding(.top, 8)
 
                         durationColumns
-                            .padding(.top, 4)
+                            .padding(.top, 6)
+                            .padding(.bottom, 12)
 
                         settingRow(
                             title: L10n.string("settings.focus.auto_break.title"),
@@ -78,13 +80,21 @@ struct SettingsView: View {
                                 set: { model.setAutoStartFocus($0) }
                             )
                         )
+                        .padding(.top, 8)
+
+                        if model.autoStartBreak && model.autoStartFocus {
+                            Text(L10n.string("settings.focus.continuous_detail"))
+                                .font(Typo.sans(11))
+                                .foregroundStyle(palette.secondaryText)
+                                .padding(.top, 4)
+                        }
 
                         sectionHeader(L10n.string("settings.section.sound"))
 
                         chimeSoundPickerRow
 
                         tickSoundPickerRow
-                            .padding(.top, 7)
+                            .padding(.top, 10)
 
                         sectionHeader(L10n.string("settings.section.menu_bar"))
 
@@ -100,7 +110,6 @@ struct SettingsView: View {
                         sectionHeader(L10n.string("settings.section.appearance"))
 
                         appearancePicker
-                            .padding(.top, 8)
 
                         languageRow
                             .padding(.top, 12)
@@ -117,12 +126,18 @@ struct SettingsView: View {
                                 .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer()
-                            Button(L10n.string("settings.notifications.open")) {
-                                model.openNotificationSettings()
+                            if model.notificationStatus == .notDetermined {
+                                Button(L10n.string("settings.notifications.request")) {
+                                    model.requestNotificationAuthorization()
+                                }
+                                .buttonStyle(QuietTextButtonStyle())
+                            } else {
+                                Button(L10n.string("settings.notifications.open")) {
+                                    model.openNotificationSettings()
+                                }
+                                .buttonStyle(QuietTextButtonStyle())
                             }
-                            .buttonStyle(QuietTextButtonStyle())
                         }
-                        .padding(.top, 8)
 
                         if model.notificationStatus == .denied {
                             Text(L10n.string("settings.notifications.denied_detail"))
@@ -235,6 +250,8 @@ struct SettingsView: View {
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
             unavailableLabel: L10n.string("settings.sound.chime_sound.unavailable"),
+            previewLabel: L10n.string("settings.sound.chime.preview"),
+            onPreview: model.chimeEnabled ? { model.previewChimeSound() } : nil,
             onSelect: { model.setChimeSound($0) }
         )
     }
@@ -249,6 +266,8 @@ struct SettingsView: View {
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
             unavailableLabel: L10n.string("settings.sound.tick_sound.unavailable"),
+            previewLabel: L10n.string("settings.sound.tick.preview"),
+            onPreview: model.tickEnabled ? { model.previewTickSound() } : nil,
             onSelect: { model.setTickSound($0) }
         )
     }
@@ -286,10 +305,7 @@ struct SettingsView: View {
 
     private var languageRow: some View {
         HStack(alignment: .center, spacing: 12) {
-            SettingsRowHeading(
-                title: L10n.string("settings.language.title"),
-                detail: model.languagePreference.detail
-            )
+            SettingsRowHeading(title: L10n.string("settings.language.title"))
             Spacer(minLength: 8)
             languageMenu
         }
@@ -363,19 +379,19 @@ struct SettingsView: View {
     private func sectionHeader(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(height: 1)
-                .padding(.top, 10)
+                .padding(.top, 14)
             Text(text)
-                .font(Typo.label(8.7))
-                .tracking(Typo.tracking(1.9))
-                .foregroundStyle(palette.mutedInk)
-                .frame(minHeight: Typo.lineHeight(8.7), alignment: .leading)
-                .padding(.top, 6)
+                .font(Typo.label(10))
+                .tracking(Typo.tracking(1.5))
+                .foregroundStyle(palette.secondaryText)
+                .frame(minHeight: Typo.lineHeight(10), alignment: .leading)
+                .padding(.vertical, 9)
         }
     }
 
     private func settingRow(title: String, detail: String, isOn: Binding<Bool>) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            SettingsRowHeading(title: title, detail: detail)
+            SettingsRowHeading(title: title)
             Spacer(minLength: 8)
             Toggle("", isOn: isOn)
                 .labelsHidden()
@@ -383,8 +399,10 @@ struct SettingsView: View {
                 .tint(palette.tomato)
                 .controlSize(.small)
                 .accessibilityLabel(title)
+                .accessibilityHint(detail)
         }
-        .padding(.top, 7)
+        .frame(minHeight: 24)
+        .help(detail)
     }
 
     private var durationHeader: some View {

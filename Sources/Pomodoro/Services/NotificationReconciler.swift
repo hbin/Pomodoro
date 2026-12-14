@@ -101,6 +101,15 @@ final class NotificationReconciler {
         return generation
     }
 
+    /// Keep the current timer intent, including a restored countdown that
+    /// could not install its notification before permission was granted.
+    func requestAuthorization() {
+        guard !hasRequestedAuthorization, !needsAuthorizationRequest else { return }
+        needsAuthorizationRequest = true
+        advanceGeneration()
+        startDrainIfNeeded()
+    }
+
     /// Requests that no interval-end notification remains.
     ///
     /// Every call advances the generation, including repeated cancels, so it
