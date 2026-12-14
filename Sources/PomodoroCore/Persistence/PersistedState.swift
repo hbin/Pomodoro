@@ -150,11 +150,7 @@ extension PersistedState {
         guard timer.runState == .idle else { return self }
 
         var normalized = self
-        normalized.timer.phase = .focus
-        normalized.timer.selectedFocusMinutes = durations.focusMinutes
-        normalized.timer.totalSeconds = TimeInterval(durations.focusMinutes * 60)
-        normalized.timer.remainingSeconds = normalized.timer.totalSeconds
-        normalized.timer.endDate = nil
+        normalized.timer.makeReady(.focus, durations: durations)
         return normalized
     }
 }

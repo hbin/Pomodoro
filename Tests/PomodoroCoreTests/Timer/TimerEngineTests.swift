@@ -407,6 +407,42 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.state.completedFocusCount, 1)
     }
 
+    func testRunningWithoutEndDateRestoresPausedWithClampedRemainder() {
+        let clock = TestClock()
+        let state = TimerState(
+            selectedFocusMinutes: 40,
+            runState: .running,
+            totalSeconds: 0,
+            remainingSeconds: 3000
+        )
+        var engine = makeEngine(clock, state: state)
+
+        XCTAssertNil(engine.restore())
+        XCTAssertEqual(engine.state.runState, .paused)
+        XCTAssertEqual(engine.state.totalSeconds, 2400)
+        XCTAssertEqual(engine.displaySeconds(), 2400)
+        XCTAssertEqual(engine.resume(), clock.date.addingTimeInterval(2400))
+    }
+
+    func testRestoredCompletionDiscardsStaleCountdownWithoutAdvancingCycle() {
+        let clock = TestClock()
+        let state = TimerState(
+            runState: .completed,
+            remainingSeconds: 120,
+            endDate: clock.date.addingTimeInterval(120),
+            completedFocusCount: 2,
+            focusCyclePosition: 4
+        )
+        var engine = makeEngine(clock, state: state)
+
+        XCTAssertNil(engine.restore())
+        XCTAssertEqual(engine.state.runState, .completed)
+        XCTAssertNil(engine.state.endDate)
+        XCTAssertEqual(engine.displaySeconds(), 0)
+        XCTAssertEqual(engine.state.completedFocusCount, 2)
+        XCTAssertEqual(engine.recommendedBreak.phase, .longBreak)
+    }
+
     func testRestorePausedPreservesRemainder() {
         let clock = TestClock()
         let state = TimerState(
