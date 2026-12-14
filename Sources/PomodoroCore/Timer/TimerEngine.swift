@@ -31,7 +31,7 @@ public struct TimerEngine {
     public mutating func applyDurations(_ durations: IntervalDurations) {
         self.durations = durations
         guard state.runState == .idle else { return }
-        makeReady(state.phase)
+        state.makeReady(state.phase, durations: durations)
     }
 
     private static func sanitized(
@@ -39,38 +39,28 @@ public struct TimerEngine {
         durations: IntervalDurations
     ) -> TimerState {
         var state = raw
+        state.completedFocusCount = max(0, state.completedFocusCount)
+        state.focusCyclePosition = max(0, state.focusCyclePosition)
+        if state.runState == .idle {
+            state.makeReady(.focus, durations: durations)
+            return state
+        }
+
         if !IntervalDurations.allowedMinutes.contains(state.selectedFocusMinutes) {
             state.selectedFocusMinutes = durations.focusMinutes
         }
-        state.completedFocusCount = max(0, state.completedFocusCount)
-        state.focusCyclePosition = max(0, state.focusCyclePosition)
-
-        switch state.runState {
-        case .idle:
-            state.phase = .focus
-            state.selectedFocusMinutes = durations.focusMinutes
+        if state.totalSeconds <= 0 {
             state.totalSeconds = TimeInterval(state.selectedFocusMinutes * 60)
-            state.remainingSeconds = state.totalSeconds
-            state.endDate = nil
-        case .running:
-            if state.endDate == nil {
-                state.runState = .paused
-            }
-            if state.totalSeconds <= 0 {
-                state.totalSeconds = TimeInterval(state.selectedFocusMinutes * 60)
-            }
-            state.remainingSeconds = clamped(state.remainingSeconds, to: state.totalSeconds)
-        case .paused:
-            if state.totalSeconds <= 0 {
-                state.totalSeconds = TimeInterval(state.selectedFocusMinutes * 60)
-            }
-            state.remainingSeconds = clamped(state.remainingSeconds, to: state.totalSeconds)
-            state.endDate = nil
-        case .completed:
-            if state.totalSeconds <= 0 {
-                state.totalSeconds = TimeInterval(state.selectedFocusMinutes * 60)
-            }
+        }
+        if state.runState == .completed {
             state.remainingSeconds = 0
+            state.endDate = nil
+            return state
+        }
+
+        state.remainingSeconds = clamped(state.remainingSeconds, to: state.totalSeconds)
+        if state.runState == .paused || state.endDate == nil {
+            state.runState = .paused
             state.endDate = nil
         }
         return state
@@ -106,10 +96,12 @@ public struct TimerEngine {
     }
 
     public var recommendedBreak: (minutes: Int, phase: Phase) {
-        let isLong = state.focusCyclePosition > 0 && state.focusCyclePosition % 4 == 0
-        return isLong
-            ? (durations.longBreakMinutes, .longBreak)
-            : (durations.shortBreakMinutes, .shortBreak)
+        let phase: Phase = isFocusCycleComplete ? .longBreak : .shortBreak
+        return (durations.minutes(for: phase), phase)
+    }
+
+    private var isFocusCycleComplete: Bool {
+        state.focusCyclePosition > 0 && state.focusCyclePosition.isMultiple(of: 4)
     }
 
     // MARK: - Lifecycle
@@ -185,10 +177,7 @@ public struct TimerEngine {
     @discardableResult
     public mutating func resume() -> Date? {
         guard state.runState == .paused, state.remainingSeconds > 0 else { return nil }
-        let endDate = now().addingTimeInterval(state.remainingSeconds)
-        state.endDate = endDate
-        state.runState = .running
-        return endDate
+        return startCountdown()
     }
 
     /// Ends the running interval and advances to the next interval in the
@@ -213,13 +202,8 @@ public struct TimerEngine {
             nextPhase = .focus
         }
 
-        let endDate: Date?
-        if autoStart {
-            endDate = begin(nextPhase, after: handoffDelay)
-        } else {
-            makeReady(nextPhase)
-            endDate = nil
-        }
+        state.makeReady(nextPhase, durations: durations)
+        let endDate = autoStart ? startCountdown(after: handoffDelay) : nil
 
         return TimerEndTransition(
             endedPhase: endedPhase,
@@ -241,40 +225,28 @@ public struct TimerEngine {
             endEarly()
             return
         }
-        resetFocusCycleIfComplete()
-        makeReady(.focus)
+        doneForNow()
     }
 
     public mutating func doneForNow() {
         resetFocusCycleIfComplete()
-        makeReady(.focus)
+        state.makeReady(.focus, durations: durations)
     }
 
     private mutating func begin(_ phase: Phase, after delay: TimeInterval = 0) -> Date {
-        let minutes = durations.minutes(for: phase)
-        state.selectedFocusMinutes = durations.focusMinutes
-        state.phase = phase
-        state.totalSeconds = TimeInterval(minutes * 60)
-        state.remainingSeconds = state.totalSeconds
-        let endDate = now().addingTimeInterval(max(0, delay) + state.totalSeconds)
+        state.makeReady(phase, durations: durations)
+        return startCountdown(after: delay)
+    }
+
+    private mutating func startCountdown(after delay: TimeInterval = 0) -> Date {
+        let endDate = now().addingTimeInterval(max(0, delay) + state.remainingSeconds)
         state.endDate = endDate
         state.runState = .running
         return endDate
     }
 
-    private mutating func makeReady(_ phase: Phase) {
-        state.selectedFocusMinutes = durations.focusMinutes
-        state.phase = phase
-        state.totalSeconds = TimeInterval(durations.minutes(for: phase) * 60)
-        state.remainingSeconds = state.totalSeconds
-        state.endDate = nil
-        state.runState = .idle
-    }
-
     private mutating func resetFocusCycleIfComplete() {
-        guard state.focusCyclePosition > 0, state.focusCyclePosition % 4 == 0 else {
-            return
-        }
+        guard isFocusCycleComplete else { return }
         state.completedFocusCount = 0
         state.focusCyclePosition = 0
     }

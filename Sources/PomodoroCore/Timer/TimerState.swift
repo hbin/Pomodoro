@@ -47,6 +47,16 @@ public struct TimerState: Codable, Sendable, Equatable {
 
     public static var initial: TimerState { TimerState() }
 
+    /// Prepare a full interval without changing either focus counter.
+    mutating func makeReady(_ phase: Phase, durations: IntervalDurations) {
+        self.phase = phase
+        runState = .idle
+        selectedFocusMinutes = durations.focusMinutes
+        totalSeconds = TimeInterval(durations.minutes(for: phase) * 60)
+        remainingSeconds = totalSeconds
+        endDate = nil
+    }
+
     private enum CodingKeys: String, CodingKey {
         case version
         case selectedFocusMinutes
@@ -62,18 +72,20 @@ public struct TimerState: Codable, Sendable, Equatable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = TimerState()
-        version = try container.decodeIfPresent(Int.self, forKey: .version) ?? defaults.version
-        selectedFocusMinutes = try container.decodeIfPresent(Int.self, forKey: .selectedFocusMinutes) ?? defaults.selectedFocusMinutes
-        phase = try container.decodeIfPresent(Phase.self, forKey: .phase) ?? defaults.phase
-        runState = try container.decodeIfPresent(RunState.self, forKey: .runState) ?? defaults.runState
-        totalSeconds = try container.decodeIfPresent(TimeInterval.self, forKey: .totalSeconds) ?? defaults.totalSeconds
-        remainingSeconds = try container.decodeIfPresent(TimeInterval.self, forKey: .remainingSeconds) ?? defaults.remainingSeconds
-        endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
-        completedFocusCount = try container.decodeIfPresent(Int.self, forKey: .completedFocusCount) ?? defaults.completedFocusCount
-        focusCyclePosition = max(
-            0,
-            try container.decodeIfPresent(Int.self, forKey: .focusCyclePosition)
-                ?? completedFocusCount
+        try self.init(
+            version: container.decodeIfPresent(Int.self, forKey: .version) ?? defaults.version,
+            selectedFocusMinutes: container.decodeIfPresent(Int.self, forKey: .selectedFocusMinutes)
+                ?? defaults.selectedFocusMinutes,
+            phase: container.decodeIfPresent(Phase.self, forKey: .phase) ?? defaults.phase,
+            runState: container.decodeIfPresent(RunState.self, forKey: .runState) ?? defaults.runState,
+            totalSeconds: container.decodeIfPresent(TimeInterval.self, forKey: .totalSeconds)
+                ?? defaults.totalSeconds,
+            remainingSeconds: container.decodeIfPresent(TimeInterval.self, forKey: .remainingSeconds)
+                ?? defaults.remainingSeconds,
+            endDate: container.decodeIfPresent(Date.self, forKey: .endDate),
+            completedFocusCount: container.decodeIfPresent(Int.self, forKey: .completedFocusCount)
+                ?? defaults.completedFocusCount,
+            focusCyclePosition: container.decodeIfPresent(Int.self, forKey: .focusCyclePosition)
         )
     }
 }

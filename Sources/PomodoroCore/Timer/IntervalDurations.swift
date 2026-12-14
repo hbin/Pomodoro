@@ -66,18 +66,13 @@ public struct IntervalDurations: Codable, Sendable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        let defaults = IntervalDurations.defaults
-        focusMinutes = Self.clamped(
-            try container.decodeIfPresent(Int.self, forKey: .focusMinutes)
-                ?? defaults.focusMinutes
-        )
-        shortBreakMinutes = Self.clamped(
-            try container.decodeIfPresent(Int.self, forKey: .shortBreakMinutes)
-                ?? defaults.shortBreakMinutes
-        )
-        longBreakMinutes = Self.clamped(
-            try container.decodeIfPresent(Int.self, forKey: .longBreakMinutes)
-                ?? defaults.longBreakMinutes
+        try self.init(
+            focusMinutes: container.decodeIfPresent(Int.self, forKey: .focusMinutes)
+                ?? DefaultMinutes.focus,
+            shortBreakMinutes: container.decodeIfPresent(Int.self, forKey: .shortBreakMinutes)
+                ?? DefaultMinutes.shortBreak,
+            longBreakMinutes: container.decodeIfPresent(Int.self, forKey: .longBreakMinutes)
+                ?? DefaultMinutes.longBreak
         )
     }
 }
