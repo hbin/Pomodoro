@@ -16,9 +16,9 @@ struct SettingsRowHeading: View {
                 .foregroundStyle(palette.ink.opacity(0.88))
                 .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
             Text(detail)
-                .font(Typo.sans(9.7))
-                .foregroundStyle(palette.mutedInk)
-                .frame(minHeight: Typo.lineHeight(9.7), alignment: .leading)
+                .font(Typo.sans(11))
+                .foregroundStyle(palette.secondaryText)
+                .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
         }

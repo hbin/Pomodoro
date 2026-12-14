@@ -51,8 +51,8 @@ struct CompletionPopoverView: View {
             Spacer(minLength: 8)
 
             Text(bodyText)
-                .font(Typo.sans(10.7))
-                .foregroundStyle(palette.mutedInk)
+                .font(Typo.sans(11.5))
+                .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.9)
                 .frame(maxWidth: .infinity, minHeight: 28, alignment: .bottom)

@@ -43,8 +43,8 @@ struct TimerPopoverView: View {
 
     private var activeStatus: some View {
         Text(activeStatusText)
-            .font(Typo.sans(10.7))
-            .foregroundStyle(palette.mutedInk)
+            .font(Typo.sans(11.5))
+            .foregroundStyle(palette.secondaryText)
             .lineLimit(1)
             .minimumScaleFactor(0.9)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -115,10 +115,11 @@ struct TimerPopoverView: View {
             Spacer(minLength: 8)
 
             Text(footerTip)
-                .font(Typo.sans(9.7))
-                .foregroundStyle(palette.mutedInk)
+                .font(Typo.sans(11))
+                .foregroundStyle(palette.secondaryText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.9)
+                .frame(height: Typo.lineHeight(11))
                 .padding(.top, 10)
                 .onTapGesture {
                     model.commitTaskEditIfNeeded()
@@ -185,9 +186,10 @@ struct TimerPopoverView: View {
     }
 
     private var modeSelector: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
                 ForEach(IdleMode.allCases) { mode in
+                    let label = mode.accessibilityLabel(in: model.durations)
                     Button {
                         guard mode != idleMode else { return }
                         // The modes are ordered left to right on screen, so a
@@ -198,20 +200,25 @@ struct TimerPopoverView: View {
                         Capsule()
                             .fill(accent)
                             .frame(width: mode == idleMode ? 14 : 5, height: 5)
-                            .frame(height: 12)
+                            .padding(.horizontal, 3)
+                            .frame(height: 20)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(mode.accessibilityLabel(in: model.durations))
+                    .accessibilityLabel(label)
                     .accessibilityAddTraits(mode == idleMode ? [.isSelected] : [])
+                    .help(label)
                 }
             }
+            // Extend the targets into the gap below the dial, clear of the label.
+            .frame(height: 14, alignment: .bottom)
             Text(idleMode.selectorLabel)
-                .font(Typo.sans(9, weight: "DemiBold"))
+                .font(Typo.sans(10.5, weight: "DemiBold"))
+                .frame(height: 14)
                 .tracking(0.12)
                 .textCase(.uppercase)
                 .lineLimit(1)
-                .foregroundStyle(accent)
+                .foregroundStyle(scheme == .dark ? accent.mix(with: palette.ink, by: 0.15) : accent)
         }
         .frame(height: 28)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: idleMode)
@@ -254,9 +261,7 @@ struct TimerPopoverView: View {
             L10n.string(offset < 0 ? "timer.action.previous_mode" : "timer.action.next_mode")
         )
         .accessibilityValue(idleMode.selectorLabel)
-        .help(
-            L10n.string(offset < 0 ? "timer.action.previous_mode" : "timer.action.next_mode")
-        )
+        .help(target?.accessibilityLabel(in: model.durations) ?? "")
         .opacity(isAvailable ? 1 : 0)
         .scaleEffect(isAvailable ? 1 : 0.84)
         .offset(x: isAvailable ? 0 : CGFloat(offset) * 6)
@@ -345,9 +350,9 @@ struct TimerPopoverView: View {
     }
 
     private var primaryButtonTitle: String {
-        model.isRunning
-            ? L10n.string("timer.action.pause")
-            : L10n.string("timer.action.start")
+        if model.isRunning { return L10n.string("timer.action.pause") }
+        if model.isPaused { return L10n.string("timer.action.resume") }
+        return L10n.string("timer.action.start")
     }
 
     private var primaryButtonIcon: String {
@@ -355,10 +360,9 @@ struct TimerPopoverView: View {
     }
 
     private var primaryButtonHint: String {
-        if model.isRunning {
-            return L10n.string("timer.a11y.pause_hint")
-        }
-        return (model.isIdle ? idleMode : IdleMode(phase: model.phase)).startHint
+        if model.isRunning { return L10n.string("timer.a11y.pause_hint") }
+        if model.isPaused { return L10n.string("timer.a11y.resume_hint") }
+        return idleMode.startHint
     }
 }
 
