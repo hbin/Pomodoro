@@ -72,6 +72,10 @@ final class PopoverController: NSObject {
         panel.tabbingMode = .disallowed
         panel.hidesOnDeactivate = false
         panel.isExcludedFromWindowsMenu = true
+        panel.onTimerKey = { [weak self] event in
+            guard let self, !self.isMenuTracking else { return false }
+            return self.model.handleTimerKey(event)
+        }
         panel.onCancel = { [weak self] in
             guard let self else { return }
             if self.model.cancelTaskEditIfNeeded() {
@@ -382,12 +386,48 @@ enum EditingKeyEquivalent {
     }
 }
 
+extension TimerModel {
+    // Only unhandled keys reach the panel. Focused controls retain their
+    // native activation keys, and a field editor owns the entire keystroke.
+    func handleTimerKey(_ event: NSEvent) -> Bool {
+        guard !isShowingSettings, !isEditingTask,
+              event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]) else {
+            return false
+        }
+        switch event.specialKey {
+        case .leftArrow, .rightArrow:
+            guard isIdle else { return false }
+            let offset = event.specialKey == .leftArrow ? -1 : 1
+            if let mode = IdleMode(phase: idlePhase).neighbour(by: offset) {
+                selectIdlePhase(mode.phase)
+            }
+        case .carriageReturn, .enter:
+            if !event.isARepeat { performPrimaryAction() }
+        default:
+            guard event.charactersIgnoringModifiers == " " else { return false }
+            if !event.isARepeat { performPrimaryAction() }
+        }
+        return true
+    }
+}
+
 @MainActor
 private final class TimerPanel: NSPanel {
+    var onTimerKey: ((NSEvent) -> Bool)?
     var onCancel: (() -> Void)?
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { false }
+
+    override func keyDown(with event: NSEvent) {
+        if event.charactersIgnoringModifiers == "\u{1B}",
+           event.modifierFlags.isDisjoint(with: [.command, .control, .option, .shift]) {
+            if !event.isARepeat { onCancel?() }
+            return
+        }
+        if !(firstResponder is NSTextView), onTimerKey?(event) == true { return }
+        super.keyDown(with: event)
+    }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         if super.performKeyEquivalent(with: event) {

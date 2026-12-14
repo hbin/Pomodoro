@@ -575,8 +575,8 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.state.totalSeconds, 1500)
         XCTAssertEqual(engine.remaining(), 1440, accuracy: 0.001)
 
-        XCTAssertNil(engine.endInterval(autoStart: false))
-        XCTAssertEqual(engine.state.runState, .paused)
+        XCTAssertEqual(engine.endInterval(autoStart: false)?.nextPhase, .shortBreak)
+        XCTAssertEqual(engine.state.runState, .idle)
 
         engine.doneForNow()
         XCTAssertEqual(engine.state.runState, .idle)
@@ -908,17 +908,26 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.state.completedFocusCount, 0)
     }
 
-    func testPausedIntervalHasNoEndControlTransition() {
+    func testEndingPausedFocusAdvancesOnceAndRecommendsLongBreakOnFourthRound() {
         let clock = TestClock()
         var engine = makeEngine(clock)
-        engine.startFocus()
-        clock.advance(60)
+        for round in 1...4 {
+            engine.startFocus()
+            clock.advance(60)
+            engine.pause()
+            XCTAssertEqual(engine.currentFocusRound, round)
+            clock.advance(3600)
+            let next = engine.endEarly()
+            XCTAssertEqual(next?.nextPhase, round == 4 ? .longBreak : .shortBreak)
+            XCTAssertNil(engine.endEarly())
+            XCTAssertEqual(engine.state.focusCyclePosition, round)
+            XCTAssertEqual(engine.state.completedFocusCount, 0)
+        }
+        engine.startBreak(.longBreak)
         engine.pause()
-
-        XCTAssertNil(engine.endInterval(autoStart: true))
-        XCTAssertNil(engine.endEarly())
-        XCTAssertEqual(engine.state.runState, .paused)
-        XCTAssertEqual(engine.state.focusCyclePosition, 0)
-        XCTAssertEqual(engine.state.completedFocusCount, 0)
+        let transition = engine.endInterval(autoStart: true)
+        XCTAssertEqual(transition?.nextPhase, .focus)
+        XCTAssertEqual(transition?.endDate, clock.date.addingTimeInterval(1501))
+        XCTAssertEqual(engine.currentFocusRound, 1)
     }
 }

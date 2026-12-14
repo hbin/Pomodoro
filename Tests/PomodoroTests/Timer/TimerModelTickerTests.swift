@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import PomodoroCore
 import UserNotifications
@@ -140,6 +141,58 @@ final class TimerModelTickerTests: XCTestCase {
         XCTAssertEqual(model.runState, .paused)
         XCTAssertFalse(ticker.isRunning)
         XCTAssertEqual(ticker.startCalls, 0)
+    }
+
+    @MainActor
+    func testPanelKeysRespectEditingBoundariesAndIgnoreHeldSpace() throws {
+        let (model, ticker, _) = try makeModel(clock: ManualClock())
+        func key(_ text: String, repeatKey: Bool = false) -> NSEvent {
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                windowNumber: 0, context: nil, characters: text, charactersIgnoringModifiers: text,
+                isARepeat: repeatKey, keyCode: 0
+            )!
+        }
+        model.beginTaskEdit()
+        XCTAssertFalse(model.handleTimerKey(key(" ")))
+        XCTAssertFalse(model.handleTimerKey(key("\r")))
+        XCTAssertFalse(model.handleTimerKey(key("\u{F703}")))
+        model.cancelTaskEdit()
+        model.openSettings()
+        XCTAssertFalse(model.handleTimerKey(key(" ")))
+        model.closeSettings()
+        XCTAssertTrue(model.handleTimerKey(key("\u{F702}")))
+        XCTAssertEqual(model.idlePhase, .focus)
+        XCTAssertTrue(model.handleTimerKey(key("\u{F703}")))
+        XCTAssertEqual(model.idlePhase, .shortBreak)
+        XCTAssertTrue(model.handleTimerKey(key("\r")))
+        XCTAssertEqual(model.phase, .shortBreak)
+        XCTAssertTrue(ticker.isRunning)
+        XCTAssertTrue(model.handleTimerKey(key(" ")))
+        XCTAssertTrue(model.handleTimerKey(key(" ", repeatKey: true)))
+        XCTAssertTrue(model.isPaused)
+        XCTAssertFalse(ticker.isRunning)
+    }
+
+    @MainActor
+    func testMenuFollowsConfiguredIdleDurationAndFrozenPause() throws {
+        let clock = ManualClock()
+        let (model, _, _) = try makeModel(clock: clock)
+        var latest: MenuBarDescriptor?
+        model.onMenuBarChange = { latest = $0 }
+        model.selectIdlePhase(.longBreak)
+        model.setDurationMinutes(12, for: .longBreak)
+        XCTAssertEqual(latest?.idleMinutes, 12)
+        XCTAssertEqual(latest?.phase, .longBreak)
+        model.performPrimaryAction()
+        XCTAssertEqual(latest?.endDate, clock.date.addingTimeInterval(720))
+        clock.advance(61)
+        model.togglePause()
+        XCTAssertNil(latest?.endDate)
+        XCTAssertEqual(latest?.remainingMinutes, 11)
+        clock.advance(60)
+        model.performPrimaryAction()
+        XCTAssertEqual(latest?.endDate, clock.date.addingTimeInterval(659))
     }
 
     @MainActor

@@ -1,9 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// One SOUND row: title and detail on the left, a single voice menu on the
-/// right. r3 removed the separate switch and preview button; the menu is the
-/// on/off control (None) and choosing a voice previews it once.
+/// The menu selects a sound or None. Replay leaves the selection unchanged.
 struct SoundPickerRow<Option: Hashable>: View {
     let title: String
     let detail: String
@@ -11,18 +9,17 @@ struct SoundPickerRow<Option: Hashable>: View {
     let options: [Option]
     let name: (Option) -> String
     let isOptionEnabled: (Option) -> Bool
-    /// Localized notice for a voice this build cannot play. Used as the
-    /// menu-item suffix and, when the stored selection is one of them, as the
-    /// muted line below the row.
     let unavailableLabel: String
+    let previewLabel: String
+    let onPreview: (() -> Void)?
     let onSelect: (Option) -> Void
 
     private var selectedName: String {
         name(selection)
     }
 
-    private var note: String? {
-        isOptionEnabled(selection) ? nil : unavailableLabel
+    private var selectionDetail: String {
+        isOptionEnabled(selection) ? detail : unavailableLabel
     }
 
     @Environment(\.colorScheme) private var scheme
@@ -30,19 +27,26 @@ struct SoundPickerRow<Option: Hashable>: View {
     private var palette: Palette { Palette.forScheme(scheme) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(alignment: .center, spacing: 12) {
-                SettingsRowHeading(title: title, detail: detail)
-                Spacer(minLength: 8)
-                menu
+        HStack(spacing: 0) {
+            SettingsRowHeading(title: title, detail: selectionDetail)
+            // Fit replay in the existing 32-point gap before the menu.
+            if let onPreview, isOptionEnabled(selection) {
+                Spacer(minLength: 4)
+                Button(action: onPreview) {
+                    Image(systemName: "play.circle")
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(palette.mutedInk)
+                        .frame(width: 28, height: 28)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(previewLabel)
+                .accessibilityValue(selectedName)
+                .help(previewLabel)
+            } else {
+                Spacer(minLength: 32)
             }
-            if let note {
-                Text(note)
-                    .font(Typo.sans(11))
-                    .foregroundStyle(palette.secondaryText)
-                    .lineLimit(1)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            menu
         }
     }
 
@@ -69,7 +73,7 @@ struct SoundPickerRow<Option: Hashable>: View {
                 .lineLimit(1)
                 .foregroundStyle(palette.ink.opacity(0.84))
         }
-        .settingsMenuChrome(label: title, value: selectedName, help: detail)
+        .settingsMenuChrome(label: title, value: selectedName, help: selectionDetail)
     }
 
     private func label(for option: Option) -> String {

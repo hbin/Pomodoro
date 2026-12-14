@@ -100,8 +100,13 @@ public struct TimerEngine {
         return (durations.minutes(for: phase), phase)
     }
 
+    /// One-based position of a focus that has started but has not yet advanced the cycle.
+    public var currentFocusRound: Int { state.focusCyclePosition % Self.cycleLength + 1 }
+
+    public static let cycleLength = 4
+
     private var isFocusCycleComplete: Bool {
-        state.focusCyclePosition > 0 && state.focusCyclePosition.isMultiple(of: 4)
+        state.focusCyclePosition > 0 && state.focusCyclePosition.isMultiple(of: Self.cycleLength)
     }
 
     // MARK: - Lifecycle
@@ -180,7 +185,7 @@ public struct TimerEngine {
         return startCountdown()
     }
 
-    /// Ends the running interval and advances to the next interval in the
+    /// Ends a running or paused interval and advances to the next interval in the
     /// Pomodoro cycle. An early-ended focus advances the cycle without counting
     /// as a natural completion. Auto-start controls whether the next interval
     /// begins running or waits in its Ready state.
@@ -189,7 +194,7 @@ public struct TimerEngine {
         autoStart: Bool,
         handoffDelay: TimeInterval = TimerEngine.endControlHandoffDelay
     ) -> TimerEndTransition? {
-        guard state.runState == .running else { return nil }
+        guard state.runState == .running || state.runState == .paused else { return nil }
 
         let endedPhase = state.phase
         let nextPhase: Phase
@@ -213,7 +218,7 @@ public struct TimerEngine {
         )
     }
 
-    /// Ends the running interval into the next interval's Ready state.
+    /// Ends the running or paused interval into the next interval's Ready state.
     @discardableResult
     public mutating func endEarly() -> TimerEndTransition? {
         endInterval(autoStart: false)

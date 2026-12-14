@@ -84,6 +84,23 @@ final class TimerModelSoundSettingsTests: XCTestCase {
     }
 
     @MainActor
+    func testPreviewingBothCurrentSoundsPreservesChoices() throws {
+        let store = StateStore(directory: directory)
+        try store.save(PersistedState(tickSound: .synthetic, chimeSound: .wood))
+        let channel = RecordingPreviewChannel()
+        let model = makeModel(store: store, channel: channel)
+        for pass in 1...2 {
+            model.previewChimeSound()
+            XCTAssertTrue(waitUntil { channel.playCount == pass * 2 - 1 })
+            model.previewTickSound()
+            XCTAssertTrue(waitUntil { channel.playCount == pass * 2 })
+        }
+        let state = store.load().state
+        XCTAssertEqual(state.chimeSound, .wood)
+        XCTAssertEqual(state.tickSound, .synthetic)
+    }
+
+    @MainActor
     func testSelectingNoneDisablesItAndStopsThePreview() throws {
         let store = StateStore(directory: directory)
         try store.save(PersistedState(tickSound: .wood, chimeSound: .wood))

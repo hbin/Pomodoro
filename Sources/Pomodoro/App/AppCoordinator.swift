@@ -7,9 +7,17 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
     private let statusItem: StatusItemController
     private let popover: PopoverController
     private let updates: UpdateController
+    private weak var statusMenu: NSMenu?
+    private var statusMenuSnapshot: TimerState?
 
-    override init() {
-        let model = TimerModel()
+    private enum TimerAction {
+        case start(Phase)
+        case primary
+        case end
+        case done
+    }
+
+    init(model: TimerModel = TimerModel()) {
         let updates = UpdateController()
         self.model = model
         self.statusItem = StatusItemController()
@@ -25,6 +33,7 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
         }
         model.onMenuBarChange = { [weak self] descriptor in
             self?.statusItem.update(descriptor)
+            self?.refreshStatusMenu(descriptor)
         }
         model.onAppearanceChange = { [weak self] preference in
             self?.applyAppearance(preference)
@@ -108,14 +117,84 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
 
     private func makeStatusMenu() -> NSMenu {
         let menu = NSMenu()
+        statusMenu = menu
+        statusMenuSnapshot = model.snapshot
+
+        func addAction(_ title: String, _ action: TimerAction) {
+            let item = menu.addItem(withTitle: title, action: #selector(performTimerAction(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = action
+        }
+
+        if model.isIdle {
+            for phase in Phase.allCases {
+                addAction(startTitle(phase, minutes: model.durations.minutes(for: phase)), .start(phase))
+            }
+        } else {
+            let status = menu.addItem(withTitle: model.menuBarDescriptor.statusText, action: nil, keyEquivalent: "")
+            status.isEnabled = false
+            if model.isCompleted {
+                let offer = model.completionOffer
+                addAction(startTitle(offer.phase, minutes: offer.minutes), .primary)
+                addAction(L10n.string("completion.action.done"), .done)
+            } else {
+                let primary = model.isPaused
+                    ? L10n.string("timer.action.resume")
+                    : L10n.string("timer.action.pause")
+                let end = model.isBreak
+                    ? L10n.string("timer.action.end_break")
+                    : L10n.string("timer.action.end_focus")
+                addAction(primary, .primary)
+                addAction(end, .end)
+            }
+        }
+        menu.addItem(.separator())
 
         menu.addItem(makeSettingsMenuItem())
-
         menu.addItem(makeCheckForUpdatesMenuItem())
         menu.addItem(.separator())
 
         menu.addItem(makeQuitMenuItem())
         return menu
+    }
+
+    private func startTitle(_ phase: Phase, minutes: Int) -> String {
+        switch phase {
+        case .focus: L10n.count("menu.start_focus", minutes)
+        case .shortBreak: L10n.count("menu.start_short_break", minutes)
+        case .longBreak: L10n.count("menu.start_long_break", minutes)
+        }
+    }
+
+    private func refreshStatusMenu(_ descriptor: MenuBarDescriptor) {
+        guard let statusMenu else { return }
+        // The ticker continues in AppKit's menu tracking run loop. Never replace
+        // an action under the pointer when an interval ends or auto-starts.
+        guard statusMenuSnapshot == model.snapshot else {
+            statusMenu.cancelTracking()
+            return
+        }
+        if descriptor.isActive {
+            statusMenu.item(at: 0)?.title = descriptor.statusText
+        }
+    }
+
+    @objc
+    private func performTimerAction(_ sender: NSMenuItem) {
+        guard let statusMenu, sender.menu === statusMenu,
+              statusMenuSnapshot == model.snapshot,
+              let action = sender.representedObject as? TimerAction else { return }
+        switch action {
+        case .start(let phase):
+            model.selectIdlePhase(phase)
+            model.startIdleInterval()
+        case .primary:
+            model.performPrimaryAction()
+        case .end:
+            model.endInterval()
+        case .done:
+            model.doneForNow()
+        }
     }
 
     private func makeSettingsMenuItem() -> NSMenuItem {

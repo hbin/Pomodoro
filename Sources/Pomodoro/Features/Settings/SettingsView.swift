@@ -46,8 +46,11 @@ struct SettingsView: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityLabel(L10n.string("settings.back"))
+                            .help(L10n.string("settings.back"))
                         }
-                        Text(L10n.string("settings.subtitle"))
+                        Text(model.isRunning || model.isPaused
+                            ? L10n.string("settings.durations.next_interval")
+                            : L10n.string("settings.subtitle"))
                             .font(Typo.sans(11))
                             .foregroundStyle(palette.secondaryText)
                             .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
@@ -72,7 +75,9 @@ struct SettingsView: View {
 
                         settingRow(
                             title: L10n.string("settings.focus.auto_pomodoro.title"),
-                            detail: L10n.string("settings.focus.auto_pomodoro.detail"),
+                            detail: model.autoStartBreak && model.autoStartFocus
+                                ? L10n.string("settings.focus.continuous_detail")
+                                : L10n.string("settings.focus.auto_pomodoro.detail"),
                             isOn: Binding(
                                 get: { model.autoStartFocus },
                                 set: { model.setAutoStartFocus($0) }
@@ -117,10 +122,17 @@ struct SettingsView: View {
                                 .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer()
-                            Button(L10n.string("settings.notifications.open")) {
-                                model.openNotificationSettings()
+                            if model.notificationStatus == .notDetermined {
+                                Button(L10n.string("settings.notifications.request")) {
+                                    model.requestNotificationAuthorization()
+                                }
+                                .buttonStyle(QuietTextButtonStyle())
+                            } else {
+                                Button(L10n.string("settings.notifications.open")) {
+                                    model.openNotificationSettings()
+                                }
+                                .buttonStyle(QuietTextButtonStyle())
                             }
-                            .buttonStyle(QuietTextButtonStyle())
                         }
                         .padding(.top, 8)
 
@@ -235,6 +247,8 @@ struct SettingsView: View {
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
             unavailableLabel: L10n.string("settings.sound.chime_sound.unavailable"),
+            previewLabel: L10n.string("settings.sound.chime.preview"),
+            onPreview: model.chimeEnabled ? { model.previewChimeSound() } : nil,
             onSelect: { model.setChimeSound($0) }
         )
     }
@@ -249,6 +263,8 @@ struct SettingsView: View {
             name: { $0.displayName },
             isOptionEnabled: { available.contains($0) },
             unavailableLabel: L10n.string("settings.sound.tick_sound.unavailable"),
+            previewLabel: L10n.string("settings.sound.tick.preview"),
+            onPreview: model.tickEnabled ? { model.previewTickSound() } : nil,
             onSelect: { model.setTickSound($0) }
         )
     }

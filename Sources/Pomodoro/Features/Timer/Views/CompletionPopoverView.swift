@@ -3,6 +3,8 @@ import SwiftUI
 struct CompletionPopoverView: View {
     @ObservedObject var model: TimerModel
     let ambient: AmbientPose
+    let taskPointerRegions: TaskPointerRegions
+    @FocusState private var isPrimaryButtonFocused: Bool
     @Environment(\.colorScheme) private var scheme
 
     private var palette: Palette { Palette.forScheme(scheme) }
@@ -12,9 +14,15 @@ struct CompletionPopoverView: View {
     private var accent: Color { modeColors.accent }
 
     private var bodyText: String {
-        model.phase.isBreak
-            ? L10n.string("completion.body.break_ready")
-            : L10n.string("completion.body.focus_done")
+        if model.isEditingTask { return model.taskEditingHint }
+        switch model.phase {
+        case .focus:
+            return L10n.count("completion.body.focus_done", Int(model.snapshot.totalSeconds / 60))
+        case .shortBreak:
+            return L10n.string("completion.body.break_ready")
+        case .longBreak:
+            return L10n.string("completion.body.long_break_ready")
+        }
     }
 
     private var actionTitle: String {
@@ -31,10 +39,12 @@ struct CompletionPopoverView: View {
 
             CardTitle(text: offerMode.title)
 
-            ReadOnlyTaskLine(taskTitle: model.currentTask?.title, ink: palette.ink)
-                .frame(maxWidth: .infinity)
-                .frame(height: CurrentTaskLine.slotHeight)
-                .padding(.top, 6)
+            TimerTaskRow(
+                model: model,
+                accent: accent,
+                taskPointerRegions: taskPointerRegions,
+                primaryFocus: $isPrimaryButtonFocused
+            )
 
             DialView(
                 timeText: offer.timeText,
@@ -57,16 +67,11 @@ struct CompletionPopoverView: View {
                 .minimumScaleFactor(0.9)
                 .frame(maxWidth: .infinity, minHeight: 28, alignment: .bottom)
 
-            Button {
-                if offer.phase == .focus {
-                    model.startAnother()
-                } else {
-                    model.takeBreak()
-                }
-            } label: {
+            Button(action: model.performPrimaryAction) {
                 PrimaryButtonLabel(title: actionTitle, icon: "play.fill")
             }
             .buttonStyle(PrimaryCTAButtonStyle(colors: modeColors, height: 49))
+            .focused($isPrimaryButtonFocused)
             .accessibilityHint(actionHint)
             .padding(.top, 20)
 

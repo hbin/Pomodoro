@@ -325,10 +325,9 @@ verifies it closed, and name that release.
       in idle, running, and paused states. Start, Pause, resume, and pause keep
       its width, edges, and centerline fixed. The completion primary remains
       full-width and is not affected by the timer's fixed width.
-- [ ] The running row shows a `forward.end.fill` control with a 48×49 hit area
-      flush with the trailing edge, a 20-point glyph, and a 7-point gap from the
-      primary. Idle and paused show no end control and no one-sided placeholder;
-      the primary keeps 55 points on both sides.
+- [ ] Running and paused rows show a `forward.end.fill` control with a 48×49
+      hit area flush with the trailing edge, a 20-point glyph, and a 7-point
+      gap from the primary. Idle keeps 55 points free on both sides.
 - [ ] The end control has no resting plate or border, uses muted ink, and draws
       the 36-point plaque/brass disc only on hover or keyboard focus. Hover help
       and VoiceOver use `End focus interval` / `End break` with the existing
@@ -339,9 +338,24 @@ verifies it closed, and name that release.
       confirmation or dialog. Focus advances to the recommended Short or Long
       Break; Break advances to Focus. Each next phase is ready or auto-starts
       according to its setting.
-- [ ] With keyboard navigation enabled, Tab moves from the primary to the end
-      control only while running, the focus disc is visible, and Return/Space
-      perform the same action. Paused removes the end control from the tab order.
+- [ ] Tab reaches End while running or paused. Its focus disc is visible and
+      Return/Space activate it. Ending a paused focus counts only time spent
+      focusing, advances the round once and never records a natural completion.
+      Test both breaks, the fourth focus and both auto-start settings.
+- [ ] In the timer panel, Space and Return activate the primary unless a
+      focused control consumes them. Holding a key does not toggle repeatedly.
+      Left and Right select adjacent idle modes without wrapping. Settings and
+      text editing retain their keys. Esc cancels editing before it can close
+      the panel. Cmd+, opens Settings.
+- [ ] Check the running focus footer through rounds 1–4 including an early end.
+      It predicts a short break for 1–3 and a long break for 4. Each break has
+      its own rest prompt. Natural completion shows the original focus duration
+      or the appropriate short/long break prompt, even after changing durations.
+      Check that 180:00 fits one line before and after starting the offer.
+- [ ] The mode selection slides with keyboard and pointer input. Pause and
+      Resume crossfade. Natural completion gives the dial one brief glow,
+      including auto-start. End and reopening Settings never replay it. Reduce
+      Motion skips these transitions.
 - [ ] The idle ambient light follows the selected mode dot: Focus upper left,
       Short break overhead, Long break upper right.
 - [ ] In Ready, the menu-bar glyph follows the selected mode immediately: Focus
@@ -430,7 +444,11 @@ verifies it closed, and name that release.
 - [ ] The menu-bar icon, optional minutes, progress, and paused/completed states
       match the timer state.
 - [ ] Completing a break returns the menu-bar icon to the resting focus dial.
-- [ ] Left-click opens the popover and right-click opens the menu.
+- [ ] Left-click opens the popover. Right-click or Control-click opens the menu.
+      Check all three configured starts, Pause, Resume, End, the next offer and
+      Done for now. A menu open across a transition cannot affect the next timer.
+      Verify the tooltip after changing durations or language, pausing and
+      resuming. Only running intervals show an end time.
 - [ ] Settings, About, Check for Updates, and Quit work from their menus.
 - [ ] Notification status and saved-state error messages are understandable
       and dismissible.
@@ -443,11 +461,11 @@ verifies it closed, and name that release.
 - [ ] The timer and completion screens keep the 340×510 card and the
       `18 + 6 + 16 + 6` title/task/dial stack; the dial, mode row, controls, and
       footer do not move in any state or language.
-- [ ] Focus idle shows the localized placeholder or the centered task text plus
-      pencil. Focus running, paused, focus completion, and break completion show
-      read-only text with no pencil or placeholder. Break idle and break running
-      hide the row while reserving its 16-point slot.
-- [ ] The idle row has a full-width, 28-point-tall pointer target. Editing uses
+- [ ] Focus idle and both break-completion screens allow editing the next task.
+      Start snapshots the edited task without changing earlier records. Done
+      for now saves a nonempty draft. Focus running, paused and focus completion
+      show read-only text. Break idle, running and paused reserve the empty slot.
+- [ ] The editable row has a full-width, 28-point-tall pointer target. Editing uses
       a centered native field, brass underline, accent caret, and a cancel
       control (X) with at least a 28×28 target that does not cover the field.
 - [ ] Clicking the row edits at the end; Return saves; Esc and X cancel without
@@ -514,7 +532,14 @@ verifies it closed, and name that release.
 
 ### Notifications and sound
 
-- [ ] Notification permission states are represented correctly.
+- [ ] Settings offers an explicit request before the first notification decision,
+      an explanation and system settings after denial, and system settings when
+      authorized. Permission changes must not revive a paused notification.
+- [ ] Running and paused Settings explain when new durations apply. Turning on
+      both auto-start switches explains continuous cycling. Check the back
+      tooltip and footer with these messages in all six languages.
+- [ ] Replay each selected sound twice without changing the saved voice. None
+      and unavailable recordings have no replay action.
 - [ ] The focus-completion notification reads `Time for a break.` and fits both
       a waiting break and an auto-started break.
 - [ ] The break-completion notification reads `Time to focus.`, fits both a

@@ -49,6 +49,34 @@ enum TaskFieldCaretPlacement {
     case end
 }
 
+struct TimerTaskRow: View {
+    @ObservedObject var model: TimerModel
+    let accent: Color
+    let taskPointerRegions: TaskPointerRegions
+    let primaryFocus: FocusState<Bool>.Binding
+
+    var body: some View {
+        CurrentTaskLine(
+            mode: model.currentTaskRowMode,
+            taskTitle: model.currentTask?.title,
+            isEditing: model.isEditingTask,
+            draft: model.taskDraft,
+            accent: accent,
+            onBeginEdit: model.beginTaskEdit,
+            onDraftChange: model.updateTaskDraft,
+            onCommit: model.commitTaskEdit,
+            onCommitImplicit: model.commitTaskEditIfNeeded,
+            onCancel: model.cancelTaskEdit,
+            taskPointerRegions: taskPointerRegions,
+            onCommitAndFocusPrimary: {
+                model.commitTaskEditIfNeeded()
+                DispatchQueue.main.async { primaryFocus.wrappedValue = true }
+            }
+        )
+        .padding(.top, 6)
+    }
+}
+
 struct CurrentTaskLine: View {
     static let slotHeight: CGFloat = 16
 

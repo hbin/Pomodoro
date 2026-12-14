@@ -9,7 +9,6 @@ struct TimerPopoverView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isEndControlFocused: Bool
     @FocusState private var isPrimaryButtonFocused: Bool
-    @State private var readoutFlow = 0.0
 
     private var palette: Palette { Palette.forScheme(scheme) }
     private var idleMode: IdleMode { IdleMode(phase: model.idlePhase) }
@@ -62,21 +61,12 @@ struct TimerPopoverView: View {
                     model.commitTaskEditIfNeeded()
                 }
 
-            CurrentTaskLine(
-                mode: model.currentTaskRowMode,
-                taskTitle: model.currentTask?.title,
-                isEditing: model.isEditingTask,
-                draft: model.taskDraft,
+            TimerTaskRow(
+                model: model,
                 accent: accent,
-                onBeginEdit: model.beginTaskEdit,
-                onDraftChange: model.updateTaskDraft,
-                onCommit: model.commitTaskEdit,
-                onCommitImplicit: model.commitTaskEditIfNeeded,
-                onCancel: model.cancelTaskEdit,
                 taskPointerRegions: taskPointerRegions,
-                onCommitAndFocusPrimary: commitTaskAndFocusPrimary
+                primaryFocus: $isPrimaryButtonFocused
             )
-            .padding(.top, 6)
 
             dialRow
                 .padding(.top, 14)
@@ -101,10 +91,6 @@ struct TimerPopoverView: View {
                 .padding(.top, 20)
                 .onTapGesture {
                     model.commitTaskEditIfNeeded()
-                }
-                .onChange(of: model.runState) { _, runState in
-                    guard runState != .running else { return }
-                    isEndControlFocused = false
                 }
 
             if let error = model.errorMessage {
@@ -131,20 +117,14 @@ struct TimerPopoverView: View {
     }
 
     private var footerTip: String {
-        if model.isEditingTask {
-            let isDraftEmpty = model.taskDraft
-                .trimmingCharacters(in: .whitespacesAndNewlines)
-                .isEmpty
-            return L10n.string(
-                isDraftEmpty ? "timer.task.hint.clear" : "timer.task.hint.editing"
-            )
+        if model.isEditingTask { return model.taskEditingHint }
+        if model.isIdle { return L10n.string("timer.tip.rhythm") }
+        if model.isPaused { return L10n.string("timer.tip.paused") }
+        switch model.phase {
+        case .focus: return model.focusRhythmText
+        case .shortBreak: return L10n.string("timer.tip.short_break")
+        case .longBreak: return L10n.string("timer.tip.long_break")
         }
-        if !model.isIdle {
-            return L10n.string(
-                model.isPaused ? "timer.tip.paused" : "timer.tip.keeps_running"
-            )
-        }
-        return L10n.string("timer.tip.rhythm")
     }
 
     private var dialRow: some View {
@@ -162,7 +142,6 @@ struct TimerPopoverView: View {
                 accent: accent,
                 size: PopoverRootView.timerDialSize,
                 showsCountdown: !model.isIdle,
-                readoutFlow: model.isIdle ? readoutFlow : 0,
                 readoutIdentity: idleMode.rawValue,
                 accessibilityLabel: dialAccessibilityLabel(
                     for: model.isIdle ? idleMode : IdleMode(phase: model.phase)
@@ -191,10 +170,6 @@ struct TimerPopoverView: View {
                 ForEach(IdleMode.allCases) { mode in
                     let label = mode.accessibilityLabel(in: model.durations)
                     Button {
-                        guard mode != idleMode else { return }
-                        // The modes are ordered left to right on screen, so a
-                        // jump to a later one slides the strip left.
-                        readoutFlow = mode.rawValue > idleMode.rawValue ? -1 : 1
                         model.selectIdlePhase(mode.phase)
                     } label: {
                         Capsule()
@@ -229,9 +204,6 @@ struct TimerPopoverView: View {
         let isAvailable = target != nil
         return Button {
             if let target {
-                // The mode being taken sits on the arrow's side of the dial,
-                // so the strip travels the other way to bring it in.
-                readoutFlow = Double(-offset)
                 model.selectIdlePhase(target.phase)
             }
         } label: {
@@ -276,7 +248,7 @@ struct TimerPopoverView: View {
             primaryButton
                 .frame(width: ControlMetrics.primaryWidth, height: ControlMetrics.rowHeight)
 
-            if model.isRunning {
+            if model.isRunning || model.isPaused {
                 endButton
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -286,17 +258,13 @@ struct TimerPopoverView: View {
     }
 
     private var primaryButton: some View {
-        Button {
-            if model.isIdle {
-                model.startIdleInterval()
-            } else {
-                model.togglePause()
-            }
-        } label: {
+        Button(action: model.performPrimaryAction) {
             PrimaryButtonLabel(
                 title: primaryButtonTitle,
                 icon: primaryButtonIcon
             )
+            .contentTransition(reduceMotion ? .identity : .opacity)
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: model.isPaused)
         }
         .buttonStyle(PrimaryCTAButtonStyle(colors: modeColors, height: ControlMetrics.rowHeight))
         .frame(width: ControlMetrics.primaryWidth, height: ControlMetrics.rowHeight)
@@ -322,7 +290,6 @@ struct TimerPopoverView: View {
         .accessibilityLabel(endControlLabel)
         .accessibilityHint(endControlHint)
         .onKeyPress(.return) {
-            guard model.isRunning else { return .ignored }
             endFromControl()
             return .handled
         }
@@ -337,16 +304,8 @@ struct TimerPopoverView: View {
     }
 
     private func endFromControl() {
-        guard model.isRunning else { return }
         isEndControlFocused = false
         model.endInterval()
-    }
-
-    private func commitTaskAndFocusPrimary() {
-        model.commitTaskEditIfNeeded()
-        DispatchQueue.main.async {
-            isPrimaryButtonFocused = true
-        }
     }
 
     private var primaryButtonTitle: String {
