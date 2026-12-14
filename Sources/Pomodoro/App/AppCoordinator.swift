@@ -17,7 +17,8 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
         case done
     }
 
-    init(model: TimerModel = TimerModel()) {
+    override init() {
+        let model = TimerModel()
         let updates = UpdateController()
         self.model = model
         self.statusItem = StatusItemController()
