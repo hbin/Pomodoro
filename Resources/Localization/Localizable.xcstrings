@@ -530,14 +530,14 @@
       }
     },
     "settings.durations.unit" : {
-      "comment" : "Unit shown at the trailing edge of the timer section header. Native review pending.",
+      "comment" : "Parenthesized unit beside the timer heading. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unit: minutes" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "单位：分钟" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "單位：分鐘" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "単位：分" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đơn vị: phút" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "단위: 분" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "(minutes)" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "（分钟）" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "（分鐘）" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "（分）" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "(phút)" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "(분)" } }
       }
     },
     "settings.durations.value" : {
@@ -945,17 +945,6 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "このビルドでは利用できません" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không có trong bản này" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 빌드에서 사용할 수 없음" } }
-      }
-    },
-    "settings.title" : {
-      "comment" : "Settings heading. Native review pending.",
-      "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设置" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "設定" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "設定" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Cài đặt" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정" } }
       }
     },
     "status_bar.a11y.break_complete" : {
