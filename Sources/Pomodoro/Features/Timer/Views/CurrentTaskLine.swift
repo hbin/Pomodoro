@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import PomodoroCore
 import SwiftUI
 
 @MainActor
@@ -10,6 +11,7 @@ final class TaskPointerRegions {
     var rowRect: CGRect = .null
     var fieldRect: CGRect = .null
     var cancelRect: CGRect = .null
+    var optionsRect: CGRect = .null
     private(set) var focusRequest = 0
     private(set) var rowFocusRequest = 0
     private(set) var focusPlacement: TaskFieldCaretPlacement = .end
@@ -58,7 +60,7 @@ struct TimerTaskRow: View {
     var body: some View {
         CurrentTaskLine(
             mode: model.currentTaskRowMode,
-            taskTitle: model.currentTask?.title,
+            taskTitle: model.isCreatingTask ? nil : model.currentTask?.title,
             isEditing: model.isEditingTask,
             draft: model.taskDraft,
             accent: accent,
@@ -67,6 +69,10 @@ struct TimerTaskRow: View {
             onCommit: model.commitTaskEdit,
             onCommitImplicit: model.commitTaskEditIfNeeded,
             onCancel: model.cancelTaskEdit,
+            recentTasks: model.recentTasks,
+            canCreateTask: model.currentTask != nil && !model.isCreatingTask,
+            onNewTask: model.beginNewTask,
+            onSelectRecentTask: model.selectRecentTask,
             taskPointerRegions: taskPointerRegions,
             onCommitAndFocusPrimary: {
                 model.commitTaskEditIfNeeded()
@@ -90,6 +96,10 @@ struct CurrentTaskLine: View {
     let onCommit: () -> Void
     let onCommitImplicit: () -> Void
     let onCancel: () -> Void
+    let recentTasks: [TaskIdentity]
+    let canCreateTask: Bool
+    let onNewTask: () -> Void
+    let onSelectRecentTask: (UUID) -> Void
     var taskPointerRegions: TaskPointerRegions? = nil
     var onCommitAndFocusPrimary: (() -> Void)? = nil
 
@@ -104,8 +114,9 @@ struct CurrentTaskLine: View {
     private var palette: Palette { Palette.forScheme(scheme) }
     private var placeholder: String { L10n.string("timer.task.placeholder") }
     private var isEditingRow: Bool { mode == .editable && isEditing }
+    private var hasOptions: Bool { canCreateTask || !recentTasks.isEmpty }
     private var fieldWidth: CGFloat {
-        min(max(measuredTextWidth + 6, 120), 279)
+        min(max(measuredTextWidth + 6, 120), hasOptions ? 220 : 279)
     }
     private var editingText: String {
         draft.isEmpty ? placeholder : draft
@@ -124,6 +135,9 @@ struct CurrentTaskLine: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.slotHeight)
+        .overlay(alignment: .leading) {
+            if isEditingRow, hasOptions { taskOptions }
+        }
         .background {
             pointerRegionReader
         }
@@ -317,6 +331,40 @@ struct CurrentTaskLine: View {
         }
     }
 
+    private var taskOptions: some View {
+        Menu {
+            if canCreateTask {
+                Button(L10n.string("timer.task.new")) {
+                    onNewTask()
+                    focusField(at: .start)
+                }
+            }
+            if !recentTasks.isEmpty {
+                Section(L10n.string("timer.task.recent")) {
+                    ForEach(recentTasks, id: \.id) { task in
+                        Button(task.title) {
+                            pendingTaskButtonFocus = true
+                            onSelectRecentTask(task.id)
+                        }
+                    }
+                }
+            }
+        } label: {
+            Label(L10n.string("timer.task.options"), systemImage: "ellipsis.circle")
+                .labelStyle(.iconOnly)
+                .font(.system(size: 13))
+                .foregroundStyle(palette.mutedInk)
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .frame(width: 28, height: 28)
+        .accessibilityLabel(L10n.string("timer.task.options"))
+        .help(L10n.string("timer.task.options"))
+    }
+
     private var pointerRegionReader: some View {
         GeometryReader { proxy in
             Color.clear
@@ -331,6 +379,11 @@ struct CurrentTaskLine: View {
                     publishPointerRegions(for: frame)
                 }
                 .onChange(of: fieldWidth) { _, _ in
+                    publishPointerRegions(
+                        for: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
+                    )
+                }
+                .onChange(of: hasOptions) { _, _ in
                     publishPointerRegions(
                         for: proxy.frame(in: .named(TaskPointerRegions.coordinateSpaceName))
                     )
@@ -480,6 +533,9 @@ struct CurrentTaskLine: View {
         let groupLeft = rowRect.midX - groupWidth / 2
         taskPointerRegions.rowRect = rowRect
         taskPointerRegions.fieldRect = fieldRect
+        taskPointerRegions.optionsRect = hasOptions
+            ? CGRect(x: rowRect.minX, y: rowRect.minY, width: 28, height: 28)
+            : .null
         taskPointerRegions.cancelRect = CGRect(
             x: groupLeft + fieldWidth,
             y: rowRect.minY,
@@ -491,6 +547,7 @@ struct CurrentTaskLine: View {
     private func clearPointerRegions() {
         taskPointerRegions?.rowRect = .null
         taskPointerRegions?.fieldRect = .null
+        taskPointerRegions?.optionsRect = .null
         taskPointerRegions?.cancelRect = .null
     }
 

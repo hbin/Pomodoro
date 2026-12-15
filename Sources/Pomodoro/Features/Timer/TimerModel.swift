@@ -88,6 +88,7 @@ final class TimerModel: ObservableObject {
 
     @Published private(set) var snapshot: TimerState
     @Published private(set) var now: Date
+    @Published var isPopoverVisible = false
     @Published private(set) var isShowingSettings = false
     /// The natural height of the Settings content, measured by the view so the
     /// card can grow to fit instead of scrolling.
@@ -118,6 +119,8 @@ final class TimerModel: ObservableObject {
     @Published private(set) var currentTask: TaskIdentity?
     @Published private(set) var isEditingTask = false
     @Published private(set) var taskDraft = ""
+    @Published private(set) var recentTasks: [TaskIdentity] = []
+    @Published private(set) var isCreatingTask = false
 
     @Published private var error: TimerModelError?
 
@@ -362,7 +365,16 @@ final class TimerModel: ObservableObject {
 
     var taskEditingHint: String {
         let empty = taskDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return L10n.string(empty ? "timer.task.hint.clear" : "timer.task.hint.editing")
+        if isCreatingTask, empty { return L10n.string("timer.task.hint.new") }
+        if empty { return L10n.string("timer.task.hint.clear") }
+        if currentTask != nil, !isCreatingTask { return L10n.string("timer.task.hint.rename") }
+        return L10n.string("timer.task.hint.editing")
+    }
+
+    func idleFocusPreview(at date: Date) -> String {
+        let endDate = date.addingTimeInterval(TimeInterval(durations.focusMinutes * 60))
+        let time = endDate.formatted(date: .omitted, time: .shortened)
+        return L10n.format("timer.tip.focus_preview", engine.currentFocusRound, time)
     }
 
     var focusRhythmText: String {
@@ -405,6 +417,22 @@ final class TimerModel: ObservableObject {
     var endsAtText: String? {
         guard let endDate = snapshot.endDate else { return nil }
         return endDate.formatted(date: .omitted, time: .shortened)
+    }
+
+    func todayFocusSummary(calendar: Calendar = .current) -> (minutes: Int, completed: Int)? {
+        guard let day = calendar.dateInterval(of: .day, for: dateProvider()),
+              let records = try? focusSessionStore.load() else { return nil }
+        let today = day.start..<day.end
+        var seen = Set<UUID>()
+        var focusedSeconds = 0
+        var completed = 0
+        for record in [records, pendingFocusRecords].joined() {
+            guard record.phase == "focus", today.contains(record.endedAt),
+                  seen.insert(record.sessionId).inserted else { continue }
+            focusedSeconds += record.focusedSeconds
+            if record.completion == "natural" { completed += 1 }
+        }
+        return (focusedSeconds / 60, completed)
     }
 
     var notificationStatusText: String {
@@ -680,7 +708,39 @@ final class TimerModel: ObservableObject {
             return
         }
         taskDraft = currentTask?.title ?? ""
+        recentTasks = loadRecentTasks()
         isEditingTask = true
+    }
+
+    private func loadRecentTasks() -> [TaskIdentity] {
+        guard let records = try? focusSessionStore.load() else { return [] }
+        var latestByTask: [UUID: FocusSessionRecord] = [:]
+        for record in [records, pendingFocusRecords].joined() {
+            guard let id = record.taskId, id != currentTask?.id,
+                  record.taskTitleSnapshot != nil else { continue }
+            if let latest = latestByTask[id], latest.endedAt >= record.endedAt { continue }
+            latestByTask[id] = record
+        }
+        return latestByTask.values.sorted { lhs, rhs in
+            if lhs.endedAt == rhs.endedAt { return lhs.sessionId.uuidString < rhs.sessionId.uuidString }
+            return lhs.endedAt > rhs.endedAt
+        }.compactMap { record in
+            guard let id = record.taskId, let title = record.taskTitleSnapshot else { return nil }
+            return TaskIdentity(id: id, title: title)
+        }
+    }
+
+    func beginNewTask() {
+        guard isEditingTask, currentTask != nil else { return }
+        isCreatingTask = true
+        taskDraft = ""
+    }
+
+    func selectRecentTask(_ id: UUID) {
+        guard isEditingTask, let task = recentTasks.first(where: { $0.id == id }) else { return }
+        currentTask = task
+        cancelTaskEdit()
+        save()
     }
 
     func updateTaskDraft(_ draft: String) {
@@ -701,14 +761,13 @@ final class TimerModel: ObservableObject {
         guard isEditingTask else { return }
         if let normalizedTitle = TaskIdentity.normalizedTitle(taskDraft) {
             currentTask = TaskIdentity(
-                id: currentTask?.id ?? UUID(),
+                id: (isCreatingTask ? nil : currentTask?.id) ?? UUID(),
                 title: normalizedTitle
             )
-        } else {
+        } else if !isCreatingTask {
             currentTask = nil
         }
-        isEditingTask = false
-        taskDraft = currentTask?.title ?? ""
+        cancelTaskEdit()
         save()
     }
 
@@ -716,6 +775,8 @@ final class TimerModel: ObservableObject {
         guard isEditingTask else { return }
         taskDraft = currentTask?.title ?? ""
         isEditingTask = false
+        isCreatingTask = false
+        recentTasks = []
     }
 
     @discardableResult

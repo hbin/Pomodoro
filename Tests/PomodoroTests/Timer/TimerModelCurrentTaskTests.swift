@@ -417,6 +417,54 @@ final class TimerModelCurrentTaskTests: XCTestCase {
     }
 
     @MainActor
+    func testRecentTasksRestoreRecordedIdentityAndNewTaskGetsItsOwnID() throws {
+        let clock = CurrentTaskTestClock()
+        let writing = try XCTUnwrap(TaskIdentity(title: "Writing"))
+        let (model, _, focusStore) = try makeModel(currentTask: writing, clock: clock)
+        let reviewID = UUID()
+        let otherReviewID = UUID()
+        func record(_ id: UUID?, _ title: String?, at offset: TimeInterval) -> FocusSessionRecord {
+            FocusSessionRecord(
+                sessionId: UUID(), phase: "focus", taskId: id, taskTitleSnapshot: title,
+                startedAt: clock.date, endedAt: clock.date.addingTimeInterval(offset),
+                focusedSeconds: 60, plannedSeconds: 60, completion: "natural", focusCyclePosition: 1
+            )
+        }
+        focusStore.records = [
+            record(reviewID, "Old title", at: 60),
+            record(reviewID, "Review", at: 180),
+            record(otherReviewID, "Review", at: 120),
+            record(writing.id, writing.title, at: 240),
+            record(nil, nil, at: 300)
+        ]
+
+        model.beginTaskEdit()
+        XCTAssertEqual(model.recentTasks.map(\.id), [reviewID, otherReviewID])
+        XCTAssertEqual(model.recentTasks.map(\.title), ["Review", "Review"])
+        model.updateTaskDraft("Uncommitted rename")
+        model.selectRecentTask(reviewID)
+        XCTAssertEqual(try loadState().currentTask, TaskIdentity(id: reviewID, title: "Review"))
+
+        model.beginTaskEdit()
+        model.beginNewTask()
+        model.commitTaskEdit()
+        XCTAssertEqual(model.currentTask?.id, reviewID)
+        model.beginTaskEdit()
+        model.beginNewTask()
+        model.updateTaskDraft("Review")
+        model.commitTaskEdit()
+        let newTask = try XCTUnwrap(model.currentTask)
+        XCTAssertEqual(newTask.title, "Review")
+        XCTAssertNotEqual(newTask.id, reviewID)
+        XCTAssertNotEqual(newTask.id, otherReviewID)
+
+        model.beginTaskEdit()
+        model.selectRecentTask(writing.id)
+        model.startFocus()
+        XCTAssertEqual(try loadState().activeFocusSession?.taskId, writing.id)
+    }
+
+    @MainActor
     func testCurrentTaskPersistsAcrossModelRelaunch() throws {
         let clock = CurrentTaskTestClock()
         let store = StateStore(directory: directory)

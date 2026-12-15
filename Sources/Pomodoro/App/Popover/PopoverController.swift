@@ -224,6 +224,7 @@ final class PopoverController: NSObject {
         )
         model.refreshNotificationStatus()
         panel.makeKeyAndOrderFront(nil)
+        model.isPopoverVisible = panel.isVisible
         panel.invalidateShadow()
     }
 
@@ -233,6 +234,7 @@ final class PopoverController: NSObject {
         model.commitTaskEditIfNeeded()
         lastCloseDate = Date()
         panel.orderOut(nil)
+        model.isPopoverVisible = false
         model.closeSettings()
     }
 
@@ -263,7 +265,7 @@ final class PopoverController: NSObject {
             return event
         }
 
-        if taskPointerRegions.fieldRect.contains(point) {
+        if taskPointerRegions.fieldRect.contains(point) || taskPointerRegions.optionsRect.contains(point) {
             taskPointerRegions.beginEditorPress()
             isCancelPressBegan = false
             return event
