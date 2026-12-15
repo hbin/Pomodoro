@@ -24,11 +24,17 @@ struct SettingsView: View {
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .top, spacing: 8) {
-                            Text(L10n.string("settings.title"))
-                                .font(Typo.serif(24))
-                                .foregroundStyle(palette.ink)
-                                .accessibilityAddTraits(.isHeader)
-                            Spacer(minLength: 8)
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) {
+                                    timerHeading
+                                    durationResetControl
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    timerHeading
+                                    durationResetControl
+                                }
+                            }
+                            Spacer(minLength: 0)
                             Button(action: onClose) {
                                 Image(systemName: "chevron.left")
                             }
@@ -44,25 +50,8 @@ struct SettingsView: View {
                                 .padding(.top, 4)
                         }
 
-                        sectionHeader {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 12) {
-                                    sectionTitle(L10n.string("settings.section.timer"))
-                                    durationResetControl
-                                }
-                                VStack(alignment: .leading, spacing: 2) {
-                                    sectionTitle(L10n.string("settings.section.timer"))
-                                    durationResetControl
-                                }
-                            }
-                            Spacer(minLength: 8)
-                            Text(L10n.string("settings.durations.unit"))
-                                .font(Typo.sans(11))
-                                .foregroundStyle(palette.secondaryText)
-                                .fixedSize()
-                        }
-
                         durationColumns
+                            .padding(.top, 10)
                             .padding(.bottom, 14)
 
                         settingRow(
@@ -91,7 +80,7 @@ struct SettingsView: View {
                                 .padding(.top, 4)
                         }
 
-                        sectionHeader { sectionTitle(L10n.string("settings.section.sound_notifications")) }
+                        sectionHeader(L10n.string("settings.section.sound_notifications"))
 
                         chimeSoundPickerRow
                         tickSoundPickerRow
@@ -99,7 +88,7 @@ struct SettingsView: View {
                         notificationRow
                             .padding(.top, 10)
 
-                        sectionHeader { sectionTitle(L10n.string("settings.section.general")) }
+                        sectionHeader(L10n.string("settings.section.general"))
 
                         settingRow(
                             title: L10n.string("settings.menu_bar.minutes.title"),
@@ -391,6 +380,17 @@ struct SettingsView: View {
         return "v\(version)"
     }
 
+    private var timerHeading: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
+            sectionTitle(L10n.string("settings.section.timer"))
+            Text(L10n.string("settings.durations.unit"))
+                .font(Typo.sans(11))
+                .foregroundStyle(palette.secondaryText)
+        }
+        .frame(minHeight: 28)
+        .accessibilityElement(children: .combine)
+    }
+
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(Typo.label(11))
@@ -399,11 +399,11 @@ struct SettingsView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func sectionHeader(@ViewBuilder content: () -> some View) -> some View {
+    private func sectionHeader(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(height: 1)
                 .padding(.top, 14)
-            HStack(spacing: 0, content: content)
+            sectionTitle(text)
                 .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
                 .padding(.vertical, 11)
         }

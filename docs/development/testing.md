@@ -204,7 +204,7 @@ verifies it closed, and name that release.
 
 ### Configurable durations
 
-- [ ] TIMER shows the unit in minutes on the right of its heading. The three
+- [ ] TIMER shows the unit in parentheses beside its heading. The three
       fields show bare numbers, including 180, without clipping during editing.
       Spacing separates the duration block from the Auto-start rows.
 - [ ] A new install and an older state file without durations show 25/5/15.
@@ -407,14 +407,15 @@ verifies it closed, and name that release.
       the version stay legible without truncation or scrolling.
 - [ ] Settings uses the plain card background; no ambient rim, glow, or shade
       is visible there.
-- [ ] Settings keeps its 24-point title. Click the gear and click again without
+- [ ] Settings starts with the timer heading and Back on the same row, with no
+      separate page title or top rule. Click the gear and click again without
       moving the pointer. Back returns to the timer with the popover still open.
       Repeat from the completion screen and check that the top edge stays put.
 - [ ] Check the three groups in order. TIMER contains durations and both
       Auto-start switches, off by default and preserved across relaunches.
       SOUND & NOTIFICATIONS contains the two sound menus and permission row.
       GENERAL contains menu-bar minutes, the segmented theme picker and language.
-- [ ] At 1x the rules above the three headings and footer are visible. Rows
+- [ ] At 1x the rules between groups and above the footer are visible. Rows
       within each group use spacing. The selected theme is clear in both themes.
 - [ ] The timer card is 340×510 (2:3). Settings uses the same 340-point width
       and its measured height; opening Settings changes only the height, and
