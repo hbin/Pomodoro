@@ -130,6 +130,18 @@ verifies it closed, and name that release.
 
 ### Timer and rhythm
 
+- [ ] The menu bar right-click menu shows today's focused minutes and completed
+      pomodoros below the timer actions. Sessions belong to the local date when
+      they ended. Early-ended and untasked sessions contribute time, only natural
+      completions contribute to the count, and a session counts once. A failed
+      history read hides the summary. The line updates when the menu is reopened.
+- [ ] In Focus Ready, the footer shows the upcoming round and estimated end
+      time using the configured Focus duration. Leave the popover open across a
+      minute boundary and reopen it after a minute has passed while closed.
+      The estimate follows the clock and the dial stays ready. Verify the line
+      fits in all six languages. Editing shows its save or clear hint instead,
+      and Short and Long Break Ready show no Focus round. On round four, Start
+      shows the actual end time and the long-break hint.
 - [ ] Starting a focus uses an absolute end date and displays the full duration.
 - [ ] Pause freezes the remaining time; resume schedules the remaining time.
 - [ ] The 5 Hz ticker runs only while an interval is running: Start, Resume,
@@ -474,9 +486,15 @@ verifies it closed, and name that release.
       closing the popover and return focus to the task row; clicking elsewhere
       or closing/quit saves a non-empty draft and preserves the stored task for
       an empty one; Return on an empty field is the only clear path. The footer
-      reads `Return to save · Esc to cancel` while editing and
-      `Return to clear task · Esc to cancel` while the draft is empty, with no
-      layout shift between the two.
+      distinguishes saving a new title, renaming an existing task, and clearing
+      the stored task, with no layout shift.
+- [ ] Task options appear only in the editor. Recent tasks are ordered by
+      latest focus end time, group by
+      task ID, and use the latest recorded title. Selecting one restores its ID
+      and discards an uncommitted draft. New task starts with an empty field and
+      saves under a new ID, even with the same title. Cancel or empty submission
+      in New task preserves the previous task. With no recent tasks and no
+      current task, the editor still accepts direct entry.
 - [ ] Real-pointer verification: X restores the previously stored task, closes
       the editor, and focuses the row without saving; any other card click
       commits once and exits, including the error banner's live-frame variant;

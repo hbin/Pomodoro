@@ -100,16 +100,24 @@ struct TimerPopoverView: View {
 
             Spacer(minLength: 8)
 
-            Text(footerTip)
-                .font(Typo.sans(11))
-                .foregroundStyle(palette.secondaryText)
-                .lineLimit(1)
-                .minimumScaleFactor(0.9)
-                .frame(height: Typo.lineHeight(11))
-                .padding(.top, 10)
-                .onTapGesture {
-                    model.commitTaskEditIfNeeded()
+            Group {
+                if model.isPopoverVisible, model.isIdle, idleMode.phase == .focus, !model.isEditingTask {
+                    TimelineView(.everyMinute) { context in
+                        Text(model.idleFocusPreview(at: context.date))
+                    }
+                } else {
+                    Text(footerTip)
                 }
+            }
+            .font(Typo.sans(11))
+            .foregroundStyle(palette.secondaryText)
+            .lineLimit(1)
+            .minimumScaleFactor(0.9)
+            .frame(height: Typo.lineHeight(11))
+            .padding(.top, 10)
+            .onTapGesture {
+                model.commitTaskEditIfNeeded()
+            }
         }
         .onAppear {
             model.consumeCompletionStartSweep()

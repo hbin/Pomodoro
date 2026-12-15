@@ -265,6 +265,17 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "설정…" } }
       }
     },
+    "menu.today_focus_summary" : {
+      "comment" : "Read-only status menu line. Arguments are whole minutes focused today and naturally completed pomodoros today.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Today: %lld min focused · %lld completed" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "今日专注 %lld 分钟 · 完成 %lld 个番茄" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "今日專注 %lld 分鐘 · 完成 %lld 個番茄" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "今日の集中 %lld 分 · %lld ポモドーロ完了" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hôm nay tập trung %lld phút · Hoàn thành %lld Pomodoro" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "오늘 %lld분 집중 · 포모도로 %lld회 완료" } }
+      }
+    },
     "menu.start_focus" : {
       "comment" : "Status menu action with the configured interval duration in minutes. Native review pending.",
       "localizations" : {
@@ -1426,6 +1437,56 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 편집: %@" } }
       }
     },
+    "timer.task.options" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Task options" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "任务选项" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "任務選項" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "タスクの操作" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tùy chọn công việc" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "작업 옵션" } }
+      }
+    },
+    "timer.task.new" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New task" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新建任务" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "新增任務" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいタスク" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Công việc mới" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 작업" } }
+      }
+    },
+    "timer.task.recent" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent tasks" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "最近任务" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "最近任務" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "最近のタスク" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Công việc gần đây" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "최근 작업" } }
+      }
+    },
+    "timer.task.hint.new" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Name the new task · Esc to cancel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "输入新任务名称 · Esc 取消" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "輸入新任務名稱 · Esc 取消" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "新しいタスクの名前を入力 · Esc で取消" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đặt tên công việc mới · Esc để hủy" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "새 작업 이름 입력 · Esc로 취소" } }
+      }
+    },
+    "timer.task.hint.rename" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return to rename · Esc to cancel" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "回车改名 · Esc 取消" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "Return 重新命名 · Esc 取消" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "Return で名前変更 · Esc で取消" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Return để đổi tên · Esc để hủy" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "Return으로 이름 변경 · Esc로 취소" } }
+      }
+    },
     "timer.task.hint.clear" : {
       "comment" : "Footer hint shown while the current-task draft is empty; Return clears the stored task. Native review pending.",
       "localizations" : {
@@ -1490,6 +1551,17 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "この画面を閉じてもタイマーは一時停止のままです。" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đóng cửa sổ này, phiên vẫn tạm dừng." } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "이 창을 닫아도 일시 정지는 유지됩니다." } }
+      }
+    },
+    "timer.tip.focus_preview" : {
+      "comment" : "Idle focus footer. Arguments: focus round in the four-round cycle and predicted local end time.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Round %lld/4 · Estimated end %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/4 轮 · 预计 %@ 结束" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/4 輪 · 預計 %@ 結束" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld/4 ラウンド · %@ 終了予定" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Vòng %lld/4 · Dự kiến xong lúc %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%lld/4 라운드 · %@ 종료 예정" } }
       }
     },
     "timer.tip.rhythm" : {
