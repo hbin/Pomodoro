@@ -73,6 +73,11 @@ manual dispatches, and PR checks when every one of these conditions holds:
 in this repository. Fork PRs and runs triggered by other contributors use
 GitHub-hosted `macos-15` runners.
 
+The SwiftPM cache step runs only on GitHub-hosted runners. `pomodoro-ci`
+skips the cache download and save, using its persistent
+`~/Library/Caches/org.swift.swiftpm` instead. `actions/checkout` may remove
+`.build`, so the test job may compile again without downloading a cache archive.
+
 ## Current Task and the focus ledger
 
 V1 supports one optional current task. It has no task list, no task history,
