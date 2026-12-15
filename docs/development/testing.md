@@ -411,6 +411,10 @@ verifies it closed, and name that release.
       separate page title or top rule. Click the gear and click again without
       moving the pointer. Back returns to the timer with the popover still open.
       Repeat from the completion screen and check that the top edge stays put.
+- [ ] The timer heading matches the auto-start labels in size, weight and
+      spacing. The minutes unit uses the same size with regular weight and
+      secondary text color. The other two group headings keep the smaller
+      tracked style.
 - [ ] Check the three groups in order. TIMER contains durations and both
       Auto-start switches, off by default and preserved across relaunches.
       SOUND & NOTIFICATIONS contains the two sound menus and permission row.
@@ -539,11 +543,11 @@ verifies it closed, and name that release.
       tooltip and footer with these messages in all six languages.
 - [ ] Replay each selected sound twice without changing the saved voice. None
       and unavailable recordings have no replay action.
-- [ ] Both sound menus and the language menu share a column. Each replay button
-      sits inside the menu border with a vertical divider. Only the name and
-      chevron open the menu. The outer edges stay put when replay is hidden.
-      Check switch and picker hints
-      with hover and VoiceOver. Continuous cycling, unavailable voices and
+- [ ] Both sound menus align with the right edge of the language menu. Each
+      circular replay button sits to the left, outside the menu border. Clicking
+      it plays the sound without opening the menu. Hiding replay leaves the
+      menu in place. Check switch and picker hints with hover and VoiceOver.
+      Continuous cycling, unavailable voices and
       denied notifications keep visible explanations.
 - [ ] The focus-completion notification reads `Time for a break.` and fits both
       a waiting break and an auto-started break.

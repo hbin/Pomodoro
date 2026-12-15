@@ -382,9 +382,10 @@ struct SettingsView: View {
 
     private var timerHeading: some View {
         HStack(alignment: .firstTextBaseline, spacing: 3) {
-            sectionTitle(L10n.string("settings.section.timer"))
+            SettingsRowHeading(title: L10n.string("settings.section.timer"))
+                .accessibilityAddTraits(.isHeader)
             Text(L10n.string("settings.durations.unit"))
-                .font(Typo.sans(11))
+                .font(Typo.sans(12))
                 .foregroundStyle(palette.secondaryText)
         }
         .frame(minHeight: 28)
