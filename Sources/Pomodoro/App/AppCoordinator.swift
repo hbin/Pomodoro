@@ -149,6 +149,11 @@ final class AppCoordinator: NSObject, NSMenuItemValidation {
                 addAction(end, .end)
             }
         }
+        if let summary = model.todayFocusSummary() {
+            let title = L10n.format("menu.today_focus_summary", summary.minutes, summary.completed)
+            let item = menu.addItem(withTitle: title, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+        }
         menu.addItem(.separator())
 
         menu.addItem(makeSettingsMenuItem())

@@ -116,6 +116,41 @@ final class TimerModelFocusSessionTests: XCTestCase {
     }
 
     @MainActor
+    func testTodaySummaryUsesLocalEndDateAndCountsNaturalCompletionsOnce() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(secondsFromGMT: 8 * 3_600))
+        let midnight = calendar.startOfDay(for: focusSessionReferenceDate)
+        let clock = FocusSessionTestClock(midnight.addingTimeInterval(3_600))
+        let (model, _, focusStore) = try makeModel(clock: clock)
+        let task = try makeTask(title: "Writing")
+
+        func record(ending offset: TimeInterval, seconds: Int = 1_500,
+                    task: TaskIdentity? = nil, completion: String = "natural") -> FocusSessionRecord {
+            let end = midnight.addingTimeInterval(offset)
+            return FocusSessionRecord(
+                sessionId: UUID(), phase: "focus", taskId: task?.id, taskTitleSnapshot: task?.title,
+                startedAt: end.addingTimeInterval(-TimeInterval(seconds)), endedAt: end,
+                focusedSeconds: seconds, plannedSeconds: 1_500, completion: completion,
+                focusCyclePosition: 1
+            )
+        }
+
+        let crossMidnight = record(ending: 0, task: task)
+        focusStore.records = [
+            record(ending: -1), crossMidnight, crossMidnight, record(ending: 1_500),
+            record(ending: 2_000, seconds: 420, completion: "endedEarly"),
+            record(ending: 86_400)
+        ]
+        model.startFocus()
+        let summary = try XCTUnwrap(model.todayFocusSummary(calendar: calendar))
+        XCTAssertEqual(summary.minutes, 57)
+        XCTAssertEqual(summary.completed, 2)
+
+        focusStore.shouldFailLoads = true
+        XCTAssertNil(model.todayFocusSummary(calendar: calendar))
+    }
+
+    @MainActor
     func testStartingFocusCreatesOneActiveSessionWithTaskSnapshot() throws {
         let task = try makeTask(title: "Draft proposal")
         let clock = FocusSessionTestClock()
