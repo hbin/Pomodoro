@@ -53,7 +53,7 @@ struct PopoverHeader: View {
             Button(action: onSettings) {
                 Image(systemName: "gearshape")
             }
-            .buttonStyle(IconButtonStyle(size: 28))
+            .buttonStyle(IconButtonStyle())
             .accessibilityLabel(L10n.string("accessibility.settings"))
         }
     }

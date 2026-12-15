@@ -101,7 +101,7 @@ struct DurationColumn: View {
                     action: { adjust(by: 1) }
                 )
             }
-            .frame(maxWidth: .infinity, minHeight: 28)
+            .frame(maxWidth: .infinity, minHeight: 34)
             .background {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
                     .fill(palette.plaque.opacity(isEditing ? 0.44 : 0.28))
@@ -141,7 +141,7 @@ struct DurationColumn: View {
             beginEditing()
         } label: {
             valueLabel
-                .frame(maxWidth: .infinity, minHeight: 28)
+                .frame(maxWidth: .infinity, minHeight: 34)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -155,12 +155,12 @@ struct DurationColumn: View {
     private var editingField: some View {
         TextField("", text: $draft)
             .textFieldStyle(.plain)
-            .font(Typo.digits(13))
+            .font(Typo.digits(16))
             .multilineTextAlignment(.center)
             .foregroundStyle(palette.ink.opacity(0.92))
             .focused($isFocused)
             .focusEffectDisabled()
-            .frame(maxWidth: .infinity, minHeight: 28)
+            .frame(maxWidth: .infinity, minHeight: 34)
             .onSubmit { finishEditing() }
             .accessibilityLabel(title)
             .accessibilityHint(accessibilityHint)
@@ -184,7 +184,7 @@ struct DurationColumn: View {
 
     private var valueLabel: some View {
         Text(String(minutes))
-            .font(Typo.digits(13))
+            .font(Typo.digits(16))
             .foregroundStyle(palette.ink.opacity(0.92))
     }
 
@@ -261,7 +261,7 @@ private struct DurationStepButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 10, weight: .bold))
-                .frame(width: 26, height: 28)
+                .frame(width: 26, height: 34)
                 .foregroundStyle(
                     palette.mutedInk.opacity(isEnabled ? 0.9 : 0.26)
                 )

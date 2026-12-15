@@ -23,28 +23,17 @@ struct SettingsView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScrollView(.vertical) {
                     VStack(alignment: .leading, spacing: 0) {
-                        HStack(alignment: .center, spacing: 8) {
+                        HStack(alignment: .top, spacing: 8) {
                             Text(L10n.string("settings.title"))
-                                .font(Typo.serif(29))
+                                .font(Typo.serif(24))
                                 .foregroundStyle(palette.ink)
-                                .frame(minHeight: Typo.lineHeight(29), alignment: .leading)
+                                .accessibilityAddTraits(.isHeader)
                             Spacer(minLength: 8)
-                            Button {
-                                onClose()
-                            } label: {
+                            Button(action: onClose) {
                                 Image(systemName: "chevron.left")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .frame(width: 32, height: 32)
-                                    .foregroundStyle(palette.mutedInk)
-                                    .background { Circle().fill(palette.plaque.opacity(0.42)) }
-                                    .overlay {
-                                        Circle().strokeBorder(
-                                            palette.brass.opacity(0.30),
-                                            lineWidth: 1
-                                        )
-                                    }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(IconButtonStyle())
+                            .overlay { Circle().strokeBorder(palette.brass.opacity(0.30), lineWidth: 1) }
                             .accessibilityLabel(L10n.string("settings.back"))
                             .help(L10n.string("settings.back"))
                         }
@@ -55,13 +44,26 @@ struct SettingsView: View {
                                 .padding(.top, 4)
                         }
 
-                        sectionHeader(L10n.string("settings.section.timer"))
-
-                        durationHeader
+                        sectionHeader {
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 12) {
+                                    sectionTitle(L10n.string("settings.section.timer"))
+                                    durationResetControl
+                                }
+                                VStack(alignment: .leading, spacing: 2) {
+                                    sectionTitle(L10n.string("settings.section.timer"))
+                                    durationResetControl
+                                }
+                            }
+                            Spacer(minLength: 8)
+                            Text(L10n.string("settings.durations.unit"))
+                                .font(Typo.sans(11))
+                                .foregroundStyle(palette.secondaryText)
+                                .fixedSize()
+                        }
 
                         durationColumns
-                            .padding(.top, 6)
-                            .padding(.bottom, 12)
+                            .padding(.bottom, 14)
 
                         settingRow(
                             title: L10n.string("settings.focus.auto_break.title"),
@@ -80,7 +82,7 @@ struct SettingsView: View {
                                 set: { model.setAutoStartFocus($0) }
                             )
                         )
-                        .padding(.top, 8)
+                        .padding(.top, 12)
 
                         if model.autoStartBreak && model.autoStartFocus {
                             Text(L10n.string("settings.focus.continuous_detail"))
@@ -89,14 +91,15 @@ struct SettingsView: View {
                                 .padding(.top, 4)
                         }
 
-                        sectionHeader(L10n.string("settings.section.sound"))
+                        sectionHeader { sectionTitle(L10n.string("settings.section.sound_notifications")) }
 
                         chimeSoundPickerRow
-
                         tickSoundPickerRow
                             .padding(.top, 10)
+                        notificationRow
+                            .padding(.top, 10)
 
-                        sectionHeader(L10n.string("settings.section.menu_bar"))
+                        sectionHeader { sectionTitle(L10n.string("settings.section.general")) }
 
                         settingRow(
                             title: L10n.string("settings.menu_bar.minutes.title"),
@@ -107,47 +110,17 @@ struct SettingsView: View {
                             )
                         )
 
-                        sectionHeader(L10n.string("settings.section.appearance"))
-
-                        appearancePicker
+                        HStack(spacing: 8) {
+                            SettingsRowHeading(title: L10n.string("settings.appearance.title"))
+                            Spacer(minLength: 0)
+                            appearancePicker
+                        }
+                        .padding(.top, 12)
 
                         languageRow
                             .padding(.top, 12)
-
-                        sectionHeader(L10n.string("settings.section.notifications"))
-
-                        HStack(spacing: 8) {
-                            Circle()
-                                .fill(notificationColor)
-                                .frame(width: 6, height: 6)
-                            Text(model.notificationStatusText)
-                                .font(Typo.sans(12, weight: "Medium"))
-                                .foregroundStyle(palette.ink.opacity(0.86))
-                                .frame(minHeight: Typo.lineHeight(12), alignment: .leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer()
-                            if model.notificationStatus == .notDetermined {
-                                Button(L10n.string("settings.notifications.request")) {
-                                    model.requestNotificationAuthorization()
-                                }
-                                .buttonStyle(QuietTextButtonStyle())
-                            } else {
-                                Button(L10n.string("settings.notifications.open")) {
-                                    model.openNotificationSettings()
-                                }
-                                .buttonStyle(QuietTextButtonStyle())
-                            }
-                        }
-
-                        if model.notificationStatus == .denied {
-                            Text(L10n.string("settings.notifications.denied_detail"))
-                                .font(Typo.sans(11))
-                                .foregroundStyle(palette.secondaryText)
-                                .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
-                                .padding(.top, 1)
-                        }
                     }
-                    .padding(.bottom, 8)
+                    .padding(.bottom, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
                         scrolledHeight = height
@@ -170,7 +143,7 @@ struct SettingsView: View {
                         Text(versionText)
                             .font(Typo.sans(10))
                             .foregroundStyle(palette.secondaryText)
-                        UpdateDot(
+                        UpdateSettingsButton(
                             hasUpdate: updates.hasUpdate,
                             isExpanded: showsUpdatePanel,
                             language: model.activeLanguage
@@ -273,7 +246,7 @@ struct SettingsView: View {
     }
 
     private var appearancePicker: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 2) {
             ForEach(ThemePreference.allCases, id: \.self) { preference in
                 let isSelected = model.themePreference == preference
                 Button {
@@ -282,17 +255,13 @@ struct SettingsView: View {
                     Text(preference.title)
                         .font(Typo.sans(11.5, weight: isSelected ? "DemiBold" : "Medium"))
                         .foregroundStyle(isSelected ? palette.boneTop : palette.ink.opacity(0.8))
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, minHeight: 26)
                         .background {
-                            RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                .fill(isSelected ? palette.ink : palette.plaque.opacity(0.28))
-                                .overlay {
-                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                        .strokeBorder(
-                                            isSelected ? palette.ink : palette.brass.opacity(0.42),
-                                            lineWidth: 1
-                                        )
-                                }
+                            if isSelected {
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .fill(palette.ink)
+                            }
                         }
                         .contentShape(Rectangle())
                 }
@@ -301,6 +270,9 @@ struct SettingsView: View {
                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             }
         }
+        .padding(3)
+        .frame(width: 208)
+        .settingsControlBackground()
     }
 
     private var languageRow: some View {
@@ -358,6 +330,49 @@ struct SettingsView: View {
             value: model.languagePreference.title,
             help: model.languagePreference.detail
         )
+        .settingsPickerFrame()
+    }
+
+    private var notificationRow: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                SettingsRowHeading(title: L10n.string("settings.notifications.title"))
+                Spacer(minLength: 0)
+                Circle()
+                    .fill(notificationColor)
+                    .frame(width: 6, height: 6)
+                    .accessibilityHidden(true)
+                Text(model.notificationStatusText)
+                    .font(Typo.sans(11.5, weight: "Medium"))
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                if model.notificationStatus == .notDetermined {
+                    Button(L10n.string("settings.notifications.request")) {
+                        model.requestNotificationAuthorization()
+                    }
+                    .buttonStyle(QuietTextButtonStyle())
+                } else if model.notificationStatus == .denied {
+                    Button(L10n.string("settings.notifications.open")) {
+                        model.openNotificationSettings()
+                    }
+                    .buttonStyle(QuietTextButtonStyle())
+                } else {
+                    Button(action: model.openNotificationSettings) {
+                        Image(systemName: "arrow.up.right")
+                    }
+                    .buttonStyle(IconButtonStyle())
+                    .accessibilityLabel(L10n.string("settings.notifications.open"))
+                    .help(L10n.string("settings.notifications.open"))
+                }
+            }
+            .frame(minHeight: 28)
+            if model.notificationStatus == .denied {
+                Text(L10n.string("settings.notifications.denied_detail"))
+                    .font(Typo.sans(11))
+                    .foregroundStyle(palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var notificationColor: Color {
@@ -376,16 +391,21 @@ struct SettingsView: View {
         return "v\(version)"
     }
 
-    private func sectionHeader(_ text: String) -> some View {
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(Typo.label(11))
+            .tracking(Typo.tracking(1.3))
+            .foregroundStyle(palette.secondaryText)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func sectionHeader(@ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Hairline(height: 1)
                 .padding(.top, 14)
-            Text(text)
-                .font(Typo.label(10))
-                .tracking(Typo.tracking(1.5))
-                .foregroundStyle(palette.secondaryText)
-                .frame(minHeight: Typo.lineHeight(10), alignment: .leading)
-                .padding(.vertical, 9)
+            HStack(spacing: 0, content: content)
+                .frame(minHeight: Typo.lineHeight(11), alignment: .leading)
+                .padding(.vertical, 11)
         }
     }
 
@@ -405,33 +425,7 @@ struct SettingsView: View {
         .help(detail)
     }
 
-    private var durationHeader: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                durationHeaderTitle
-                durationResetControl
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                durationHeaderTitle
-                durationResetControl
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var durationHeaderTitle: some View {
-        Text(L10n.string("settings.durations.time_header"))
-            .font(Typo.sans(10.5, weight: "Medium"))
-            .foregroundStyle(palette.ink.opacity(0.84))
-            .frame(minHeight: Typo.lineHeight(10.5), alignment: .leading)
-    }
-
-    /// The reset label always occupies its slot, even when no length differs
-    /// from its default. The hidden state is an inert text placeholder: it keeps
-    /// the horizontal branch from re-fitting and reserves the fallback branch's
-    /// second line, but it has no button, no hit target, and no accessibility
-    /// element.
+    // Reserve the reset slot so editing a duration never shifts the row.
     private var durationResetControl: some View {
         Group {
             if !model.durations.isDefault {

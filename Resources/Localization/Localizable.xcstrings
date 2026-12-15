@@ -301,45 +301,45 @@
     "notification_status.not_requested" : {
       "comment" : "Settings notification status before permission is requested. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications not requested yet" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "尚未请求通知权限" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚未要求通知權限" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知は未設定です" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Chưa yêu cầu thông báo" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림이 아직 요청되지 않음" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not requested" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "尚未请求" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "尚未要求" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "未リクエスト" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Chưa yêu cầu" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "요청 전" } }
       }
     },
     "notification_status.off" : {
       "comment" : "Settings notification status when permission is denied. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications are off" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知已关闭" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通知已關閉" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知はオフです" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Thông báo đang tắt" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 꺼짐" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Off" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已关闭" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已關閉" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "オフ" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã tắt" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "꺼짐" } }
       }
     },
     "notification_status.on" : {
       "comment" : "Settings notification status when permission is granted. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications are on" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知已开启" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通知已開啟" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知はオンです" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Thông báo đang bật" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 켜짐" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "On" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已开启" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已開啟" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "オン" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đã bật" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "켜짐" } }
       }
     },
     "notification_status.unknown" : {
       "comment" : "Settings notification status fallback. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notification status unknown" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知状态未知" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通知狀態未知" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知の状態は不明です" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không rõ trạng thái thông báo" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림 상태를 알 수 없음" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "未知" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "未知" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "不明" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Không rõ" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "알 수 없음" } }
       }
     },
     "notifications.break.body" : {
@@ -529,15 +529,15 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중, 짧은 휴식, 긴 휴식 시간을 기본값으로 복원합니다." } }
       }
     },
-    "settings.durations.time_header" : {
-      "comment" : "Caption above the three duration fields; the fields themselves show only the number. Native review pending.",
+    "settings.durations.unit" : {
+      "comment" : "Unit shown at the trailing edge of the timer section header. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Time (minutes)" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "时间（分钟）" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "時間（分鐘）" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "時間（分）" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Thời gian (phút)" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "시간 (분)" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unit: minutes" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "单位：分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "單位：分鐘" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "単位：分" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Đơn vị: phút" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "단위: 분" } }
       }
     },
     "settings.durations.value" : {
@@ -664,12 +664,12 @@
     "settings.menu_bar.minutes.title" : {
       "comment" : "Title for the menu-bar remaining-minutes toggle. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show remaining minutes" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示剩余分钟" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "顯示剩餘分鐘" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "残り時間を表示" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hiện số phút còn lại" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "남은 시간 표시" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show remaining minutes in menu bar" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "菜单栏显示剩余分钟" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "在選單列顯示剩餘分鐘" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバーに残り時間を表示" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Hiện số phút còn lại trên thanh menu" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대에 남은 시간 표시" } }
       }
     },
     "settings.notifications.denied_detail" : {
@@ -716,48 +716,48 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "Pomodoro 종료" } }
       }
     },
-    "settings.section.appearance" : {
-      "comment" : "Settings section label for appearance. Native review pending.",
+    "settings.appearance.title" : {
+      "comment" : "Label beside the theme selector. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "APPEARANCE" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Appearance" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "外觀" } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "外観" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "GIAO DIỆN" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Giao diện" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "화면 스타일" } }
       }
     },
-    "settings.section.menu_bar" : {
-      "comment" : "Settings section label for menu-bar options. Native review pending.",
+    "settings.section.general" : {
+      "comment" : "Heading for menu bar, theme and language preferences. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "MENU BAR" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "菜单栏" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "選單列" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "メニューバー" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "THANH MENU" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "메뉴 막대" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GENERAL" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通用" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "一般" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一般" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "CHUNG" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일반" } }
       }
     },
-    "settings.section.notifications" : {
-      "comment" : "Settings section label for notifications. Native review pending.",
+    "settings.notifications.title" : {
+      "comment" : "Label beside the notification permission status. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "NOTIFICATIONS" } },
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "通知" } },
         "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "通知" } },
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "通知" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "THÔNG BÁO" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Thông báo" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "알림" } }
       }
     },
-    "settings.section.sound" : {
-      "comment" : "Settings section label for sound. Native review pending.",
+    "settings.section.sound_notifications" : {
+      "comment" : "Heading for sound choices and notification permissions. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "SOUND" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声音" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "音效" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サウンド" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "ÂM THANH" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사운드" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SOUND & NOTIFICATIONS" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "声音与通知" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "音效與通知" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "サウンドと通知" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "ÂM THANH VÀ THÔNG BÁO" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "사운드 및 알림" } }
       }
     },
     "settings.section.timer" : {
@@ -1657,8 +1657,8 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "베타 업데이트" } }
       }
     },
-    "updates.dot.hint" : {
-      "comment" : "Accessibility hint for the update dot. Native review pending.",
+    "updates.button.hint" : {
+      "comment" : "Accessibility hint for the update button. Native review pending.",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Shows update controls" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示更新控件" } },
@@ -1668,8 +1668,8 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트 제어를 표시합니다" } }
       }
     },
-    "updates.dot.label" : {
-      "comment" : "Tooltip and accessibility label for the update dot. Native review pending.",
+    "updates.button.label" : {
+      "comment" : "Tooltip and accessibility label for the update button. Native review pending.",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Update settings" } },
         "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "更新设置" } },
@@ -1679,7 +1679,7 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트 설정" } }
       }
     },
-    "updates.dot.value_available" : {
+    "updates.button.value_available" : {
       "comment" : "Tooltip and accessibility value for an available update. Native review pending.",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Update available" } },
@@ -1690,7 +1690,7 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "업데이트 사용 가능" } }
       }
     },
-    "updates.dot.value_none" : {
+    "updates.button.value_none" : {
       "comment" : "Accessibility value when no update is known. Native review pending.",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "No update available" } },
