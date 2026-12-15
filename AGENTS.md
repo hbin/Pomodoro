@@ -227,6 +227,10 @@ nested components in the required order, and verifies entitlements.
   installation both run.
 - Preserve existing accessibility, appearance, notification, persistence, and
   update behavior unless the task explicitly changes them.
-- Any commit not personally authored by the CEO must include
-  `Co-authored-by: Codex <noreply@openai.com>` in its message. No exemptions.
+- Commit subjects must use a Conventional Commits prefix such as `feat:`,
+  `fix:`, `chore:`, `ci:`, `refactor:`, or `docs:` followed by a concise
+  summary.
+- Every commit must end with a standalone trailer
+  `Co-authored-by: Codex <noreply@openai.com>`. Do not format it as a bullet or
+  inline text. No exemptions.
 - Do not commit, push, tag, or publish unless explicitly requested.
