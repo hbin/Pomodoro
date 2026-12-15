@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor == 'hbin') && 'pomodoro-ci' || 'macos-15' }}
     timeout-minutes: 45
 
     steps:
@@ -38,7 +38,7 @@ jobs:
 
   localization:
     if: github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-15
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor == 'hbin') && 'pomodoro-ci' || 'macos-15' }}
     timeout-minutes: 15
 
     steps:
@@ -80,7 +80,7 @@ jobs:
 
   app-bundle:
     if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
-    runs-on: macos-15
+    runs-on: ${{ ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.actor == 'hbin') && 'pomodoro-ci' || 'macos-15' }}
     timeout-minutes: 45
 
     steps:
