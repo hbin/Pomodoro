@@ -65,6 +65,14 @@ UNIVERSAL=1 ./scripts/package-dmg.sh
 The app bundle is written to `build/Pomodoro.app`. Packaged disk images, update
 archives, checksums, and appcasts are written to `dist/`.
 
+### CI runners
+
+CI uses the self-hosted `pomodoro-ci` runner for `hbin`'s pushes to `main`,
+manual dispatches, and PR checks when every one of these conditions holds:
+`hbin` authored the PR, triggered the run, and opened the PR from a branch
+in this repository. Fork PRs and runs triggered by other contributors use
+GitHub-hosted `macos-15` runners.
+
 ## Current Task and the focus ledger
 
 V1 supports one optional current task. It has no task list, no task history,
