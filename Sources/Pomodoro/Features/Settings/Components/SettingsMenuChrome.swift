@@ -1,38 +1,36 @@
 import SwiftUI
 
-/// The compact plaque menu used by Settings rows.
-private struct SettingsMenuChrome: ViewModifier {
-    let label: String
-    let value: String
-    let help: String
-
+private struct SettingsControlBackground: ViewModifier {
     @Environment(\.colorScheme) private var scheme
 
-    private var palette: Palette { Palette.forScheme(scheme) }
-
     func body(content: Content) -> some View {
-        content
-            .menuStyle(.borderlessButton)
-            .padding(.horizontal, 9)
-            .frame(width: 136, height: 28)
-            .background {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .fill(palette.plaque.opacity(0.28))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 9, style: .continuous)
-                            .strokeBorder(palette.brass.opacity(0.42), lineWidth: 1)
-                    }
-            }
-            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .help(help)
-            .accessibilityLabel(label)
-            .accessibilityValue(value)
-            .accessibilityHint(help)
+        let palette = Palette.forScheme(scheme)
+        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
+        content.background {
+            shape.fill(palette.plaque.opacity(0.28))
+                .overlay { shape.strokeBorder(palette.brass.opacity(0.42), lineWidth: 1) }
+        }
     }
 }
 
 extension View {
+    func settingsControlBackground() -> some View {
+        modifier(SettingsControlBackground())
+    }
+
+    func settingsPickerFrame() -> some View {
+        frame(width: 172, height: 30)
+            .settingsControlBackground()
+    }
+
     func settingsMenuChrome(label: String, value: String, help: String) -> some View {
-        modifier(SettingsMenuChrome(label: label, value: value, help: help))
+        menuStyle(.borderlessButton)
+            .padding(.horizontal, 10)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .help(help)
+            .accessibilityLabel(label)
+            .accessibilityValue(value)
+            .accessibilityHint(help)
     }
 }

@@ -204,9 +204,9 @@ verifies it closed, and name that release.
 
 ### Configurable durations
 
-- [ ] TIMER shows the Time (minutes) caption above the three duration fields;
-      the fields show bare numbers without a repeated unit. Spacing, not a
-      hairline, separates the duration block from the Auto-start rows.
+- [ ] TIMER shows the unit in minutes on the right of its heading. The three
+      fields show bare numbers, including 180, without clipping during editing.
+      Spacing separates the duration block from the Auto-start rows.
 - [ ] A new install and an older state file without durations show 25/5/15.
 - [ ] Clicking a duration value anywhere in its plaque focuses and selects it,
       including the first click near the top or bottom edge, so typing starts
@@ -232,7 +232,7 @@ verifies it closed, and name that release.
 - [ ] The menu-bar countdown reflects the actual active interval after a
       duration change.
 - [ ] With any of the three lengths changed, Reset to default appears about 12
-      points after the Time (minutes) heading in smaller secondary type; with
+      points after the TIMER heading in smaller secondary type; with
       all three at default it is absent and the header row keeps the same
       height, so nothing below it moves.
 - [ ] Reset to default restores 25/5/15 in one save, hides itself, and the
@@ -407,18 +407,15 @@ verifies it closed, and name that release.
       the version stay legible without truncation or scrolling.
 - [ ] Settings uses the plain card background; no ambient rim, glow, or shade
       is visible there.
-- [ ] The Settings back control returns to the timer without closing the popover.
-- [ ] Settings shows the TIMER section with Auto-start break and Auto-start
-      pomodoro both off by default; both choices survive relaunch.
-- [ ] Inside APPEARANCE, SOUND, and TIMER, rows and controls are separated by
-      spacing rather than hairlines. The separator hairline sits above each
-      section label, keeping the label attached to its content; the footer
-      keeps its own rule.
-- [ ] Every section rule is visible at 1x, including the rule between SOUND
-      and APPEARANCE; no rule disappears to hairline anti-aliasing.
-- [ ] Settings starts with TIMER, SOUND, and MENU BAR, then APPEARANCE and
-      NOTIFICATIONS. MENU BAR remains a separate section and is not merged with
-      appearance or notifications.
+- [ ] Settings keeps its 24-point title. Click the gear and click again without
+      moving the pointer. Back returns to the timer with the popover still open.
+      Repeat from the completion screen and check that the top edge stays put.
+- [ ] Check the three groups in order. TIMER contains durations and both
+      Auto-start switches, off by default and preserved across relaunches.
+      SOUND & NOTIFICATIONS contains the two sound menus and permission row.
+      GENERAL contains menu-bar minutes, the segmented theme picker and language.
+- [ ] At 1x the rules above the three headings and footer are visible. Rows
+      within each group use spacing. The selected theme is clear in both themes.
 - [ ] The timer card is 340×510 (2:3). Settings uses the same 340-point width
       and its measured height; opening Settings changes only the height, and
       closing it returns to 340×510 without moving the popover's center.
@@ -534,15 +531,17 @@ verifies it closed, and name that release.
 
 - [ ] Settings offers an explicit request before the first notification decision,
       an explanation and system settings after denial, and system settings when
-      authorized. Permission changes must not revive a paused notification.
+      authorized. The arrow beside On opens notification settings and has a
+      descriptive tooltip. Permission changes must not revive a paused notification.
 - [ ] Running and paused Settings explain when new durations apply. Turning on
       both auto-start switches explains continuous cycling. Check the back
       tooltip and footer with these messages in all six languages.
 - [ ] Replay each selected sound twice without changing the saved voice. None
       and unavailable recordings have no replay action.
-- [ ] Both sound menus and the language menu share a column. Verify that the
-      two replay buttons line up for short and long voice names, and that the
-      menu edges stay put when replay is hidden. Check switch and picker hints
+- [ ] Both sound menus and the language menu share a column. Each replay button
+      sits inside the menu border with a vertical divider. Only the name and
+      chevron open the menu. The outer edges stay put when replay is hidden.
+      Check switch and picker hints
       with hover and VoiceOver. Continuous cycling, unavailable voices and
       denied notifications keep visible explanations.
 - [ ] The focus-completion notification reads `Time for a break.` and fits both
@@ -596,7 +595,8 @@ verifies it closed, and name that release.
 
 - [ ] Notify, Download, and Never modes behave as documented.
 - [ ] Check Now and Check for Updates work and report availability correctly.
-- [ ] The update-available dot only appears in the documented states.
+- [ ] The circular arrow beside the version opens update controls. Its red
+      dot appears only when an update is available or ready to install.
 - [ ] With the update panel open, clicking anywhere on the Settings card
       outside the panel—including the 20-point side bands and the top and
       bottom outer edges—dismisses only the panel; that click does not
@@ -604,7 +604,7 @@ verifies it closed, and name that release.
 - [ ] Opening the update panel while a duration is being edited ends that
       edit, and dismissing the panel leaves no Settings field receiving later
       keystrokes.
-- [ ] The dot and Later close the panel, Check Now and Install run their
+- [ ] The circular arrow and Later close the panel, Check Now and Install run their
       existing actions, blank space inside the panel keeps it open, and the
       update-mode and Beta controls change only their own state without
       dismissing the panel.

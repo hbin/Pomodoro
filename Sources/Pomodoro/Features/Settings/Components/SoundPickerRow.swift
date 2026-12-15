@@ -31,20 +31,27 @@ struct SoundPickerRow<Option: Hashable>: View {
             SettingsRowHeading(title: title, detail: isOptionEnabled(selection) ? nil : unavailableLabel)
                 .help(selectionDetail)
             Spacer(minLength: 0)
-            if let onPreview, isOptionEnabled(selection) {
-                Button(action: onPreview) {
-                    Image(systemName: "play.circle")
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundStyle(palette.mutedInk)
-                        .frame(width: 28, height: 28)
-                        .contentShape(Rectangle())
+            HStack(spacing: 0) {
+                if let onPreview, isOptionEnabled(selection) {
+                    Button(action: onPreview) {
+                        Image(systemName: "play.fill")
+                            .font(.system(size: 10, weight: .medium))
+                            .foregroundStyle(palette.mutedInk)
+                            .frame(width: 32, height: 30)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(previewLabel)
+                    .accessibilityValue(selectedName)
+                    .help(previewLabel)
+                    Rectangle()
+                        .fill(palette.brass.opacity(0.42))
+                        .frame(width: 1)
+                        .accessibilityHidden(true)
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(previewLabel)
-                .accessibilityValue(selectedName)
-                .help(previewLabel)
+                menu
             }
-            menu
+            .settingsPickerFrame()
         }
     }
 
