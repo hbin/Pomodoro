@@ -11,8 +11,9 @@ SPARKLE_ARTIFACT="$ROOT/.build/artifacts/sparkle/Sparkle"
 SPARKLE_FRAMEWORK="$SPARKLE_ARTIFACT/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 FRAMEWORKS="$APP/Contents/Frameworks"
 
-export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-/tmp/pomodoro-cache/clang}"
-export SWIFTPM_MODULECACHE_PATH="${SWIFTPM_MODULECACHE_PATH:-/tmp/pomodoro-cache/swiftpm}"
+CACHE_ROOT="/tmp/pomodoro-cache-$(id -u)"
+export CLANG_MODULE_CACHE_PATH="${CLANG_MODULE_CACHE_PATH:-$CACHE_ROOT/clang}"
+export SWIFTPM_MODULECACHE_PATH="${SWIFTPM_MODULECACHE_PATH:-$CACHE_ROOT/swiftpm}"
 mkdir -p "$CLANG_MODULE_CACHE_PATH" "$SWIFTPM_MODULECACHE_PATH"
 
 cd "$ROOT"
