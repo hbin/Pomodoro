@@ -400,17 +400,23 @@ verifies it closed, and name that release.
       `Long break timer`; VoiceOver does not announce every second.
 - [ ] The completion screen has no hand and an empty channel; its readout shows
       the offered duration, and its primary uses the offered mode fill.
-- [ ] The menu-bar Focus glyph is the SF Symbols `flame` symbol rather than
-      `flame.fill`, drawn as a template image: it takes the menu bar's own
-      label color in Light and Dark, never switches to a filled variant, never
-      takes the mode accent, and never animates. This symbol keeps a filled
-      shape inside the outline that reads as a bright stroke at 11 pt; that is
-      expected and is not a filled variant, and only the outer outline has to
-      stay readable. Idle, running, and completed Focus show it; pausing
-      replaces it with the pause mark and resuming brings it back. The
-      remaining-time arc, minute label, and cup for Short and Long break are
-      unchanged, and VoiceOver still reads the status item's label and value
-      rather than a glyph name.
+- [ ] Check the 22×22 pt menu-bar template image at 1× and 2×, in both Light
+      and Dark menu bars with Reduce Transparency on and off. The center
+      glyph takes the system label color and stays static. Rest has a thin
+      oval cup rim, a right handle, and a saucer rim that breaks behind the
+      cup. Candle has an outer flame and a hollow inner flame that meets it
+      at the base. Both outlines stay clear of the progress ring.
+
+      | Mode | Idle and running | Paused | Completed |
+      | --- | --- | --- | --- |
+      | Focus | Candle | Two vertical bars | Candle |
+      | Short break | Rest | Two vertical bars | Candle |
+      | Long break | Rest | Two vertical bars | Candle |
+
+      The remaining-time arc drains while running, freezes on pause, resumes
+      from the same point, and leaves a faint ring at completion. The minute
+      label follows its setting. VoiceOver reads the status item's label and
+      timer state.
 - [ ] A paused interval shows the paused status line and the paused footer tip.
 - [ ] In both themes with Reduce Transparency on and off, the mode name,
       timer status, completion prompt, and footer tips stay readable on one
