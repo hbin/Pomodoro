@@ -121,35 +121,89 @@ enum MenuBarIconFactory {
                 )
                 bar.fill()
             }
-        } else if isBreak {
-            drawCenterSymbol(named: "cup.and.saucer", pointSize: 8, centeredAt: center)
         } else {
-            drawCenterSymbol(named: "flame", pointSize: 11, centeredAt: center)
+            darkInk.setStroke()
+            (isBreak ? restPath() : candlePath()).stroke()
         }
     }
 
-    /// Draws a monochrome SF Symbol as the dial's center glyph. The symbol stays
-    /// a template image so the menu bar tints it with its own label color.
-    private static func drawCenterSymbol(
-        named name: String,
-        pointSize: CGFloat,
-        centeredAt center: CGPoint
-    ) {
-        let configuration = NSImage.SymbolConfiguration(pointSize: pointSize, weight: .semibold)
-        guard let source = NSImage(
-            systemSymbolName: name,
-            accessibilityDescription: nil
-        ), let symbol = source.withSymbolConfiguration(configuration) else {
-            return
-        }
-        symbol.isTemplate = true
-        let size = symbol.size
-        let rect = NSRect(
-            x: center.x - size.width / 2,
-            y: center.y - size.height / 2,
-            width: size.width,
-            height: size.height
+    private static func restPath() -> NSBezierPath {
+        let path = NSBezierPath()
+        path.lineWidth = 0.8
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+
+        path.appendOval(in: NSRect(x: 7.6, y: 12, width: 6.4, height: 2.2))
+
+        path.move(to: CGPoint(x: 7.6, y: 13.1))
+        path.curve(
+            to: CGPoint(x: 10.8, y: 8.9),
+            controlPoint1: CGPoint(x: 7.8, y: 9.9),
+            controlPoint2: CGPoint(x: 8.5, y: 8.9)
         )
-        symbol.draw(in: rect, from: .zero, operation: .sourceOver, fraction: 1)
+        path.curve(
+            to: CGPoint(x: 14, y: 13.1),
+            controlPoint1: CGPoint(x: 13.1, y: 8.9),
+            controlPoint2: CGPoint(x: 13.8, y: 9.9)
+        )
+
+        path.move(to: CGPoint(x: 14, y: 12.4))
+        path.curve(
+            to: CGPoint(x: 13.6, y: 10.7),
+            controlPoint1: CGPoint(x: 16.4, y: 13.5),
+            controlPoint2: CGPoint(x: 16.1, y: 10.9)
+        )
+
+        path.move(to: CGPoint(x: 8, y: 10.2))
+        path.curve(
+            to: CGPoint(x: 10.9, y: 7.5),
+            controlPoint1: CGPoint(x: 4.5, y: 9.9),
+            controlPoint2: CGPoint(x: 5.8, y: 7.5)
+        )
+        path.curve(
+            to: CGPoint(x: 13.7, y: 10.2),
+            controlPoint1: CGPoint(x: 16, y: 7.5),
+            controlPoint2: CGPoint(x: 17.4, y: 9.9)
+        )
+        return path
+    }
+
+    private static func candlePath() -> NSBezierPath {
+        let path = NSBezierPath()
+        path.lineWidth = 1
+        path.lineCapStyle = .round
+        path.lineJoinStyle = .round
+
+        path.move(to: CGPoint(x: 10.6, y: 15.9))
+        path.curve(
+            to: CGPoint(x: 7.9, y: 9.7),
+            controlPoint1: CGPoint(x: 10.1, y: 13.2),
+            controlPoint2: CGPoint(x: 7.9, y: 12.2)
+        )
+        path.curve(
+            to: CGPoint(x: 14.1, y: 9.7),
+            controlPoint1: CGPoint(x: 7.9, y: 5.2),
+            controlPoint2: CGPoint(x: 14.1, y: 5.2)
+        )
+        path.curve(
+            to: CGPoint(x: 10.6, y: 15.9),
+            controlPoint1: CGPoint(x: 14.1, y: 12),
+            controlPoint2: CGPoint(x: 12.7, y: 14.4)
+        )
+        path.close()
+
+        path.move(to: CGPoint(x: 11, y: 6.35))
+        path.curve(
+            to: CGPoint(x: 11, y: 11.2),
+            controlPoint1: CGPoint(x: 8.9, y: 7.1),
+            controlPoint2: CGPoint(x: 9.5, y: 9.3)
+        )
+        path.curve(
+            to: CGPoint(x: 11, y: 6.35),
+            controlPoint1: CGPoint(x: 12.5, y: 9.6),
+            controlPoint2: CGPoint(x: 13.1, y: 7.1)
+        )
+        path.close()
+        return path
     }
 }
