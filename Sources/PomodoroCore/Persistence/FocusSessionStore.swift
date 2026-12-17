@@ -58,7 +58,7 @@ public struct FocusSessionRecord: Codable, Sendable, Equatable {
         self.focusedSeconds = focusedSeconds
         self.plannedSeconds = plannedSeconds
         self.completion = completion
-        self.focusCyclePosition = min(max(focusCyclePosition, 1), 4)
+        self.focusCyclePosition = min(max(focusCyclePosition, 1), TimerEngine.allowedLongBreakIntervals.upperBound)
     }
 
     private enum CodingKeys: String, CodingKey {

@@ -15,9 +15,10 @@ public struct TimerState: Codable, Sendable, Equatable {
     public var endDate: Date?
     /// Focus intervals completed naturally in the current cycle.
     public var completedFocusCount: Int
-    /// Focus intervals that count toward the current four-focus cycle. Early
-    /// ends advance this without changing `completedFocusCount`.
+    /// Early ends advance the cycle without changing `completedFocusCount`.
     public var focusCyclePosition: Int
+    /// Whether the last Focus earned a long break. Older snapshots infer this from position.
+    public var focusCycleComplete: Bool?
 
     public init(
         version: Int = TimerState.currentVersion,
@@ -32,7 +33,8 @@ public struct TimerState: Codable, Sendable, Equatable {
         ),
         endDate: Date? = nil,
         completedFocusCount: Int = 0,
-        focusCyclePosition: Int? = nil
+        focusCyclePosition: Int? = nil,
+        focusCycleComplete: Bool? = nil
     ) {
         self.version = version
         self.selectedFocusMinutes = selectedFocusMinutes
@@ -43,6 +45,7 @@ public struct TimerState: Codable, Sendable, Equatable {
         self.endDate = endDate
         self.completedFocusCount = completedFocusCount
         self.focusCyclePosition = max(0, focusCyclePosition ?? completedFocusCount)
+        self.focusCycleComplete = focusCycleComplete
     }
 
     public static var initial: TimerState { TimerState() }
@@ -67,6 +70,7 @@ public struct TimerState: Codable, Sendable, Equatable {
         case endDate
         case completedFocusCount
         case focusCyclePosition
+        case focusCycleComplete
     }
 
     public init(from decoder: Decoder) throws {
@@ -85,7 +89,8 @@ public struct TimerState: Codable, Sendable, Equatable {
             endDate: container.decodeIfPresent(Date.self, forKey: .endDate),
             completedFocusCount: container.decodeIfPresent(Int.self, forKey: .completedFocusCount)
                 ?? defaults.completedFocusCount,
-            focusCyclePosition: container.decodeIfPresent(Int.self, forKey: .focusCyclePosition)
+            focusCyclePosition: container.decodeIfPresent(Int.self, forKey: .focusCyclePosition),
+            focusCycleComplete: container.decodeIfPresent(Bool.self, forKey: .focusCycleComplete)
         )
     }
 }

@@ -661,6 +661,39 @@
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "언어" } }
       }
     },
+    "settings.long_break_interval.help" : {
+      "comment" : "Help and accessibility hint for the long break interval menu.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Number of Focus sessions before a long break." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每完成多少次专注后长休息，提前结束也计入。" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "每完成多少次專注後長休息，提前結束也計入。" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "長い休憩までの集中回数。" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Số phiên tập trung trước khi nghỉ dài." } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "긴 휴식 전까지의 집중 횟수입니다." } }
+      }
+    },
+    "settings.long_break_interval.title" : {
+      "comment" : "Settings row for the number of Focus sessions per cycle.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Long Break interval" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "长休息间隔" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "長休息間隔" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "長い休憩の間隔" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Khoảng nghỉ dài" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "긴 휴식 간격" } }
+      }
+    },
+    "settings.long_break_interval.value" : {
+      "comment" : "Current menu value and options. The number counts Focus sessions.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld × Focus" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "每 %lld 次专注" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "每 %lld 次專注" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中 %lld 回ごと" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Mỗi %lld phiên" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 %lld회마다" } }
+      }
+    },
     "settings.menu_bar.minutes.detail" : {
       "comment" : "Detail for the menu-bar remaining-minutes toggle. Native review pending.",
       "localizations" : {
@@ -1532,14 +1565,14 @@
       }
     },
     "timer.tip.long_next" : {
-      "comment" : "Current focus round before a long break. Native review pending.",
+      "comment" : "Focus round and cycle length before a long break. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus %lld of 4 · Long break next" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld 轮专注 · 接下来长休息" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld 輪專注 · 接下來長休息" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中 %lld/4 · 次は長い休憩" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tập trung %lld/4 · Tiếp theo là nghỉ dài" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 %lld/4 · 다음은 긴 휴식" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus %lld of %lld · Long break next" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 轮专注 · 接下来长休息" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 輪專注 · 接下來長休息" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中 %lld/%lld · 次は長い休憩" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tập trung %lld/%lld · Tiếp theo là nghỉ dài" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 %lld/%lld · 다음은 긴 휴식" } }
       }
     },
     "timer.tip.paused" : {
@@ -1554,14 +1587,14 @@
       }
     },
     "timer.tip.focus_preview" : {
-      "comment" : "Idle focus footer. Arguments: focus round in the four-round cycle and predicted local end time.",
+      "comment" : "Idle focus footer showing the round, cycle length and predicted local end time, in that order.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Round %lld/4 · Estimated end %@" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/4 轮 · 预计 %@ 结束" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/4 輪 · 預計 %@ 結束" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld/4 ラウンド · %@ 終了予定" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Vòng %lld/4 · Dự kiến xong lúc %@" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%lld/4 라운드 · %@ 종료 예정" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Round %lld/%lld · Estimated end %@" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 轮 · 预计 %@ 结束" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 輪 · 預計 %@ 結束" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "%lld/%lld ラウンド · %@ 終了予定" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Vòng %lld/%lld · Dự kiến xong lúc %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%lld/%lld 라운드 · %@ 종료 예정" } }
       }
     },
     "timer.tip.rhythm" : {
@@ -1587,14 +1620,14 @@
       }
     },
     "timer.tip.short_next" : {
-      "comment" : "Current focus round before a short break. Native review pending.",
+      "comment" : "Focus round and cycle length before a short break. Native review pending.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus %lld of 4 · Short break next" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld 轮专注 · 接下来短休息" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld 輪專注 · 接下來短休息" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中 %lld/4 · 次は短い休憩" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tập trung %lld/4 · Tiếp theo là nghỉ ngắn" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 %lld/4 · 다음은 짧은 휴식" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus %lld of %lld · Short break next" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 轮专注 · 接下来短休息" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "第 %lld/%lld 輪專注 · 接下來短休息" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中 %lld/%lld · 次は短い休憩" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tập trung %lld/%lld · Tiếp theo là nghỉ ngắn" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 %lld/%lld · 다음은 짧은 휴식" } }
       }
     },
     "timer.title.idle" : {

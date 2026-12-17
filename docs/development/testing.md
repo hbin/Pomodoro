@@ -165,8 +165,8 @@ verifies it closed, and name that release.
       immediately.
 - [ ] Pause and End work during the chime hold; disabling Auto-start break
       during the hold does not stop the running break.
-- [ ] Auto-start break still selects the configured long break on the fourth
-      Focus interval, including one ended early.
+- [ ] Auto-start break selects the long break on the last Focus of each
+      cycle, including an early end. With interval 1 every Focus starts a long break.
 - [ ] With Auto-start break on, an early-ended Focus goes directly to the
       running recommended break; with it off, the break-ready screen waits.
 - [ ] With Auto-start focus off, a completed break waits for Start focus;
@@ -192,9 +192,8 @@ verifies it closed, and name that release.
 - [ ] Enabling Auto-start break while focus runs applies to that completion;
       enabling it on the completed ready screen does not retroactively start
       the break.
-- [ ] Ending a Focus early advances the four-focus rhythm without showing the
-      natural-completion screen: Focus 1–3 go to Short Break, and Focus 4 goes
-      to Long Break.
+- [ ] Ending a Focus early advances the cycle without counting a natural
+      completion. By default Focus 1–3 lead to Short Break and 4 to Long Break.
 - [ ] Ending a Short or Long Break early goes to the next Focus rather than
       returning to the ended break's ready screen.
 - [ ] Ending either interval requires no confirmation.
@@ -206,7 +205,18 @@ verifies it closed, and name that release.
       cancels the old pending notification, emits no extra foreground system
       notification, and schedules the next interval's notification only when
       it starts automatically.
-- [ ] The fourth Focus interval recommends the configured long break.
+- [ ] Long Break interval defaults to 4 on new installs and upgrades. The
+      menu offers 1–10 in order, checks only the saved choice, supports keyboard
+      selection and Escape, and announces its value and help in all six languages.
+      Changing only the interval leaves the minutes reset hidden. Resetting
+      minutes and relaunching preserve the interval.
+- [ ] After two Focus sessions, changing 4 to 3, 2 or 1 keeps the offered short
+      break and gives a long break after the next Focus, even across relaunch.
+      Changing 4 to 2 then 5 shows round 3/5. Increasing the interval after a
+      long break is offered preserves the offer and starts the next cycle at 1.
+- [ ] Changing the interval preserves running and paused time. At interval 10
+      with auto-start off, end nine Focus and short break pairs early. Check
+      round 10 of 10 fits in the idle and running footers and leads to Long Break.
 - [ ] Declining an offered long break with `Done for now` resets the rhythm
       before the next focus.
 - [ ] Completing a break moves the popover to the configured focus ready
@@ -237,7 +247,7 @@ verifies it closed, and name that release.
 - [ ] A focus started after changing the focus length uses the new length; the
       idle dial, primary label, and accessibility value match it.
 - [ ] Direct short and long breaks use their configured lengths.
-- [ ] The recommended break, fourth-focus long break, completion offer, and
+- [ ] The recommended break, end-of-cycle long break, completion offer, and
       auto-start paths use the configured lengths.
 - [ ] Editing a duration while an interval runs or is paused leaves the active
       interval untouched; the next interval uses the new length.
@@ -353,7 +363,7 @@ verifies it closed, and name that release.
 - [ ] Tab reaches End while running or paused. Its focus disc is visible and
       Return/Space activate it. Ending a paused focus counts only time spent
       focusing, advances the round once and never records a natural completion.
-      Test both breaks, the fourth focus and both auto-start settings.
+      Test both breaks, the last Focus in a cycle and both auto-start settings.
 - [ ] In the timer panel, Space and Return activate the primary unless a
       focused control consumes them. Holding a key does not toggle repeatedly.
       Left and Right select adjacent idle modes without wrapping. Settings and

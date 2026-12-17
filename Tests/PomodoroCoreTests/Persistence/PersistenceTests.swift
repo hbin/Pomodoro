@@ -17,6 +17,7 @@ final class PersistenceTests: XCTestCase {
     func testRoundTripPreservesStateAndPreferences() throws {
         let store = StateStore(directory: directory)
         var state = PersistedState()
+        state.longBreakInterval = 10
         state.timer.selectedFocusMinutes = 45
         state.timer.runState = .paused
         state.timer.phase = .focus
@@ -139,6 +140,64 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(result.state.timer.completedFocusCount, 2)
         XCTAssertEqual(result.state.timer.focusCyclePosition, 2)
         XCTAssertEqual(result.state.durations, .defaults)
+    }
+
+    func testMissingOrInvalidLongBreakIntervalOnlyResetsThatPreference() throws {
+        let store = StateStore(directory: directory)
+        for value in [nil, "null", "\"3\"", "0", "11"] {
+            let field = value.map { ", \"longBreakInterval\": \($0)" } ?? ""
+            let json = """
+            {"autoStartFocus": true, "timer": {"completedFocusCount": 2}\(field)}
+            """
+            try Data(json.utf8).write(to: store.stateURL)
+            let result = store.load()
+            XCTAssertNil(result.recoveryIssue)
+            XCTAssertTrue(result.state.autoStartFocus)
+            XCTAssertEqual(result.state.timer.focusCyclePosition, 2)
+            XCTAssertNil(result.state.timer.focusCycleComplete)
+            XCTAssertEqual(result.state.longBreakInterval, 4)
+        }
+    }
+
+    func testShortBreakReadyAfterShorteningCycleSurvivesNormalization() throws {
+        let clock = TestClock()
+        var engine = TimerEngine(state: TimerState(focusCyclePosition: 1), now: { clock.date })
+        engine.startFocus()
+        XCTAssertEqual(engine.endEarly()?.nextPhase, .shortBreak)
+        engine.applyLongBreakInterval(2)
+        XCTAssertEqual(engine.state.phase, .shortBreak)
+
+        var restored = try roundTrip(engine, clock: clock)
+        XCTAssertEqual(restored.state.phase, .focus)
+        XCTAssertEqual(restored.state.runState, .idle)
+        XCTAssertEqual(restored.recommendedBreak.phase, .shortBreak)
+        XCTAssertEqual(restored.currentFocusRound, 2)
+        restored.startFocus()
+        XCTAssertEqual(restored.endEarly()?.nextPhase, .longBreak)
+    }
+
+    func testLongBreakOfferSurvivesIncreasingIntervalAndRelaunch() throws {
+        let clock = TestClock()
+        var engine = TimerEngine(state: TimerState(focusCyclePosition: 3), now: { clock.date })
+        engine.startFocus()
+        clock.advance(1500)
+        XCTAssertEqual(engine.refresh(), .completed(.focus))
+        engine.applyLongBreakInterval(10)
+
+        var restored = try roundTrip(engine, clock: clock)
+        XCTAssertEqual(restored.longBreakInterval, 10)
+        XCTAssertEqual(restored.recommendedBreak.phase, .longBreak)
+        XCTAssertNotNil(restored.startRecommendedBreak())
+        XCTAssertEqual(restored.state.phase, .longBreak)
+        restored.endEarly()
+        XCTAssertEqual(restored.currentFocusRound, 1)
+    }
+
+    private func roundTrip(_ engine: TimerEngine, clock: TestClock) throws -> TimerEngine {
+        let store = StateStore(directory: directory)
+        try store.save(PersistedState(timer: engine.state, longBreakInterval: engine.longBreakInterval))
+        let loaded = store.load().state
+        return TimerEngine(state: loaded.timer, longBreakInterval: loaded.longBreakInterval, now: { clock.date })
     }
 
     func testPartialDurationsUseDefaultsForMissingValues() throws {

@@ -102,6 +102,7 @@ final class TimerModel: ObservableObject {
     var tickEnabled: Bool { tickSound != .none }
     @Published private(set) var showMenuBarMinutes: Bool
     @Published private(set) var durations: IntervalDurations
+    @Published private(set) var longBreakInterval: Int
     @Published private(set) var autoStartBreak: Bool
     @Published private(set) var autoStartFocus: Bool
     @Published private(set) var themePreference: ThemePreference
@@ -176,6 +177,7 @@ final class TimerModel: ObservableObject {
         var engine = TimerEngine(
             state: loaded.state.timer,
             durations: loaded.state.durations,
+            longBreakInterval: loaded.state.longBreakInterval,
             now: now
         )
         let restoredEvent = engine.restore()
@@ -190,6 +192,7 @@ final class TimerModel: ObservableObject {
         self.chimeSound = loaded.state.chimeSound
         self.showMenuBarMinutes = loaded.state.showMenuBarMinutes
         self.durations = loaded.state.durations
+        self.longBreakInterval = engine.longBreakInterval
         self.autoStartBreak = loaded.state.autoStartBreak
         self.autoStartFocus = loaded.state.autoStartFocus
         self.themePreference = loaded.state.themePreference
@@ -374,14 +377,14 @@ final class TimerModel: ObservableObject {
     func idleFocusPreview(at date: Date) -> String {
         let endDate = date.addingTimeInterval(TimeInterval(durations.focusMinutes * 60))
         let time = endDate.formatted(date: .omitted, time: .shortened)
-        return L10n.format("timer.tip.focus_preview", engine.currentFocusRound, time)
+        return L10n.format("timer.tip.focus_preview", engine.currentFocusRound, longBreakInterval, time)
     }
 
     var focusRhythmText: String {
         let round = engine.currentFocusRound
         return L10n.format(
-            round == TimerEngine.cycleLength ? "timer.tip.long_next" : "timer.tip.short_next",
-            round
+            round == longBreakInterval ? "timer.tip.long_next" : "timer.tip.short_next",
+            round, longBreakInterval
         )
     }
 
@@ -844,6 +847,14 @@ final class TimerModel: ObservableObject {
         save()
     }
 
+    func setLongBreakInterval(_ value: Int) {
+        engine.applyLongBreakInterval(value)
+        guard longBreakInterval != engine.longBreakInterval else { return }
+        longBreakInterval = engine.longBreakInterval
+        snapshot = engine.state
+        save()
+    }
+
     func setAutoStartBreak(_ enabled: Bool) {
         guard autoStartBreak != enabled else { return }
         autoStartBreak = enabled
@@ -1118,6 +1129,7 @@ final class TimerModel: ObservableObject {
         let persisted = PersistedState(
             timer: engine.state,
             durations: durations,
+            longBreakInterval: longBreakInterval,
             chimeEnabled: chimeEnabled,
             tickEnabled: tickEnabled,
             tickSound: tickSound,

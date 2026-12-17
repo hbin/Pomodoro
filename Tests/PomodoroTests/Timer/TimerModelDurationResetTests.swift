@@ -108,6 +108,73 @@ final class TimerModelDurationResetTests: XCTestCase {
     }
 
     @MainActor
+    func testIntervalPersistsIndependentlyOfMinuteResetAndDrivesNextOffer() throws {
+        let clock = DurationResetClock()
+        let (model, _, store) = try makeModel(clock: clock)
+        model.setLongBreakInterval(3)
+        XCTAssertTrue(model.durations.isDefault)
+        XCTAssertEqual(store.load().state.longBreakInterval, 3)
+        model.setDurationMinutes(40, for: .focus)
+        model.resetDurationsToDefaults()
+
+        let (restored, _) = loadModel(clock: clock, store: store)
+        XCTAssertEqual(restored.durations, .defaults)
+        XCTAssertEqual(restored.longBreakInterval, 3)
+        let endTime = clock.date.addingTimeInterval(1500).formatted(date: .omitted, time: .shortened)
+        for round in 1...3 {
+            restored.selectIdlePhase(.focus)
+            XCTAssertEqual(
+                restored.idleFocusPreview(at: clock.date),
+                L10n.format("timer.tip.focus_preview", round, 3, endTime)
+            )
+            restored.startFocus()
+            let tip = round == 3
+                ? L10n.format("timer.tip.long_next", round, 3)
+                : L10n.format("timer.tip.short_next", round, 3)
+            XCTAssertEqual(restored.focusRhythmText, tip)
+            restored.endInterval()
+            XCTAssertEqual(restored.idlePhase, round == 3 ? .longBreak : .shortBreak)
+        }
+    }
+
+    @MainActor
+    func testExpiredThirdFocusUsesSavedIntervalBeforeRestoringExactlyOnce() throws {
+        let clock = DurationResetClock()
+        let store = StateStore(directory: directory)
+        let timer = TimerState(
+            runState: .running,
+            endDate: clock.date.addingTimeInterval(-1),
+            completedFocusCount: 1,
+            focusCyclePosition: 2
+        )
+        try store.save(PersistedState(timer: timer, longBreakInterval: 3, autoStartBreak: true))
+        let (model, _) = loadModel(clock: clock, store: store)
+        model.activate()
+        XCTAssertEqual(model.snapshot.runState, .completed)
+        XCTAssertEqual(model.completionOffer.phase, .longBreak)
+        XCTAssertEqual(model.snapshot.focusCyclePosition, 3)
+        XCTAssertEqual(model.snapshot.completedFocusCount, 2)
+        let (reloaded, _) = loadModel(clock: clock, store: store)
+        XCTAssertEqual(reloaded.snapshot, model.snapshot)
+        XCTAssertEqual(reloaded.completionOffer.phase, .longBreak)
+    }
+
+    @MainActor
+    func testReselectingIntervalAndInvalidSelectionsDoNotOverwriteSavedState() throws {
+        let clock = DurationResetClock()
+        let (model, _, store) = try makeModel(clock: clock)
+        model.setLongBreakInterval(10)
+        var saved = store.load().state
+        saved.autoStartFocus = true
+        try store.save(saved)
+        for value in [10, 11, 0] {
+            model.setLongBreakInterval(value)
+            XCTAssertEqual(model.longBreakInterval, 10)
+            XCTAssertEqual(store.load().state, saved)
+        }
+    }
+
+    @MainActor
     func testResetFromAPartialEditRestoresEveryLength() throws {
         let clock = DurationResetClock()
         let (model, _, store) = try makeModel(clock: clock)
@@ -254,6 +321,16 @@ final class TimerModelDurationResetTests: XCTestCase {
                 chimeSound: .none
             )
         )
+        let (model, ticker) = loadModel(clock: clock, store: store, announcements: announcements)
+        return (model, ticker, store)
+    }
+
+    @MainActor
+    private func loadModel(
+        clock: DurationResetClock,
+        store: StateStore,
+        announcements: DurationResetAnnouncements? = nil
+    ) -> (TimerModel, DurationResetTicker) {
         let ticker = DurationResetTicker()
         let model = TimerModel(
             store: store,
@@ -266,6 +343,6 @@ final class TimerModelDurationResetTests: XCTestCase {
                 announcements?.record(message)
             }
         )
-        return (model, ticker, store)
+        return (model, ticker)
     }
 }

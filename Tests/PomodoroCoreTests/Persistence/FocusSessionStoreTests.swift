@@ -55,6 +55,12 @@ final class FocusSessionStoreTests: XCTestCase {
         XCTAssertEqual(try store.load(), records)
     }
 
+    func testTenthRoundSurvivesLedgerRoundTrip() throws {
+        let store = FocusSessionStore(directory: directory)
+        try store.append(makeRecord(focusCyclePosition: 10))
+        XCTAssertEqual(try store.load().first?.focusCyclePosition, 10)
+    }
+
     func testAppendedDatesAreISO8601Strings() throws {
         let store = FocusSessionStore(directory: directory)
         let record = makeRecord()
@@ -163,7 +169,7 @@ final class FocusSessionStoreTests: XCTestCase {
 
         XCTAssertEqual(record.schemaVersion, 1)
         XCTAssertEqual(record.phase, "focus")
-        XCTAssertEqual(record.focusCyclePosition, 4)
+        XCTAssertEqual(record.focusCyclePosition, 10)
     }
 
     func testRecordDecoderRequiresFieldsWithoutDefaults() throws {

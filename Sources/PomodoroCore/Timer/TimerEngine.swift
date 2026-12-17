@@ -3,7 +3,11 @@ import Foundation
 public struct TimerEngine {
     public private(set) var state: TimerState
     public private(set) var durations: IntervalDurations
+    public private(set) var longBreakInterval: Int
     public var now: @Sendable () -> Date
+
+    public static let defaultLongBreakInterval = 4
+    public static let allowedLongBreakIntervals = 1...10
 
     /// The fixed end-control handoff. The next interval is shown running
     /// immediately, but its countdown stays full for this long.
@@ -18,11 +22,18 @@ public struct TimerEngine {
     public init(
         state: TimerState = .initial,
         durations: IntervalDurations = .defaults,
+        longBreakInterval: Int = TimerEngine.defaultLongBreakInterval,
         now: @escaping @Sendable () -> Date = { Date() }
     ) {
         self.now = now
         self.durations = durations
+        self.longBreakInterval = Self.validatedLongBreakInterval(longBreakInterval)
         self.state = Self.sanitized(state, durations: durations)
+    }
+
+    static func validatedLongBreakInterval(_ value: Int?) -> Int {
+        guard let value, allowedLongBreakIntervals.contains(value) else { return defaultLongBreakInterval }
+        return value
     }
 
     /// Updates the lengths used by the next interval. An idle Ready interval
@@ -32,6 +43,15 @@ public struct TimerEngine {
         self.durations = durations
         guard state.runState == .idle else { return }
         state.makeReady(state.phase, durations: durations)
+    }
+
+    public mutating func applyLongBreakInterval(_ value: Int) {
+        guard Self.allowedLongBreakIntervals.contains(value), value != longBreakInterval else { return }
+        // Preserve the previous recommendation before changing how legacy positions are interpreted.
+        if state.focusCyclePosition > 0 {
+            state.focusCycleComplete = isFocusCycleComplete
+        }
+        longBreakInterval = value
     }
 
     private static func sanitized(
@@ -100,13 +120,15 @@ public struct TimerEngine {
         return (durations.minutes(for: phase), phase)
     }
 
-    /// One-based position of a focus that has started but has not yet advanced the cycle.
-    public var currentFocusRound: Int { state.focusCyclePosition % Self.cycleLength + 1 }
-
-    public static let cycleLength = 4
+    /// The current or upcoming Focus is the last round if the interval shrank past it.
+    public var currentFocusRound: Int {
+        if isFocusCycleComplete { return 1 }
+        return min(state.focusCyclePosition, longBreakInterval - 1) + 1
+    }
 
     private var isFocusCycleComplete: Bool {
-        state.focusCyclePosition > 0 && state.focusCyclePosition.isMultiple(of: Self.cycleLength)
+        if let complete = state.focusCycleComplete { return complete }
+        return state.focusCyclePosition > 0 && state.focusCyclePosition.isMultiple(of: longBreakInterval)
     }
 
     // MARK: - Lifecycle
@@ -200,7 +222,7 @@ public struct TimerEngine {
         let nextPhase: Phase
         switch endedPhase {
         case .focus:
-            state.focusCyclePosition += 1
+            advanceFocusCycle()
             nextPhase = recommendedBreak.phase
         case .shortBreak, .longBreak:
             resetFocusCycleIfComplete()
@@ -250,10 +272,16 @@ public struct TimerEngine {
         return endDate
     }
 
+    private mutating func advanceFocusCycle() {
+        state.focusCyclePosition = currentFocusRound
+        state.focusCycleComplete = state.focusCyclePosition == longBreakInterval
+    }
+
     private mutating func resetFocusCycleIfComplete() {
         guard isFocusCycleComplete else { return }
         state.completedFocusCount = 0
         state.focusCyclePosition = 0
+        state.focusCycleComplete = false
     }
 
     private mutating func finish() -> TimerEvent {
@@ -263,7 +291,7 @@ public struct TimerEngine {
         state.remainingSeconds = 0
         if finishedPhase == .focus {
             state.completedFocusCount += 1
-            state.focusCyclePosition += 1
+            advanceFocusCycle()
         }
         return .completed(finishedPhase)
     }
