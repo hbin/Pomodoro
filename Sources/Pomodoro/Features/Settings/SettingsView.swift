@@ -54,6 +54,9 @@ struct SettingsView: View {
                             .padding(.top, 10)
                             .padding(.bottom, 14)
 
+                        longBreakIntervalRow
+                            .padding(.bottom, 10)
+
                         settingRow(
                             title: L10n.string("settings.focus.auto_break.title"),
                             detail: L10n.string("settings.focus.auto_break.detail"),
@@ -454,6 +457,39 @@ struct SettingsView: View {
             .font(Typo.sans(9.5, weight: "Medium"))
             .foregroundStyle(palette.mutedInk)
             .frame(minHeight: Typo.lineHeight(10.5), alignment: .center)
+    }
+
+    private var longBreakIntervalRow: some View {
+        let title = L10n.string("settings.long_break_interval.title")
+        let value = L10n.format("settings.long_break_interval.value", model.longBreakInterval)
+        return HStack(spacing: 12) {
+            SettingsRowHeading(title: title)
+            Spacer(minLength: 8)
+            Menu {
+                ForEach(TimerEngine.allowedLongBreakIntervals, id: \.self) { interval in
+                    Toggle(isOn: Binding(
+                        get: { model.longBreakInterval == interval },
+                        set: { isOn in
+                            if isOn { model.setLongBreakInterval(interval) }
+                        }
+                    )) {
+                        Text(L10n.format("settings.long_break_interval.value", interval))
+                    }
+                }
+            } label: {
+                Text(value)
+                    .font(Typo.sans(11.5, weight: "Medium"))
+                    .foregroundStyle(palette.ink.opacity(0.84))
+                    .lineLimit(1)
+            }
+            .settingsMenuChrome(
+                label: title,
+                value: value,
+                help: L10n.string("settings.long_break_interval.help")
+            )
+            .frame(width: 128, height: 30)
+            .settingsControlBackground()
+        }
     }
 
     private var durationColumns: some View {

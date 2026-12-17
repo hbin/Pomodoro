@@ -11,6 +11,7 @@ private struct LossyDecodable<Value: Decodable>: Decodable {
 public struct PersistedState: Codable, Sendable, Equatable {
     public var timer: TimerState
     public var durations: IntervalDurations
+    public var longBreakInterval: Int
     public var chimeEnabled: Bool
     public var tickEnabled: Bool
     public var tickSound: TickSound
@@ -27,6 +28,7 @@ public struct PersistedState: Codable, Sendable, Equatable {
     public init(
         timer: TimerState = .initial,
         durations: IntervalDurations = .defaults,
+        longBreakInterval: Int = TimerEngine.defaultLongBreakInterval,
         chimeEnabled: Bool = true,
         tickEnabled: Bool = false,
         tickSound: TickSound = .none,
@@ -42,6 +44,7 @@ public struct PersistedState: Codable, Sendable, Equatable {
     ) {
         self.timer = timer
         self.durations = durations
+        self.longBreakInterval = TimerEngine.validatedLongBreakInterval(longBreakInterval)
         // r3: the switch state is derived from the selected voice. A caller
         // that only says "enabled" gets the synthetic voice; a caller that
         // only says "disabled" gets None.
@@ -68,6 +71,7 @@ public struct PersistedState: Codable, Sendable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case timer
         case durations
+        case longBreakInterval
         case chimeEnabled
         case tickEnabled
         case tickSound
@@ -87,6 +91,9 @@ public struct PersistedState: Codable, Sendable, Equatable {
         let defaults = PersistedState()
         timer = try container.decodeIfPresent(TimerState.self, forKey: .timer) ?? defaults.timer
         durations = try container.decodeIfPresent(IntervalDurations.self, forKey: .durations) ?? defaults.durations
+        longBreakInterval = TimerEngine.validatedLongBreakInterval(
+            try? container.decode(Int.self, forKey: .longBreakInterval)
+        )
         let storedChimeEnabled = try container.decodeIfPresent(
             Bool.self,
             forKey: .chimeEnabled

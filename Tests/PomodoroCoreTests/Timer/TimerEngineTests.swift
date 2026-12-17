@@ -39,6 +39,122 @@ final class TimerEngineTests: XCTestCase {
         XCTAssertEqual(engine.displaySeconds(), 0)
     }
 
+    func testThreeRoundCycleCountsEarlyEndsButOnlyTwoNaturalCompletions() {
+        let clock = TestClock()
+        var engine = TimerEngine(longBreakInterval: 3, now: { clock.date })
+        engine.startFocus()
+        clock.advance(1500)
+        XCTAssertEqual(engine.refresh(), .completed(.focus))
+        XCTAssertEqual(engine.recommendedBreak.phase, .shortBreak)
+        engine.skipBreak()
+
+        engine.startFocus()
+        XCTAssertEqual(engine.endInterval(autoStart: true)?.nextPhase, .shortBreak)
+        XCTAssertEqual(engine.state.runState, .running)
+        engine.endInterval(autoStart: true)
+        XCTAssertEqual(engine.state.phase, .focus)
+        XCTAssertEqual(engine.currentFocusRound, 3)
+        clock.advance(1501)
+        XCTAssertEqual(engine.refresh(), .completed(.focus))
+        XCTAssertEqual(engine.state.completedFocusCount, 2)
+        XCTAssertEqual(engine.recommendedBreak.phase, .longBreak)
+
+        engine.applyLongBreakInterval(5)
+        XCTAssertEqual(engine.recommendedBreak.phase, .longBreak)
+        engine.skipBreak()
+        XCTAssertEqual(engine.currentFocusRound, 1)
+        XCTAssertEqual(engine.state.completedFocusCount, 0)
+        engine.startFocus()
+        XCTAssertEqual(engine.endEarly()?.nextPhase, .shortBreak)
+    }
+
+    func testDirectBreaksKeepPartialCycleAfterIntervalChange() {
+        let clock = TestClock()
+        var engine = makeEngine(clock, state: TimerState(focusCyclePosition: 2))
+        engine.applyLongBreakInterval(2)
+        for phase in [Phase.shortBreak, .longBreak] {
+            XCTAssertNotNil(engine.startBreak(phase))
+            XCTAssertEqual(engine.endEarly()?.nextPhase, .focus)
+            XCTAssertEqual(engine.state.focusCyclePosition, 2)
+            XCTAssertEqual(engine.recommendedBreak.phase, .shortBreak)
+        }
+        engine.applyLongBreakInterval(5)
+        XCTAssertEqual(engine.currentFocusRound, 3)
+        engine.startFocus()
+        XCTAssertEqual(engine.endEarly()?.nextPhase, .shortBreak)
+    }
+
+    func testEveryFocusAutoStartsLongBreakAtIntervalOne() {
+        let clock = TestClock()
+        var engine = TimerEngine(longBreakInterval: 1, now: { clock.date })
+        for _ in 1...2 {
+            engine.startFocus()
+            XCTAssertEqual(engine.currentFocusRound, 1)
+            XCTAssertEqual(engine.endInterval(autoStart: true)?.nextPhase, .longBreak)
+            XCTAssertEqual(engine.state.runState, .running)
+            XCTAssertEqual(engine.endEarly()?.nextPhase, .focus)
+        }
+    }
+
+    func testTenthFocusGivesLongBreakWithAutoStartOff() {
+        let clock = TestClock()
+        var engine = TimerEngine(longBreakInterval: 10, now: { clock.date })
+        for round in 1...10 {
+            XCTAssertEqual(engine.currentFocusRound, round)
+            engine.startFocus()
+            let phase: Phase = round == 10 ? .longBreak : .shortBreak
+            XCTAssertEqual(engine.endInterval(autoStart: false)?.nextPhase, phase)
+            XCTAssertEqual(engine.state.runState, .idle)
+            XCTAssertNotNil(engine.startBreak(phase))
+            XCTAssertEqual(engine.endEarly()?.nextPhase, .focus)
+        }
+        XCTAssertEqual(engine.currentFocusRound, 1)
+    }
+
+    func testShorteningCycleKeepsPreviousBreakAndMakesNextFocusLast() {
+        let clock = TestClock()
+        for interval in [3, 2, 1] {
+            var engine = makeEngine(clock, state: TimerState(completedFocusCount: 2))
+            engine.applyLongBreakInterval(interval)
+            XCTAssertEqual(engine.recommendedBreak.phase, .shortBreak)
+            XCTAssertEqual(engine.currentFocusRound, interval)
+            engine.startFocus()
+            XCTAssertEqual(engine.endEarly()?.nextPhase, .longBreak)
+            XCTAssertEqual(engine.state.completedFocusCount, 2)
+            XCTAssertEqual(engine.currentFocusRound, 1)
+        }
+    }
+
+    func testIntervalChangesPreserveRunningAndPausedCountdown() {
+        let clock = TestClock()
+        var engine = makeEngine(clock)
+        let end = engine.startFocus()
+        clock.advance(37)
+        engine.applyLongBreakInterval(3)
+        XCTAssertEqual(engine.state.runState, .running)
+        XCTAssertEqual(engine.state.endDate, end)
+        XCTAssertEqual(engine.remaining(), 1463)
+        engine.pause()
+        let paused = engine.state
+        engine.applyLongBreakInterval(1)
+        clock.advance(60)
+        XCTAssertEqual(engine.state, paused)
+        XCTAssertEqual(engine.remaining(), 1463)
+        XCTAssertEqual(engine.endEarly()?.nextPhase, .longBreak)
+    }
+
+    func testInvalidOrUnchangedIntervalLeavesLegacySnapshotAlone() {
+        let clock = TestClock()
+        let state = TimerState(focusCyclePosition: 2)
+        var engine = TimerEngine(state: state, longBreakInterval: 11, now: { clock.date })
+        XCTAssertEqual(engine.longBreakInterval, 4)
+        for value in [0, 11, 4] {
+            engine.applyLongBreakInterval(value)
+            XCTAssertEqual(engine.longBreakInterval, 4)
+            XCTAssertEqual(engine.state, state)
+        }
+    }
+
     func testPauseFreezesRemainingTimeAndResumeReschedules() {
         let clock = TestClock()
         var engine = makeEngine(clock)
