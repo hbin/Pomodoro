@@ -144,6 +144,14 @@ verifies it closed, and name that release.
       shows the actual end time and the long-break hint.
 - [ ] Starting a focus uses an absolute end date and displays the full duration.
 - [ ] Pause freezes the remaining time; resume schedules the remaining time.
+- [ ] The dial plaque renders only the centered tabular readout (no inner
+      caption) across Ready, Running, Paused, and Completion states, and the
+      60-division ring distinguishes 4 quarter divisions, 8 every-fifth
+      divisions, and 48 single divisions in both Light and Black themes
+      (including Increased Contrast).
+- [ ] While paused, the card title names the paused phase (Focus, Short break,
+      or Long break) and the status row shows only the remaining time in all six
+      languages without clipping or shifting controls.
 - [ ] The 5 Hz ticker runs only while an interval is running: Start, Resume,
       launch/activation, and wake with a running interval start exactly one
       ticker; Pause, completion with Auto-start off, End/Done/Skip to a ready

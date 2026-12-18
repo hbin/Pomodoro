@@ -1416,14 +1416,14 @@
       }
     },
     "timer.status.paused_remaining" : {
-      "comment" : "Status line while paused; %@ is the MM:SS remaining time. Native review pending.",
+      "comment" : "Status line while paused; %@ is the MM:SS remaining time.",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Paused · %@ remaining" } },
-        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已暂停 · 剩余 %@" } },
-        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "已暫停 · 剩餘 %@" } },
-        "ja" : { "stringUnit" : { "state" : "translated", "value" : "一時停止 · 残り %@" } },
-        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tạm dừng · còn %@" } },
-        "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지 · %@ 남음" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%@ remaining" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "剩余 %@" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "剩餘 %@" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "残り %@" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Còn %@" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "%@ 남음" } }
       }
     },
     "timer.task.a11y.add" : {
@@ -1661,6 +1661,39 @@
         "ja" : { "stringUnit" : { "state" : "translated", "value" : "一時停止中" } },
         "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tạm dừng" } },
         "ko" : { "stringUnit" : { "state" : "translated", "value" : "일시 정지" } }
+      }
+    },
+    "timer.title.paused_focus" : {
+      "comment" : "Popover title while focus is paused.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Focus paused" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "专注已暂停" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "專注已暫停" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "集中を一時停止" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tạm dừng tập trung" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "집중 일시 정지" } }
+      }
+    },
+    "timer.title.paused_long_break" : {
+      "comment" : "Popover title while long break is paused.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Long break paused" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "长休已暂停" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "長休已暫停" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "長い休憩を停止" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tạm dừng nghỉ dài" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "긴 휴식 일시 정지" } }
+      }
+    },
+    "timer.title.paused_short_break" : {
+      "comment" : "Popover title while short break is paused.",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Short break paused" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "短休已暂停" } },
+        "zh-Hant" : { "stringUnit" : { "state" : "translated", "value" : "短休已暫停" } },
+        "ja" : { "stringUnit" : { "state" : "translated", "value" : "短い休憩を停止" } },
+        "vi" : { "stringUnit" : { "state" : "translated", "value" : "Tạm dừng nghỉ ngắn" } },
+        "ko" : { "stringUnit" : { "state" : "translated", "value" : "짧은 휴식 일시 정지" } }
       }
     },
     "timer.title.running" : {
