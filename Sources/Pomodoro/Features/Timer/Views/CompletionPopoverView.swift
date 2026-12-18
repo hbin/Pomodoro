@@ -48,7 +48,6 @@ struct CompletionPopoverView: View {
 
             DialView(
                 timeText: offer.timeText,
-                caption: L10n.string("timer.caption.ready"),
                 progress: 0,
                 accent: accent,
                 size: PopoverRootView.timerDialSize,

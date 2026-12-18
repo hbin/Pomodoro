@@ -19,14 +19,15 @@ struct TimerPopoverView: View {
 
     private var title: String {
         if model.isIdle { return idleMode.title }
-        if model.isPaused { return L10n.string("timer.title.paused") }
+        if model.isPaused {
+            switch model.phase {
+            case .focus: return L10n.string("timer.title.paused_focus")
+            case .shortBreak: return L10n.string("timer.title.paused_short_break")
+            case .longBreak: return L10n.string("timer.title.paused_long_break")
+            }
+        }
         if model.isBreak { return IdleMode(phase: model.phase).selectorLabel }
         return L10n.string("timer.title.running")
-    }
-
-    private var dialCaption: String {
-        if model.isIdle { return L10n.string("timer.caption.ready") }
-        return IdleMode(phase: model.phase).selectorLabel
     }
 
     private var idleTime: String {
@@ -145,7 +146,6 @@ struct TimerPopoverView: View {
             // ring can sweep from empty before beginning to drain.
             DialView(
                 timeText: model.isIdle ? idleTime : model.timeText,
-                caption: dialCaption,
                 progress: model.isIdle ? 0 : model.progress,
                 accent: accent,
                 size: PopoverRootView.timerDialSize,

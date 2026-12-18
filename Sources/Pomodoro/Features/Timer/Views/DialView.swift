@@ -4,9 +4,51 @@ extension EnvironmentValues {
     @Entry var showsCompletionGlow = false
 }
 
+/// The 60-division tick ring has three tiers: quarter divisions (every 15th),
+/// every fifth division (the remaining 8 medium marks), and single divisions
+/// (the other 48 minor marks).
+enum DialTickTier: Equatable {
+    case quarterDivision
+    case everyFifthDivision
+    case singleDivision
+
+    init(divisionIndex index: Int) {
+        if index % 15 == 0 {
+            self = .quarterDivision
+        } else if index % 5 == 0 {
+            self = .everyFifthDivision
+        } else {
+            self = .singleDivision
+        }
+    }
+
+    func length(size: CGFloat) -> CGFloat {
+        switch self {
+        case .quarterDivision: max(4.2, size * 0.041)
+        case .everyFifthDivision: max(3.2, size * 0.0315)
+        case .singleDivision: max(2.2, size * 0.022)
+        }
+    }
+
+    func lineWidth(increasedContrast: Bool) -> CGFloat {
+        switch self {
+        case .quarterDivision: increasedContrast ? 1.45 : 1.25
+        case .everyFifthDivision: increasedContrast ? 1.20 : 1.00
+        case .singleDivision: increasedContrast ? 0.95 : 0.75
+        }
+    }
+
+    func inkOpacity(increasedContrast: Bool) -> Double {
+        switch self {
+        case .quarterDivision: increasedContrast ? 0.78 : 0.62
+        case .everyFifthDivision: increasedContrast ? 0.62 : 0.46
+        case .singleDivision: increasedContrast ? 0.46 : 0.30
+        }
+    }
+}
+
 struct DialView: View {
     let timeText: String
-    let caption: String
     /// Elapsed fraction of the active interval. The ring shows its complement
     /// while `showsCountdown` is true.
     let progress: Double
@@ -47,7 +89,6 @@ struct DialView: View {
 
     init(
         timeText: String,
-        caption: String,
         progress: Double,
         accent: Color,
         size: CGFloat,
@@ -59,7 +100,6 @@ struct DialView: View {
         sweepsOnAppear: Bool = false
     ) {
         self.timeText = timeText
-        self.caption = caption
         self.progress = progress
         self.accent = accent
         self.size = size
@@ -82,8 +122,6 @@ struct DialView: View {
         let channelPadding = size / 2 - channelCenter
         let faceInset = size / 2 - channelInner
         let tickOuter = channelInner - 1.4
-        let majorTick = max(4.2, size * 0.041)
-        let minorTick = max(2.2, size * 0.022)
         let plaqueDiameter = size * (size < 200 ? 0.55 : 0.51)
         let elapsedProgress = min(max(progress, 0), 1)
         let remainingProgress = showsCountdown ? 1 - elapsedProgress : 0
@@ -136,24 +174,20 @@ struct DialView: View {
             Canvas { context, canvasSize in
                 let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
                 for index in 0..<60 {
-                    let isMajor = index % 15 == 0
+                    let tier = DialTickTier(divisionIndex: index)
                     let angle = Angle.degrees(Double(index) * 6 - 90)
-                    let inner = tickOuter - (isMajor ? majorTick : minorTick)
+                    let inner = tickOuter - tier.length(size: size)
                     var path = Path()
                     path.move(to: point(center: center, radius: inner, angle: angle))
                     path.addLine(to: point(center: center, radius: tickOuter, angle: angle))
                     let color = palette.ink.opacity(
-                        isMajor
-                            ? (isIncreasedContrast ? 0.78 : 0.62)
-                            : (isIncreasedContrast ? 0.46 : 0.30)
+                        tier.inkOpacity(increasedContrast: isIncreasedContrast)
                     )
                     context.stroke(
                         path,
                         with: .color(color),
                         style: StrokeStyle(
-                            lineWidth: isMajor
-                                ? (isIncreasedContrast ? 1.45 : 1.25)
-                                : (isIncreasedContrast ? 0.95 : 0.75),
+                            lineWidth: tier.lineWidth(increasedContrast: isIncreasedContrast),
                             lineCap: .round
                         )
                     )
@@ -270,18 +304,10 @@ struct DialView: View {
                 )
                 .animation(reduceMotion ? nil : AmbientMotion.curve, value: ambient)
 
-            VStack(spacing: diameter * 0.045) {
-                timeReadout(diameter: diameter)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                    .frame(width: diameter * 0.94)
-                Text(caption)
-                    .font(Typo.label(max(7.4, diameter * 0.047)))
-                    .tracking(Typo.tracking(diameter * 0.011))
-                    .textCase(.uppercase)
-                    .foregroundStyle(palette.mutedInk.opacity(0.95))
-            }
-            .offset(y: diameter * 0.0363)
+            timeReadout(diameter: diameter)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(width: diameter * 0.94)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -291,7 +317,7 @@ struct DialView: View {
     /// through the other, like a strip passing behind a window.
     @ViewBuilder
     private func timeReadout(diameter: CGFloat) -> some View {
-        let font = Typo.digits(diameter * 0.285)
+        let font = Typo.digits(diameter * 0.295)
 
         if showsCountdown {
             Text(timeText)
