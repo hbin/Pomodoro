@@ -14,9 +14,9 @@ automated tests.
 - Version: 0.5.3
 - Build: 29
 - Channel: stable
-- Tester: design review Jaylen for the flame glyph at 11 pt semibold;
-  independent acceptance VJ at `8f55dcc` (PR #45), including real menu-bar
-  captures on a 1x display; release preparation Ops/CI (Embiid)
+- Tester: design review by Designer for the flame glyph at 11 pt semibold;
+  independent acceptance by QA at `8f55dcc` (PR #45), including real menu-bar
+  captures on a 1x display; release preparation by DevOps
 - Date: 2026-12-12
 - macOS version: 27.2.1 (26B131)
 - Scope: everything since `v0.5.2` (2 commits).
@@ -77,7 +77,7 @@ automated tests.
 - Carried items: this release closed none of the items in
   [Open carried items](#open-carried-items) below and added none. The manual
   checklist sections were not re-executed by release preparation; the behaviour
-  evidence is VJ's acceptance at `8f55dcc` (real menu-bar captures in idle,
+  evidence is QA acceptance at `8f55dcc` (real menu-bar captures in idle,
   running, paused, resumed, completed, and both break states, in an isolated
   copy with bundle id `com.hb.pomodoro.focusflame`) plus the automated tests.
 - Screenshots: `docs/assets/readme` was not touched. The menu-bar glyph is not
